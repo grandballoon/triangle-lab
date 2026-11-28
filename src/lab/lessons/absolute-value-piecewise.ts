@@ -130,12 +130,12 @@ export default lesson((s) => {
     uses: [
       {
         title: "Tolerance on a machined part",
-        text: "A drawing that asks for a shaft 25 mm across, give or take 0.1 mm, sets the rule $|d - 25| \\le 0.1$ on the measured diameter $d$. A shaft of 25.06 mm is 0.06 mm off and passes; one of 24.85 mm is 0.15 mm off and is rejected, whichever side of 25 it falls.",
+        text: "A drawing that asks for a shaft 25 mm across, give or take 0.1 mm, judges each shaft by its error $|d - 25|$, which is $25 - d$ below 25 mm and $d - 25$ above: a V with its point at 25. The shaft passes where the V is on or under the line at height 0.1, from 24.9 to 25.1 mm. A shaft of 25.06 mm has error 0.06 and passes; one of 24.85 mm has error 0.15 and is rejected.",
         tags: ["machines", "trade-tricks"],
         image: {
           src: shaftCaliperToleranceImage,
-          caption: "A 25 mm shaft with tolerance 0.1 mm must satisfy |d − 25| ≤ 0.1: anything from 24.9 to 25.1 mm passes.",
-          alt: "A shaft held in a caliper, above a number line from 24.8 to 25.2 with the band from 24.9 to 25.1 in gold, a pass mark at 25.06 and a reject mark at 24.85.",
+          caption: "The error |d − 25| is a V with its point at 25; it stays under the tolerance line at 0.1 from 24.9 to 25.1 mm, so 25.06 passes and 24.85 is rejected.",
+          alt: "A graph of error = |d − 25| against d from 24.8 to 25.2, a V with its point at 25 cut by a dashed gold tolerance line at 0.1. The part of the V under the line, from 24.9 to 25.1, is gold, with a green pass point at 25.06, error 0.06, and a red reject point at 24.85, error 0.15.",
         },
       },
       {

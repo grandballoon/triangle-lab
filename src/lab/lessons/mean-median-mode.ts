@@ -121,7 +121,7 @@ export default lesson((s) => {
         st.sorted.forEach((v, i) => {
           g.label({ x: -4.6 + i * 1.0, y: 4.2 }, String(v), { color: i === 3 ? MEDIAN : C.ink, size: 18, bold: true, alpha: i === 3 ? 1 : 0.85 });
         });
-        note(1, "3 values below, 3 above", C.dim, f.at(1));
+        note(1, "in order, 3 on each side of the 4th", C.dim, f.at(1));
         return;
       }
 

@@ -8,7 +8,7 @@ import { texBig } from "../kit/counting.ts";
 import { sup } from "../kit/powers.ts";
 import { lesson, type Readout } from "../scene.ts";
 import passwordAtLeastDigitImage from "../../images/password-at-least-digit.svg";
-import fourRollsSixImage from "../../images/four-rolls-six.svg";
+import pinRepeatedDigitImage from "../../images/pin-repeated-digit.svg";
 
 const WANT = C.gold;
 const NONE = C.blue;
@@ -41,7 +41,7 @@ export default lesson((s) => {
 
       if (f.step <= 1) {
         const size = Math.min(0.78, 6.2 / N);
-        const x0 = -6.6;
+        const x0 = -5.8;
         const y0 = 3.4;
         for (let i = 0; i < N; i++) {
           g.label({ x: x0 + (i + 0.5) * size, y: y0 + 0.35 }, String(i + 1), { color: FIRST, size: 13, bold: true });
@@ -70,6 +70,10 @@ export default lesson((s) => {
           }
         }
         g.label({ x: x0 + (N * size) / 2, y: y0 + 0.85 }, "first die", { color: FIRST, size: 13, bold: true });
+        // Two short lines left of the row numbers, clear of them and of the stage edge.
+        const mid = y0 - (N * size) / 2;
+        g.label({ x: x0 - 0.75, y: mid + 0.17 }, "second", { color: SECOND, size: 13, bold: true, align: "right" });
+        g.label({ x: x0 - 0.75, y: mid - 0.17 }, "die", { color: SECOND, size: 13, bold: true, align: "right" });
         const tx = 3.4;
         if (f.step === 0) {
           g.label({ x: tx, y: 2.4 }, `first die shows ${N}: ${N}`, { color: FIRST, size: 17, bold: true });
@@ -142,17 +146,17 @@ export default lesson((s) => {
         image: {
           src: passwordAtLeastDigitImage,
           caption: "Six characters from 36: 36⁶ − 26⁶ = 1 867 866 560 passwords have at least one digit, about six in seven.",
-          alt: "Six password boxes, one showing a gold digit, above a bar split into a small part, letters only, 26⁶, and a large gold part, at least one digit.",
+          alt: "Six password boxes, one showing a gold digit, above a bar split into a small grey part, 26⁶, and a large gold part, at least one digit, over the line 36⁶ − 26⁶ = 1 867 866 560.",
         },
       },
       {
-        title: "A gambler's bet on four rolls",
-        text: "An old gamblers' bet was that a six would turn up in four rolls of a die. Of the $6^4 = 1296$ ways the rolls can go, $5^4 = 625$ have no six, so $1296 - 625 = 671$ have one, just over half. The bet wins slightly more often than it loses, a margin that casework would struggle to show.",
-        tags: ["game-design"],
+        title: "PINs with a repeated digit",
+        text: "A 4-digit PIN can be any of $10^4 = 10{,}000$ codes. Counting those with a repeated digit directly means sorting out pairs, triples and two pairs, but those with four different digits are one product: $10 \\cdot 9 \\cdot 8 \\cdot 7 = 5040$. So $10{,}000 - 5040 = 4960$ PINs repeat a digit, almost exactly half, which is why a code like 3831 is nothing unusual.",
+        tags: ["money"],
         image: {
-          src: fourRollsSixImage,
-          caption: "Four rolls of a die: 6⁴ − 5⁴ = 1296 − 625 = 671 of the 1296 outcomes include a six, just over half.",
-          alt: "Four dice, the third showing six in gold, beside a bar split at the halfway mark into 625 with no six and 671 with a six.",
+          src: pinRepeatedDigitImage,
+          caption: "Four digits: 10⁴ − 10·9·8·7 = 10 000 − 5040 = 4960 PINs repeat a digit, almost half.",
+          alt: "Four PIN boxes showing 3 8 3 1 with both 3s in gold, above a bar split almost in half into all different, 10·9·8·7 = 5040, and a digit repeats, 4960, over the line 10⁴ − 5040 = 4960.",
         },
       },
     ],

@@ -51,7 +51,7 @@ export default lesson((s) => {
       },
       {
         title: "Solving for an input",
-        text: "Equations with a made-up operation are solved like any other. For $2a + b$, the equation $x \\ast 2 = 10$ says $2x + 2 = 10$, so $x = 4$; in the table, the entry 10 sits in column 2 of row 4. Other rules can give several answers or none: with the larger of two, $x \\ast 3 = 3$ holds for $x = 0, 1, 2$ and 3.",
+        text: "Equations with a made-up operation are solved like any other. For $2a + b$, the equation $x \\ast 1 = 7$ says $2x + 1 = 7$, so $x = 3$; in the table, the entry 7 sits in column 1 of row 3. Other rules can give several answers or none: with the larger of two, $x \\ast 3 = 3$ holds for $x = 0, 1, 2$ and 3.",
       },
     ],
 

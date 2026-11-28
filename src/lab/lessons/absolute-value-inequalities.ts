@@ -36,7 +36,7 @@ export default lesson((s) => {
       },
       {
         title: "Farther than b",
-        text: "$|x - a| > b$ says $x$ is more than $b$ away from $a$, on one side or the other: $x < a - b$ or $x > a + b$. Its solutions are two rays pointing apart. For example $|x - 3| \\ge 2$ when $x \\le 1$ or $x \\ge 5$, with the ends kept because of the $\\ge$.",
+        text: "$|x - a| > b$ says $x$ is more than $b$ away from $a$, on one side or the other: $x < a - b$ or $x > a + b$. Its solutions are two rays pointing apart. For example $|x - 3| > 2$ when $x < 1$ or $x > 5$, with the ends left out because $1$ and $5$ are exactly $2$ away, not more.",
       },
       {
         title: "Make it a distance first",
@@ -125,12 +125,12 @@ export default lesson((s) => {
     uses: [
       {
         title: "Machining to a tolerance",
-        text: "A shaft drawn as 25 mm with a tolerance of 0.05 mm passes inspection when $|d - 25| \\le 0.05$. That is $24.95 \\le d \\le 25.05$, so a gauge with a go end and a no-go end at those sizes checks it in one push.",
+        text: "A shaft drawn as 25 mm with a tolerance of 0.05 mm passes inspection when $|d - 25| \\le 0.05$. That is $24.95 \\le d \\le 25.05$, so a snap gauge with a go gap of 25.05 mm and a no-go gap of 24.95 mm checks it in one push: a good shaft slides into the first and stops at the second.",
         tags: ["machines", "trade-tricks"],
         image: {
           src: shaftToleranceGaugeImage,
-          caption: "A 25 mm shaft with a 0.05 mm tolerance passes when |d − 25| ≤ 0.05, that is from 24.95 to 25.05 mm.",
-          alt: "A steel shaft beside a number line from 24.90 to 25.10 with a gold band from 24.95 to 25.05 around a centre mark at 25, and the line |d − 25| ≤ 0.05.",
+          caption: "A snap gauge for a 25 mm shaft: a good shaft slides into the 25.05 mm go gap and stops at the 24.95 mm no-go gap, so |d − 25| ≤ 0.05.",
+          alt: "A steel snap gauge with two gaps, GO 25.05 and NO GO 24.95, the end of a shaft sitting in the go gap and an identical shaft stopped at the mouth of the no-go gap, both marked with green ticks, above the line |d − 25| ≤ 0.05: 24.95 ≤ d ≤ 25.05.",
         },
       },
       {

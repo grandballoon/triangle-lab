@@ -74,7 +74,7 @@ export default lesson((s) => {
       },
       {
         title: "The converse",
-        text: "Swap the parts: if $n$ is even, then $n$ is a multiple of 4. This is the converse, $Q \\Rightarrow P$, and it is false: 6 is even but not a multiple of 4. A true statement can have a false converse, and its truth table column differs, so proving a statement never proves its converse.",
+        text: "Swap the parts: if $n$ is even, then $n$ is a multiple of 4. This is the converse, $Q \\Rightarrow P$, and it is false: 6 is even but not a multiple of 4. A true statement can have a false converse, and its truth table column differs, so proving a statement does not by itself prove its converse.",
       },
       {
         title: "The contrapositive",

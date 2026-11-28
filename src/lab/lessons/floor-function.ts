@@ -22,13 +22,13 @@ const FRAC = C.cyan;
 const tidy = (x: number): number => Math.round(x * 10) / 10;
 
 export default lesson((s) => {
-  const xs = s.slider({ label: "x =", at: { x: -7.6, y: -4.3 }, width: 3.6, min: -3.5, max: 3.5, value: 2.7, step: 0.1, format: (v) => num(v) });
+  const xs = s.slider({ label: "x =", at: { x: -7.6, y: -4.3 }, width: 3.6, min: -3, max: 3.5, value: 2.7, step: 0.1, format: (v) => num(v) });
 
   return {
     steps: [
       {
         title: "Round down",
-        text: "The floor $\\lfloor x \\rfloor$ is the greatest integer that is not more than $x$. For a positive number it drops the decimals: $\\lfloor 3.7 \\rfloor = 3$. For a negative one it still rounds down the number line, away from zero: $\\lfloor -3.7 \\rfloor = -4$, not $-3$. An integer is its own floor: $\\lfloor 5 \\rfloor = 5$.",
+        text: "The floor $\\lfloor x \\rfloor$ is the greatest integer that is not more than $x$. For a positive number it drops the decimals: $\\lfloor 2.7 \\rfloor = 2$. For a negative one it still rounds down the number line, away from zero: $\\lfloor -2.7 \\rfloor = -3$, not $-2$. An integer is its own floor: $\\lfloor 5 \\rfloor = 5$.",
       },
       {
         title: "A staircase",
@@ -36,11 +36,11 @@ export default lesson((s) => {
       },
       {
         title: "The ceiling",
-        text: "The ceiling $\\lceil x \\rceil$ is the least integer that is not less than $x$: round up, so $\\lceil 3.2 \\rceil = 4$ and $\\lceil -3.7 \\rceil = -3$. Its steps are open on the left and closed on the right. Rounding $-x$ down and changing the sign rounds $x$ up: $\\lceil x \\rceil = -\\lfloor -x \\rfloor$.",
+        text: "The ceiling $\\lceil x \\rceil$ is the least integer that is not less than $x$: round up, so $\\lceil 2.2 \\rceil = 3$ and $\\lceil -2.7 \\rceil = -2$. Its steps are open on the left and closed on the right. Rounding $-x$ down and changing the sign rounds $x$ up: $\\lceil x \\rceil = -\\lfloor -x \\rfloor$.",
       },
       {
         title: "The fractional part",
-        text: "What rounding down throws away is the fractional part $\\{x\\} = x - \\lfloor x \\rfloor$, so $x = \\lfloor x \\rfloor + \\{x\\}$ with $0 \\le \\{x\\} < 1$. It climbs from 0 towards 1 and drops back at each integer, a sawtooth: $\\{3.7\\} = 0.7$ but $\\{-3.7\\} = -3.7 - (-4) = 0.3$. Adding an integer $n$ leaves it alone, so $\\lfloor x + n \\rfloor = \\lfloor x \\rfloor + n$.",
+        text: "What rounding down throws away is the fractional part $\\{x\\} = x - \\lfloor x \\rfloor$, so $x = \\lfloor x \\rfloor + \\{x\\}$ with $0 \\le \\{x\\} < 1$. It climbs from 0 towards 1 and drops back at each integer, a sawtooth: $\\{2.7\\} = 0.7$ but $\\{-2.7\\} = -2.7 - (-3) = 0.3$. Adding an integer $n$ leaves it alone, so $\\lfloor x + n \\rfloor = \\lfloor x \\rfloor + n$.",
       },
     ],
 

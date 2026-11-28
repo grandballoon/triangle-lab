@@ -129,7 +129,7 @@ export default lesson((s) => {
       },
       {
         title: "Keys that never run out",
-        text: "Encryption on the web builds its keys from large primes picked at random, a fresh pair for each key, so the primes must never run out. Because there are infinitely many, there are always more of a given size than anyone could use: about 1 in every 700 numbers of 300 digits is prime.",
+        text: "Encryption on the web builds its keys from large primes picked at random, a fresh pair for each key, so the primes must never run out. Euclid shows the supply never ends, and counting them shows they are common too: about 1 in every 700 numbers of 300 digits is prime, far more than anyone could use.",
         tags: ["computing"],
         image: {
           src: keyPrimesNeverRunOutImage,

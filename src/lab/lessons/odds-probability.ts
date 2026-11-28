@@ -23,7 +23,7 @@ const ratio = (a: number, b: number): string => {
 };
 
 export default lesson((s) => {
-  const fav = s.slider({ label: "gold =", at: { x: -7.6, y: -4.3 }, width: 3.6, min: 0, max: 12, value: 1, step: 1 });
+  const fav = s.slider({ label: "gold =", at: { x: -7.6, y: -4.3 }, width: 3.6, min: 1, max: 12, value: 1, step: 1 });
   const other = s.slider({ label: "blue =", at: { x: 1.6, y: -4.3 }, width: 3.6, min: 1, max: 12, value: 3, step: 1 });
 
   return {
@@ -129,7 +129,7 @@ export default lesson((s) => {
     uses: [
       {
         title: "Odds at the racetrack",
-        text: "Racing odds are quoted against: a horse at $4 : 1$ pays 4 for each 1 staked. Read as a probability, $4 : 1$ against means $\\frac{1}{1 + 4} = \\frac{1}{5}$, a 20% chance. The probabilities read from all the horses in a race add to more than 1, and that excess is the bookmaker's margin.",
+        text: "Racing odds are quoted against: a horse at $4 : 1$ wins 4 for each 1 staked, and the stake comes back too. Read as a probability, $4 : 1$ against means $\\frac{1}{1 + 4} = \\frac{1}{5}$, a 20% chance. The probabilities read from all the horses in a race add to more than 1, and that excess is the bookmaker's margin.",
         tags: ["sport", "money"],
         image: {
           src: oddsAgainstImpliedImage,

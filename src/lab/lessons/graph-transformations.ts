@@ -27,7 +27,7 @@ const FNS: Record<Shape, Fn> = {
 };
 const TEX: Record<Shape, string> = { "x²": "x^2", "√x": "\\sqrt{x}", "|x|": "|x|" };
 
-/** Points of every base shape that are easy to follow: the corner and (1, 1). */
+/** Points of every base shape that are easy to follow: the vertex (0, 0), where √x starts, and (1, 1). */
 const MARKED: Vec[] = [
   { x: 0, y: 0 },
   { x: 1, y: 1 },
@@ -46,11 +46,11 @@ export default lesson((s) => {
     steps: [
       {
         title: "Up and down: f(x) + k",
-        text: "Slide $k$. The graph of $y = f(x) + k$ has every output raised by $k$, so the whole graph moves up $k$, or down when $k < 0$. The point $(1, 1)$ of $y = x^2$ goes to $(1, 1 + k)$, and the corner $(0, 0)$ to $(0, k)$.",
+        text: "Slide $k$. The graph of $y = f(x) + k$ has every output raised by $k$, so the whole graph moves up $k$, or down when $k < 0$. The point $(1, 1)$ of $y = x^2$ goes to $(1, 1 + k)$, and the point $(0, 0)$ to $(0, k)$.",
       },
       {
         title: "Left and right: f(x − h)",
-        text: "Slide $h$. The graph of $y = f(x - h)$ takes at $x$ the value $f$ had at $x - h$, so everything happens $h$ later: the graph moves $h$ to the right. The minus sign catches people out: $y = (x - 3)^2$ has its corner at $x = 3$, and $y = (x + 3)^2 = f(x - (-3))$ moves left.",
+        text: "Slide $h$. The graph of $y = f(x - h)$ takes at $x$ the value $f$ had at $x - h$, so everything happens $h$ later: the graph moves $h$ to the right. The minus sign catches people out: $y = (x - 3)^2$ has its vertex at $(3, 0)$, and $y = (x + 3)^2 = f(x - (-3))$ moves left.",
       },
       {
         title: "Taller and flipped: a·f(x)",
@@ -62,7 +62,7 @@ export default lesson((s) => {
       },
       {
         title: "All four at once",
-        text: "Together, $y = a f(b(x - h)) + k$ sends each point $(x, y)$ of $y = f(x)$ to $\\left(\\frac{x}{b} + h,\\ ay + k\\right)$: squeeze across then shift by $h$, stretch up then shift by $k$. So $y = 2(x - 1)^2 + 3$ is $y = x^2$ stretched by 2 with its corner moved to $(1, 3)$.",
+        text: "Together, $y = a f(b(x - h)) + k$ sends each point $(x, y)$ of $y = f(x)$ to $\\left(\\frac{x}{b} + h,\\ ay + k\\right)$: squeeze across then shift by $h$, stretch up then shift by $k$. So $y = 2(x - 1)^2 + 3$ is $y = x^2$ stretched by 2 with its vertex moved to $(1, 3)$.",
       },
     ],
 

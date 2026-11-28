@@ -62,5 +62,7 @@
   <rect x="536" y="295" width="48" height="5" rx="3" fill="#eef4fb"/>
   <text x="560" y="330" font-family="system-ui, sans-serif" font-weight="700" font-size="22" text-anchor="middle" fill="#8fa3b8">1</text>
   <path d="M530 186 V300" stroke="#5a6878" stroke-width="3"/>
-  <path d="M60 300 H580" stroke="#8fa3b8" stroke-width="3"/>
+  <path d="M50 186 V300" stroke="#5a6878" stroke-width="3"/>
+  <path d="M590 186 V300" stroke="#5a6878" stroke-width="3"/>
+  <path d="M50 300 H590" stroke="#8fa3b8" stroke-width="3"/>
 </svg>

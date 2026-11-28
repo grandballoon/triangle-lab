@@ -44,7 +44,7 @@ export default lesson((s) => {
       },
       {
         title: "The complement",
-        text: "An event and its complement, the event that it does not happen, together cover every outcome, so $P(\\text{not } E) = 1 - P(E)$. For at least one 6 on two dice, count the pairs with no 6 instead: $5 \\cdot 5 = 25$. So $P(\\text{at least one } 6) = 1 - \\frac{25}{36} = \\frac{11}{36}$.",
+        text: "An event and its complement, the event that it does not happen, together cover every outcome, so $P(\\text{not } E) = 1 - P(E)$. For at least one 6 on two dice, count the pairs with no 6 instead, as in Complementary Counting: $5 \\cdot 5 = 25$. So $P(\\text{at least one } 6) = 1 - \\frac{25}{36} = \\frac{11}{36}$.",
       },
     ],
 

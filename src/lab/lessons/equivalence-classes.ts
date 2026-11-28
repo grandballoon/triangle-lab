@@ -37,11 +37,11 @@ export default lesson((s) => {
     steps: [
       {
         title: "Equivalence relations",
-        text: "A relation that is reflexive, symmetric and transitive is an equivalence relation: it says two things are alike in some respect. Having the same remainder mod $m$ is one. On $\\{1, 2, \\ldots, 12\\}$ with $m = 3$ it relates 1, 4, 7 and 10 to one another, since they differ by multiples of 3, and every number to itself.",
+        text: "A relation that is reflexive, symmetric and transitive is an equivalence relation: it says two things are alike in some respect. Having the same remainder mod $m$ is one. On $\\{1, 2, \\ldots, 12\\}$ with $m = 3$ it relates 2, 5, 8 and 11 to one another, since they differ by multiples of 3, and every number to itself.",
       },
       {
         title: "Classes",
-        text: "The equivalence class of $a$, written $[a]$, is the set of everything related to $a$. Mod 3, $[1] = \\{1, 4, 7, 10\\}$, $[2] = \\{2, 5, 8, 11\\}$ and $[3] = \\{3, 6, 9, 12\\}$. Within a class everything is related to everything else, by symmetry and transitivity, so $[4]$ is the same class as $[1]$: any member can name it.",
+        text: "The equivalence class of $a$, written $[a]$, is the set of everything related to $a$. Mod 3, $[1] = \\{1, 4, 7, 10\\}$, $[2] = \\{2, 5, 8, 11\\}$ and $[3] = \\{3, 6, 9, 12\\}$. Within a class everything is related to everything else, by symmetry and transitivity, so $[5]$ is the same class as $[2]$: any member can name it.",
       },
       {
         title: "A partition",

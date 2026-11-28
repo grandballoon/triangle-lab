@@ -197,10 +197,12 @@ export default lesson((s) => {
       const info = INFO[rule.value];
       const outs = info.outputs(x);
       const arg = x < 0 ? `(${fmt(x)})` : fmt(x);
+      // Put the input in for x, writing the product a coefficient makes: 2x at 3 is 2 · 3, not 23.
+      const filled = info.tex.replace(/(\d)x/, "$1 \\cdot x").replace("x", arg);
       const rows: Readout[] = [];
       if (outs.length === 0) rows.push({ label: "Output", tex: `${fmt(x)} \\text{ is not in the domain}`, tone: "warn" });
-      else if (outs.length > 1) rows.push({ label: "Outputs", tex: `${info.tex.replace("x", arg)} = ${fmt(outs[0], 2)} \\text{ or } ${fmt(outs[1], 2)}`, tone: "warn" });
-      else rows.push({ label: "Output", tex: `f(${fmt(x)}) = ${info.tex.replace("x", arg)} = ${fmt(outs[0], 2)}`, tone: "good" });
+      else if (outs.length > 1) rows.push({ label: "Outputs", tex: `${filled} = ${fmt(outs[0], 2)} \\text{ or } ${fmt(outs[1], 2)}`, tone: "warn" });
+      else rows.push({ label: "Output", tex: `f(${fmt(x)}) = ${filled} = ${fmt(outs[0], 2)}`, tone: "good" });
       if (f.step >= 1) {
         rows.push({ label: "Domain", tex: info.domain });
         rows.push({ label: "Range", tex: info.range, tone: rule.value === "±√x" ? "warn" : "plain" });

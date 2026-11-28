@@ -44,6 +44,8 @@ export default lesson((s) => {
     ],
 
     draw(g, f) {
+      // The slider can reach past n; bring it back so it shows the r drawn.
+      if (r.value > n.value) r.value = n.value;
       const N = n.value;
       const R = Math.min(r.value, N);
       const ids = Array.from({ length: N }, (_, i) => i);

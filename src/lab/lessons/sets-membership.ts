@@ -96,12 +96,15 @@ export default lesson((s) => {
         g.label({ x: -0.2, y: 3.4 - row * 0.95 }, text, { color, size, bold: true, align: "left", alpha });
       };
       const [plain] = SAYS[rule.value];
-      const outside = Array.from({ length: N }, (_, i) => i + 1).find((x) => !pass(x));
+      // A member to show, and the first non-member after it (7 after 6 for the even numbers).
+      const member = inS.length > 0 ? inS[Math.min(2, inS.length - 1)] : undefined;
+      const numbers = Array.from({ length: N }, (_, i) => i + 1);
+      const outside = numbers.find((x) => !pass(x) && x > (member ?? 0)) ?? numbers.find((x) => !pass(x));
 
       if (f.step === 0) {
         line(0, "S = the numbers in U", C.ink, 17);
         line(0.7, `where ${plain}`, C.ink, 17);
-        if (inS.length > 0) line(2, `${inS[Math.min(2, inS.length - 1)]} ∈ S`, GOLD, 22, f.at(0));
+        if (member !== undefined) line(2, `${member} ∈ S`, GOLD, 22, f.at(0));
         if (outside !== undefined) line(3, `${outside} ∉ S`, C.dim, 22, f.at(0));
         return;
       }

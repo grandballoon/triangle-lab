@@ -19,7 +19,7 @@
   <text x="59.9" y="244" font-family="system-ui, sans-serif" font-weight="700" font-size="34" text-anchor="middle" fill="#0b0f14">5</text>
   <g stroke="#0b0f14" stroke-width="4" stroke-linejoin="round"><circle cx="59.9" cy="128" r="28" fill="#f2c14e"/></g>
   <text x="59.9" y="140" font-family="system-ui, sans-serif" font-weight="700" font-size="34" text-anchor="middle" fill="#0b0f14">7</text>
-  <text x="455" y="82" font-family="system-ui, sans-serif" font-weight="700" font-size="28" text-anchor="middle" fill="#f3ead8">1/7 = 0.<tspan fill="#f2c14e">142857</tspan>142857…</text>
+  <text x="455" y="82" font-family="system-ui, sans-serif" font-weight="700" font-size="24" text-anchor="middle" fill="#f3ead8">1/7 = 0.<tspan fill="#f2c14e">142857</tspan>142857…</text>
   <text x="455" y="170" font-family="system-ui, sans-serif" font-weight="700" font-size="28" text-anchor="middle" fill="#f3ead8">142857 × 2 = 285714</text>
   <text x="455" y="230" font-family="system-ui, sans-serif" font-weight="700" font-size="28" text-anchor="middle" fill="#f3ead8">142857 × 3 = 428571</text>
   <text x="455" y="302" font-family="system-ui, sans-serif" font-weight="700" font-size="22" text-anchor="middle" fill="#8fa3b8">same digits, rotated</text>

@@ -17,7 +17,7 @@ import stoppingWithinFortyImage from "../../images/stopping-within-forty.svg";
 const GOLD = C.gold;
 const ABOVE = C.green;
 const BELOW = C.red;
-const GRAPH: Graph = { origin: { x: 0, y: 0.4 }, unit: { x: 1, y: 2 } };
+const GRAPH: Graph = { origin: { x: 0, y: 0.4 }, unit: { x: 1, y: 0.75 } };
 const AXIS: NumberLine = { y: 0.4, from: -7, to: 7, unit: 1 };
 const SIGNS = ["< 0", "> 0", "≤ 0", "≥ 0"] as const;
 type Sign = (typeof SIGNS)[number];
@@ -56,7 +56,7 @@ function texSet(h: number, k: number, sign: Sign): string {
 export default lesson((s) => {
   const sign = s.choice("Solve", SIGNS);
   const h = s.slider({ label: "h =", at: { x: -7.6, y: -4.3 }, width: 3.6, min: -3, max: 3, value: 1, step: 0.5, format: (v) => num(v) });
-  const k = s.slider({ label: "k =", at: { x: 1.6, y: -4.3 }, width: 3.6, min: -4, max: 2, value: -4, step: 0.25, format: (v) => num(v, 2) });
+  const k = s.slider({ label: "k =", at: { x: 1.6, y: -4.3 }, width: 3.6, min: -4, max: 4, value: -4, step: 0.25, format: (v) => num(v, 2) });
 
   return {
     steps: [

@@ -173,12 +173,12 @@ export default lesson((s) => {
       },
       {
         title: "A food web",
-        text: "In a food web, draw an arrow from each animal to what it eats. Eats is not reflexive and almost never symmetric. Nor is it transitive: an owl eats a shrew and a shrew eats beetles, but an owl does not eat beetles. Ecologists follow the two-arrow paths anyway, because energy flows along them.",
+        text: "In a food web, draw an arrow from each animal to what it eats. Eats is not reflexive and almost never symmetric. Nor is it transitive: a hawk eats a rabbit and a rabbit eats grass, but a hawk does not eat grass. Ecologists follow the two-arrow paths anyway, because energy flows along them.",
         tags: ["nature"],
         image: {
           src: foodWebImage,
-          caption: "Owls eat shrews and shrews eat beetles, but owls do not eat beetles: eats is not transitive.",
-          alt: "Arrows from owl to shrew and from shrew to beetle, with a gold dashed arrow from owl to beetle crossed out, beside the words not transitive.",
+          caption: "Hawks eat rabbits and rabbits eat grass, but hawks do not eat grass: eats is not transitive.",
+          alt: "Arrows from hawk to rabbit and from rabbit to grass, with a gold dashed arrow from hawk to grass crossed out, beside the words not transitive.",
         },
       },
     ],

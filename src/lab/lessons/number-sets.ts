@@ -72,7 +72,7 @@ export default lesson((s) => {
       },
       {
         title: "Roots of negatives need the complex numbers",
-        text: "No real number squares to a negative, so make $a$ negative: $\\sqrt{-9} = 3i$, where $i^2 = -1$. The complex numbers $x + yi$ hold all of these, and in them every polynomial equation has a root. Each set sits inside the next.",
+        text: "No real number squares to a negative, so make $a$ negative: $\\sqrt{-9} = 3i$, where $i^2 = -1$. The complex numbers $x + yi$ hold all of these, and in them every polynomial equation that is not a constant has a root. Each set sits inside the next.",
       },
     ],
 
@@ -95,7 +95,7 @@ export default lesson((s) => {
       const op = OPS[step];
       const [x, y] = [a.value, b.value];
       const res = result(op, x, y);
-      const ask = op === "√" ? `√${x}`.replace("-", "−") : `${x} ${op} ${y}`.replace(/-/g, "−");
+      const ask = op === "√" ? `√${x}`.replace("-", "−") : `${x} ${op} ${y < 0 ? `(${y})` : y}`.replace(/-/g, "−");
       g.label({ x: 4.0, y: 3.2 }, ask, { color: C.ink, size: 22, bold: true, align: "left" });
       if (!res) {
         g.label({ x: 4.0, y: 2.3 }, "no answer: b = 0", { color: C.red, size: 16, bold: true, align: "left" });
@@ -146,7 +146,7 @@ export default lesson((s) => {
       },
       {
         title: "Why 0.1 + 0.2 is not 0.3 on a computer",
-        text: "Computers store numbers as binary fractions, whose denominators are powers of 2. One tenth has a denominator of 10, so its binary digits repeat forever and must be cut off. Adding the cut-off 0.1 and 0.2 gives 0.30000000000000004, which is why money is usually counted in whole cents.",
+        text: "Computers store numbers as binary fractions, whose denominators are powers of 2. One tenth has a denominator of 10, and the factor 5 in 10 is in no power of 2, so its binary digits repeat forever and must be cut off. Adding the cut-off 0.1 and 0.2 gives 0.30000000000000004, which is why money is usually counted in whole cents.",
         tags: ["computing"],
         image: {
           src: floatPointSumImage,

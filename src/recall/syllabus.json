@@ -181,7 +181,7 @@
       ]
     },
     "two-column-proof": {
-      "source": "ee6ba133387e",
+      "source": "f6f65bca9afd",
       "teaches": [
         "A proof begins by stating what is given and what is to be proved.",
         "A proof is a chain of statements, each with a reason: a given, a definition, or a result already proved.",
@@ -1507,7 +1507,7 @@
       ]
     },
     "number-sets": {
-      "source": "1689709baf10",
+      "source": "82e1d2e470ff",
       "teaches": [
         "The counting numbers are closed under addition and multiplication, but subtraction such as $3 - 5$ needs the integers, which add 0 and the negatives.",
         "Division needs the rational numbers, the fractions $\\frac{p}{q}$ of integers with $q \\ne 0$; every division except by zero then has an answer.",
@@ -1643,15 +1643,17 @@
       ]
     },
     "arithmetic-series": {
-      "source": "e3316accd735",
+      "source": "6c130205e9ca",
       "teaches": [
         "An arithmetic sequence $a, a + d, a + 2d, \\ldots$ goes up by a common difference $d$; its $n$th term is $a + (n - 1)d$.",
         "An arithmetic series is the sum of its terms: $S = \\frac{n}{2}(\\text{first} + \\text{last}) = \\frac{n}{2}\\big(2a + (n - 1)d\\big)$, since a copy turned over pairs every term to make first + last.",
         "$1 + 2 + \\cdots + 100 = \\frac{100 \\cdot 101}{2} = 5050$.",
         "From first to last there are $\\frac{\\text{last} - \\text{first}}{d}$ steps, so $\\frac{\\text{last} - \\text{first}}{d} + 1$ terms.",
-        "The odd numbers $1 + 3 + \\cdots + (2n - 1)$ add to $n^2$."
+        "The odd numbers $1 + 3 + \\cdots + (2n - 1)$ add to $n^2$, as the L-shaped layers of a square show."
       ],
-      "builds_on": []
+      "builds_on": [
+        "difference-of-squares"
+      ]
     },
     "geometric-series": {
       "source": "0f463e12b975",
@@ -1693,13 +1695,13 @@
       ]
     },
     "recursive-sequences": {
-      "source": "04abee2d9fc7",
+      "source": "6e705d3298e1",
       "teaches": [
         "An explicit formula gives $a_n$ from $n$; a recursive rule gives each term from the ones before, with a start.",
         "$a_{n+1} = m a_n + c$ is arithmetic when $m = 1$ and geometric when $c = 0$.",
         "The Fibonacci numbers $F_1 = F_2 = 1$, $F_{n+1} = F_n + F_{n-1}$ give $1, 1, 2, 3, 5, 8, \\ldots$, and $\\frac{F_{n+1}}{F_n}$ closes in on the golden ratio $\\varphi = \\frac{1 + \\sqrt{5}}{2}$, the root of $x^2 = x + 1$.",
         "If the terms of $a_{n+1} = m a_n + c$ settle, they settle at the fixed point $L = mL + c$, $L = \\frac{c}{1 - m}$, where $y = mx + c$ crosses $y = x$ in the cobweb.",
-        "The gap to $L$ is geometric, $a_n = L + m^{n-1}(a_1 - L)$, so the terms settle on $L$ exactly when $-1 < m < 1$, hopping from side to side when $m$ is negative."
+        "The gap to $L$ is geometric, $a_n = L + m^{n-1}(a_1 - L)$, so from any start other than $L$ itself the terms settle on $L$ exactly when $-1 < m < 1$, hopping from side to side when $m$ is negative."
       ],
       "builds_on": [
         "geometric-series",
@@ -1761,7 +1763,7 @@
       ]
     },
     "absolute-value-piecewise": {
-      "source": "c3ac5fe23a1c",
+      "source": "e5094f878e0d",
       "teaches": [
         "$|x|$ is the distance from $x$ to $0$, never negative; $y = |x|$ is a V with its corner at the origin, and it is even.",
         "$|x| = x$ when $x \\ge 0$ and $|x| = -x$ when $x < 0$, so the V is the lines $y = -x$ and $y = x$ joined at the corner.",
@@ -1773,9 +1775,9 @@
       ]
     },
     "floor-function": {
-      "source": "749382f84693",
+      "source": "a3301dea7ede",
       "teaches": [
-        "The floor $\\lfloor x \\rfloor$ is the greatest integer not more than $x$, rounding down the number line even for negatives: $\\lfloor -3.7 \\rfloor = -4$.",
+        "The floor $\\lfloor x \\rfloor$ is the greatest integer not more than $x$, rounding down the number line even for negatives: $\\lfloor -2.7 \\rfloor = -3$.",
         "$\\lfloor x \\rfloor = n$ exactly when $n \\le x < n + 1$, so its graph is a staircase of steps closed on the left and open on the right, and $\\lfloor x \\rfloor = 3$ has the solutions $3 \\le x < 4$.",
         "The ceiling $\\lceil x \\rceil$ is the least integer not less than $x$, and $\\lceil x \\rceil = -\\lfloor -x \\rfloor$.",
         "The fractional part is $\\{x\\} = x - \\lfloor x \\rfloor$, with $0 \\le \\{x\\} < 1$, a sawtooth graph.",
@@ -1786,7 +1788,7 @@
       ]
     },
     "graph-transformations": {
-      "source": "3b626db85fc7",
+      "source": "e2d84069b7eb",
       "teaches": [
         "$y = f(x) + k$ moves the graph up $k$, or down when $k < 0$.",
         "$y = f(x - h)$ moves the graph $h$ to the right, so $y = (x + 3)^2$ moves left.",
@@ -1800,6 +1802,76 @@
         "distortion"
       ]
     },
+    "multiplication-principle": {
+      "source": "5502bb1f2c87",
+      "teaches": [
+        "Multiplication principle: a choice made in stages, with $a$ options then $b$ options, can be made in $a \\times b$ ways.",
+        "With more stages, multiply the number of options at each, as long as that number does not depend on the earlier choices.",
+        "Choosing one thing from $a$ options or from $b$ others adds instead: $a + b$ ways, since each pick is one or the other and never both."
+      ],
+      "builds_on": []
+    },
+    "counting-divisors": {
+      "source": "a3d9d88036b0",
+      "teaches": [
+        "Every divisor of $p^a q^b$ is $p^i q^j$ with $0 \\le i \\le a$ and $0 \\le j \\le b$, by the uniqueness of prime factorization.",
+        "So $p^a q^b$ has $(a + 1)(b + 1)$ divisors; the one more in each bracket counts the exponent 0.",
+        "If $n = p_1^{e_1} p_2^{e_2} \\cdots p_k^{e_k}$, then $n$ has $(e_1 + 1)(e_2 + 1) \\cdots (e_k + 1)$ divisors.",
+        "Divisors pair off as $d$ and $\\frac{n}{d}$, so $n$ has an odd number of divisors exactly when it is a perfect square."
+      ],
+      "builds_on": [
+        "multiplication-principle",
+        "prime-factorization"
+      ]
+    },
+    "permutations": {
+      "source": "2daa31e23647",
+      "teaches": [
+        "$n$ things can be lined up in $n! = n(n-1)\\cdots 2 \\cdot 1$ orders, read $n$ factorial.",
+        "$r$ places can be filled from $n$ things in $n(n-1)\\cdots(n-r+1) = \\frac{n!}{(n-r)!}$ ways; $0!$ is taken to be 1.",
+        "Restrictions first: place the restricted items before the free ones, so two people at the ends of a row of $n$ give $2 \\cdot (n-2)!$ rows.",
+        "To keep two items together, glue them into one block: $2 \\cdot (n-1)!$ rows, the 2 for the order inside the block."
+      ],
+      "builds_on": [
+        "multiplication-principle"
+      ]
+    },
+    "combinations": {
+      "source": "5063c9cfef72",
+      "teaches": [
+        "When something is counted the same number of times over, divide the count by that number.",
+        "Each set of $r$ appears $r!$ times among ordered lists, so $r$ things can be chosen from $n$ in $\\binom{n}{r} = \\frac{n!}{r!(n-r)!}$ ways, read $n$ choose $r$.",
+        "$\\binom{n}{r} = \\binom{n}{n-r}$: choosing who is in is choosing who is left out.",
+        "A row of $n$ things with $r$ alike has $\\frac{n!}{r!}$ orders; with several groups of alike things divide by each group's factorial, as in $\\frac{5!}{2! \\cdot 2!} = 30$ for LEVEL."
+      ],
+      "builds_on": [
+        "permutations"
+      ]
+    },
+    "complementary-counting": {
+      "source": "272dd36b6392",
+      "teaches": [
+        "Complementary counting: what is wanted equals the total minus what is not wanted.",
+        "Use it when the wanted cases need messy casework with overlaps but the unwanted ones are a simple count.",
+        "Of the $n^k$ outcomes of $k$ dice with $n$ faces, $n^k - (n-1)^k$ show a given face at least once; for two ordinary dice, $36 - 25 = 11$."
+      ],
+      "builds_on": [
+        "multiplication-principle"
+      ]
+    },
+    "pascals-triangle": {
+      "source": "48adbfd69225",
+      "teaches": [
+        "In Pascal's triangle each entry is the sum of the two above it, and entry $k$ of row $n$, counting from 0, is $\\binom{n}{k}$, the number of paths down to it.",
+        "Pascal's rule: $\\binom{n}{k} = \\binom{n-1}{k-1} + \\binom{n-1}{k}$, by whether one chosen person is in or out.",
+        "Binomial theorem: $(x + y)^n = \\sum_{k=0}^{n} \\binom{n}{k} x^{n-k} y^k$, with row $n$ as the coefficients.",
+        "The entries of row $n$ add up to $2^n$, the number of subsets of $n$ things."
+      ],
+      "builds_on": [
+        "combinations",
+        "square-of-sum"
+      ]
+    },
     "mean-median-mode": {
       "source": "14bcfb16f63f",
       "teaches": [
@@ -1811,7 +1883,7 @@
       "builds_on": []
     },
     "dice-outcomes": {
-      "source": "6641580ca363",
+      "source": "a93131749af5",
       "teaches": [
         "When all $n$ outcomes are equally likely, the probability of an event is the number of outcomes in it over $n$, and it always lies between 0 (impossible) and 1 (certain).",
         "Two dice, told apart as first and second, have $6 \\cdot 6 = 36$ equally likely outcomes; a sum of 7 comes from 6 of them, so $P(7) = \\frac{6}{36} = \\frac{1}{6}$.",
@@ -1819,7 +1891,10 @@
         "In many trials an event of probability $P$ happens about $P$ times the number of trials.",
         "The complement: $P(\\text{not } E) = 1 - P(E)$, so $P(\\text{at least one } 6 \\text{ on two dice}) = 1 - \\frac{25}{36} = \\frac{11}{36}$."
       ],
-      "builds_on": []
+      "builds_on": [
+        "multiplication-principle",
+        "complementary-counting"
+      ]
     },
     "multiplying-probabilities": {
       "source": "52051b8dac75",
@@ -1846,7 +1921,7 @@
       ]
     },
     "odds-probability": {
-      "source": "fa30a56115a9",
+      "source": "2eca73488f40",
       "teaches": [
         "With $a$ favourable and $b$ unfavourable equally likely outcomes, the probability is part over whole, $P = \\frac{a}{a + b}$.",
         "Odds compare part to part: $a : b$ in favour and $b : a$ against; a probability of $\\frac{1}{4}$ is odds of $1 : 3$, not $1 : 4$.",
@@ -1897,7 +1972,7 @@
       ]
     },
     "absolute-value-inequalities": {
-      "source": "3fa535ad08cf",
+      "source": "f2428e2ce7a0",
       "teaches": [
         "$|x - a|$ is the distance between $x$ and $a$ on the number line; the graph of $y = |x - a|$ is a V with its point at $a$.",
         "$|x - a| < b$ is the same as $-b < x - a < b$, that is $a - b < x < a + b$: an interval centred on $a$, empty if $b \\le 0$.",
@@ -1934,78 +2009,8 @@
         "altitude-on-hypotenuse"
       ]
     },
-    "multiplication-principle": {
-      "source": "5502bb1f2c87",
-      "teaches": [
-        "Multiplication principle: a choice made in stages, with $a$ options then $b$ options, can be made in $a \\times b$ ways.",
-        "With more stages, multiply the number of options at each, as long as that number does not depend on the earlier choices.",
-        "Choosing one thing from $a$ options or from $b$ others adds instead: $a + b$ ways, since each pick is one or the other and never both."
-      ],
-      "builds_on": []
-    },
-    "counting-divisors": {
-      "source": "a3d9d88036b0",
-      "teaches": [
-        "Every divisor of $p^a q^b$ is $p^i q^j$ with $0 \\le i \\le a$ and $0 \\le j \\le b$, by the uniqueness of prime factorization.",
-        "So $p^a q^b$ has $(a + 1)(b + 1)$ divisors; the one more in each bracket counts the exponent 0.",
-        "If $n = p_1^{e_1} p_2^{e_2} \\cdots p_k^{e_k}$, then $n$ has $(e_1 + 1)(e_2 + 1) \\cdots (e_k + 1)$ divisors.",
-        "Divisors pair off as $d$ and $\\frac{n}{d}$, so $n$ has an odd number of divisors exactly when it is a perfect square."
-      ],
-      "builds_on": [
-        "multiplication-principle",
-        "prime-factorization"
-      ]
-    },
-    "permutations": {
-      "source": "2daa31e23647",
-      "teaches": [
-        "$n$ things can be lined up in $n! = n(n-1)\\cdots 2 \\cdot 1$ orders, read $n$ factorial.",
-        "$r$ places can be filled from $n$ things in $n(n-1)\\cdots(n-r+1) = \\frac{n!}{(n-r)!}$ ways; $0!$ is taken to be 1.",
-        "Restrictions first: place the restricted items before the free ones, so two people at the ends of a row of $n$ give $2 \\cdot (n-2)!$ rows.",
-        "To keep two items together, glue them into one block: $2 \\cdot (n-1)!$ rows, the 2 for the order inside the block."
-      ],
-      "builds_on": [
-        "multiplication-principle"
-      ]
-    },
-    "combinations": {
-      "source": "5063c9cfef72",
-      "teaches": [
-        "When something is counted the same number of times over, divide the count by that number.",
-        "Each set of $r$ appears $r!$ times among ordered lists, so $r$ things can be chosen from $n$ in $\\binom{n}{r} = \\frac{n!}{r!(n-r)!}$ ways, read $n$ choose $r$.",
-        "$\\binom{n}{r} = \\binom{n}{n-r}$: choosing who is in is choosing who is left out.",
-        "A row of $n$ things with $r$ alike has $\\frac{n!}{r!}$ orders; with several groups of alike things divide by each group's factorial, as in $\\frac{5!}{2! \\cdot 2!} = 30$ for LEVEL."
-      ],
-      "builds_on": [
-        "permutations"
-      ]
-    },
-    "complementary-counting": {
-      "source": "b50a0a126fde",
-      "teaches": [
-        "Complementary counting: what is wanted equals the total minus what is not wanted.",
-        "Use it when the wanted cases need messy casework with overlaps but the unwanted ones are a simple count.",
-        "Of the $n^k$ outcomes of $k$ dice with $n$ faces, $n^k - (n-1)^k$ show a given face at least once; for two ordinary dice, $36 - 25 = 11$."
-      ],
-      "builds_on": [
-        "multiplication-principle"
-      ]
-    },
-    "pascals-triangle": {
-      "source": "5a18f7542ce4",
-      "teaches": [
-        "In Pascal's triangle each entry is the sum of the two above it, and entry $k$ of row $n$, counting from 0, is $\\binom{n}{k}$, the number of paths down to it.",
-        "Pascal's rule: $\\binom{n}{k} = \\binom{n-1}{k-1} + \\binom{n-1}{k}$, by whether one chosen person is in or out.",
-        "Binomial theorem: $(x + y)^n = \\sum_{k=0}^{n} \\binom{n}{k} x^{n-k} y^k$, with row $n$ as the coefficients.",
-        "The entries of row $n$ add up to $2^n$, the number of subsets of $n$ things."
-      ],
-      "builds_on": [
-        "combinations",
-        "square-of-sum"
-      ]
-    },
     "proof-in-words": {
-      "source": "7f6fc2d67d72",
+      "source": "0530b3effc3c",
       "teaches": [
         "Checking examples makes a claim believable but cannot prove it for infinitely many cases; a proof must cover every case at once.",
         "Every odd number can be written $2a + 1$ for a whole number $a$; letters stand for every case together.",
@@ -2016,7 +2021,7 @@
       "builds_on": []
     },
     "infinitely-many-primes": {
-      "source": "8fc71030351f",
+      "source": "04d9af848389",
       "teaches": [
         "Proof by contradiction: assume the opposite of the claim and show that it leads to something impossible.",
         "There are infinitely many primes (Euclid).",
@@ -2030,7 +2035,7 @@
       ]
     },
     "converse-contrapositive": {
-      "source": "7faeff681eae",
+      "source": "22b69acc23b0",
       "teaches": [
         "$P \\Rightarrow Q$ means that whenever $P$ holds, $Q$ holds: the cases of $P$ lie inside the cases of $Q$, and it is false only when $P$ is true and $Q$ false.",
         "The converse $Q \\Rightarrow P$ can be false when $P \\Rightarrow Q$ is true, so proving a statement does not prove its converse.",
@@ -2067,7 +2072,7 @@
       ]
     },
     "convincing-but-wrong": {
-      "source": "5fa7d5ec46c4",
+      "source": "efad46c17152",
       "teaches": [
         "A pattern is not a proof: $n$ points on a circle joined by all chords give $1, 2, 4, 8, 16$ regions, but 31 for six points, since the count is $\\binom{n}{4} + \\binom{n}{2} + 1$, not $2^{n-1}$.",
         "A picture can hide a false assumption: in the missing-square puzzle the pieces' slopes $\\frac{3}{8}$ and $\\frac{2}{5}$ differ, so neither 13 by 5 outline is a triangle and the two differ in area by 1.",
@@ -2081,12 +2086,12 @@
       ]
     },
     "operation-table": {
-      "source": "af41c501664b",
+      "source": "232d1b3bf30c",
       "teaches": [
         "A binary operation $a \\ast b$ is a rule that takes two inputs, in order, and gives one output; the order can matter, as with $a \\ast b = 2a + b$, where $3 \\ast 1 = 7$ but $1 \\ast 3 = 5$.",
         "On a small set an operation fits in a table: row $a$, column $b$ holds $a \\ast b$.",
         "An operation is closed on a set when every $a \\ast b$ lands back in the set; $2a + b$ and $a - b$ are not closed on $\\{0, 1, 2, 3, 4\\}$, while the larger of two and $ab$ mod 5 are.",
-        "An equation such as $x \\ast 2 = 10$ is solved by writing out the rule, here $2x + 2 = 10$, or by looking down column 2 of the table; it may have one solution, several or none."
+        "An equation such as $x \\ast 1 = 7$ is solved by writing out the rule, here $2x + 1 = 7$, or by looking down column 1 of the table; it may have one solution, several or none."
       ],
       "builds_on": []
     },
@@ -2119,7 +2124,7 @@
       ]
     },
     "relations-arrows": {
-      "source": "9f76bcd41270",
+      "source": "d450f31b7e68",
       "teaches": [
         "A relation on a set says for each ordered pair $(a, b)$ whether $a \\sim b$, and can be drawn as an arrow from $a$ to $b$, with a loop at $a$ when $a \\sim a$.",
         "A relation is reflexive when $a \\sim a$ for every $a$; divides is reflexive, less than is not.",
@@ -2131,10 +2136,10 @@
       ]
     },
     "equivalence-classes": {
-      "source": "3fc64f3c13ed",
+      "source": "9aac6acf7bec",
       "teaches": [
         "An equivalence relation is a relation that is reflexive, symmetric and transitive, such as having the same remainder mod $m$.",
-        "The equivalence class $[a]$ is the set of everything related to $a$; any member names its class, so mod 3 on $\\{1, \\ldots, 12\\}$, $[4] = [1] = \\{1, 4, 7, 10\\}$.",
+        "The equivalence class $[a]$ is the set of everything related to $a$; any member names its class, so mod 3 on $\\{1, \\ldots, 12\\}$, $[5] = [2] = \\{2, 5, 8, 11\\}$.",
         "Two equivalence classes are either equal or disjoint, so the classes partition the set; mod $m$ there are $m$ classes, one for each remainder.",
         "Conversely, being in the same piece of any partition is an equivalence relation.",
         "Without transitivity the would-be classes overlap: for $|a - b| \\le 1$ the numbers related to 5 and to 6 are $\\{4, 5, 6\\}$ and $\\{5, 6, 7\\}$."

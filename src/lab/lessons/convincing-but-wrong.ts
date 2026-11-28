@@ -167,12 +167,12 @@ export default lesson((s) => {
     uses: [
       {
         title: "A conjecture checked to millions",
-        text: "Pólya guessed that, up to any number, at least half the numbers have an odd count of prime factors (counted with repeats). Checks up to millions agreed. It is false, and the first number where it fails is 906,150,257. Computer searches that find no exceptions are evidence, but only a proof covers every case.",
+        text: "Pólya guessed that, up to any number from 2 on, at least half the numbers have an odd count of prime factors (counted with repeats). Checks up to millions agreed. It is false, and the first number where it fails is 906,150,257. Computer searches that find no exceptions are evidence, but only a proof covers every case.",
         tags: ["computing"],
         image: {
           src: polyaConjectureCountImage,
           caption: "Pólya's guess holds for every number tried up to 906,150,256 and fails at 906,150,257.",
-          alt: "A line graph that stays below zero for a long stretch, then pokes just above the axis at the far right, at a gold point marked 906,150,257.",
+          alt: "A line graph that stays at or below zero for a long stretch, then pokes just above the axis at the far right, at a gold point marked 906,150,257.",
         },
       },
       {

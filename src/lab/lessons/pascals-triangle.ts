@@ -39,7 +39,7 @@ export default lesson((s) => {
       },
       {
         title: "Why each is a sum",
-        text: "Choose $k$ of $n$ people, and look at the last of them. Either they are chosen, and the other $k - 1$ come from the remaining $n - 1$, or they are not, and all $k$ do. So $\\binom{n}{k} = \\binom{n-1}{k-1} + \\binom{n-1}{k}$, Pascal's rule: $\\binom{4}{2} = 3 + 3 = 6$.",
+        text: "Choose $k$ of $n$ people, and look at the last of the $n$. Either that person is chosen, and the other $k - 1$ come from the remaining $n - 1$, or they are not, and all $k$ do. So $\\binom{n}{k} = \\binom{n-1}{k-1} + \\binom{n-1}{k}$, Pascal's rule: $\\binom{4}{2} = 3 + 3 = 6$.",
       },
       {
         title: "The binomial theorem",
@@ -52,6 +52,8 @@ export default lesson((s) => {
     ],
 
     draw(g, f) {
+      // The slider can reach past n; bring it back so it shows the k drawn.
+      if (k.value > n.value) k.value = n.value;
       const N = n.value;
       const K = Math.min(k.value, N);
       const tick = Math.floor(f.time / 1.2);
@@ -96,8 +98,9 @@ export default lesson((s) => {
         g.label(side, `C(${N}, ${K}) = ${choose(N, K)}`, { color: GOLD, size: 18, bold: true });
         g.label({ x: side.x, y: side.y - 0.8 }, `${N} moves, ${K} right`, { color: PATH, size: 14, bold: true });
       } else if (f.step === 1) {
-        g.label(side, `${choose(N - 1, K - 1)} + ${choose(N - 1, K)} = ${choose(N, K)}`, { color: GOLD, size: 18, bold: true });
-        g.label({ x: side.x, y: side.y - 0.8 }, "the two above", { color: PARENT, size: 14, bold: true });
+        const edge = K === 0 || K === N;
+        g.label(side, edge ? `edge: ${choose(N, K)}` : `${choose(N - 1, K - 1)} + ${choose(N - 1, K)} = ${choose(N, K)}`, { color: GOLD, size: 18, bold: true });
+        g.label({ x: side.x, y: side.y - 0.8 }, edge ? "only one above" : "the two above", { color: PARENT, size: 14, bold: true });
       } else if (f.step === 2) {
         g.label(side, `(x + y)${sup(N)}`, { color: GOLD, size: 18, bold: true });
         g.label({ x: side.x, y: side.y - 0.8 }, "coefficients: row " + N, { color: C.dim, size: 14, bold: true });
@@ -116,7 +119,9 @@ export default lesson((s) => {
         rows.push(
           N === 0
             ? { label: "Top", tex: "\\binom{0}{0} = 1", tone: "dim" }
-            : { label: "Pascal's rule", tex: `\\binom{${N - 1}}{${K - 1}} + \\binom{${N - 1}}{${K}} = ${choose(N - 1, K - 1)} + ${choose(N - 1, K)} = ${choose(N, K)}`, tone: "good" },
+            : K === 0 || K === N
+              ? { label: "Edge", tex: `\\binom{${N}}{${K}} = 1 \\text{, with only one entry above}`, tone: "dim" }
+              : { label: "Pascal's rule", tex: `\\binom{${N - 1}}{${K - 1}} + \\binom{${N - 1}}{${K}} = ${choose(N - 1, K - 1)} + ${choose(N - 1, K)} = ${choose(N, K)}`, tone: "good" },
         );
       } else if (f.step === 2) {
         const terms = Array.from({ length: N + 1 }, (_, j) => texTerm(choose(N, j), N - j, j));
@@ -147,7 +152,7 @@ export default lesson((s) => {
         image: {
           src: galtonBoardRowImage,
           caption: "After 8 rows of pegs, the 256 paths reach the bins 1, 8, 28, 56, 70, 56, 28, 8, 1 ways: row 8 of Pascal's triangle.",
-          alt: "A triangle of pegs above nine bins whose stacks of balls rise to a gold middle bin, labelled 1, 8, 28, 56, 70, 56, 28, 8, 1.",
+          alt: "A triangle of pegs above nine bins whose bars rise to a gold middle bin, labelled 1, 8, 28, 56, 70, 56, 28, 8, 1.",
         },
       },
       {

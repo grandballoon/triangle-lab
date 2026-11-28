@@ -7,7 +7,7 @@
 import { C } from "../draw.ts";
 import type { Vec } from "../geo.ts";
 import { lesson, type Readout } from "../scene.ts";
-import parityCheckBitImage from "../../images/parity-check-bit.svg";
+import handshakesOddCountImage from "../../images/handshakes-odd-count.svg";
 import knightColourSwapImage from "../../images/knight-colour-swap.svg";
 
 const M = C.cyan;
@@ -160,13 +160,13 @@ export default lesson((s) => {
 
     uses: [
       {
-        title: "Parity bits",
-        text: "A computer sending 7 bits adds an eighth, chosen so the number of 1s is even. If noise flips a single bit, the count of 1s changes by one and becomes odd, and the receiver knows the byte was damaged. The check works because of facts about odd and even proved exactly as here, not merely observed.",
-        tags: ["computing"],
+        title: "Handshakes at a party",
+        text: "At any party, add up how many hands each guest shook. Every handshake is counted twice, once for each of the two people, so the total is twice the number of handshakes and is even. The even counts add to an even number, so the odd counts must too, and that takes an even number of them: the number of guests who shook an odd number of hands is always even.",
+        tags: ["home"],
         image: {
-          src: parityCheckBitImage,
-          caption: "A parity bit makes the number of 1s even; one flipped bit makes it odd, so the error shows.",
-          alt: "Two rows of eight bit boxes. The top row, 1011001 with parity bit 0, has four 1s and is marked even. In the bottom row one bit, outlined in gold, has flipped to make five 1s, marked odd.",
+          src: handshakesOddCountImage,
+          caption: "Five handshakes among five guests: the counts add to 3 + 2 + 2 + 2 + 1 = 10 = 2 × 5, and 2 guests shook an odd number of hands.",
+          alt: "Five circles for guests joined by five lines for handshakes, each circle showing how many hands that guest shook: 3, 2, 2, 2 and 1. The two odd counts, 3 and 1, are in gold, above the sum 3 + 2 + 2 + 2 + 1 = 10 = 2 × 5.",
         },
       },
       {

@@ -135,24 +135,29 @@ export default lesson((s) => {
         const rep = e.digits.slice(m).join("");
         const lines: [string, string][] = [];
         const x = runOut(P, Q, Math.min(m + 2 * k, 16)) + (loops ? "…" : "");
-        lines.push([`x = ${x}`, C.ink]);
-        if (!loops) {
-          const den = 10n ** BigInt(m);
-          const num = BigInt(`${e.whole}${pre}`);
-          lines.push([`10${sup(m)}x = ${num}`, C.ink]);
-          lines.push([`x = ${num}/${den}`, C.ink]);
-        } else {
-          const n1 = BigInt(`${e.whole}${pre}`);
-          const n2 = BigInt(`${e.whole}${pre}${rep}`);
-          const den = 10n ** BigInt(m + k) - 10n ** BigInt(m);
-          const tail = `${rep}${rep}`.slice(0, Math.min(k * 2, 12)) + "…";
-          lines.push([`10${sup(m + k)}x = ${n2}.${tail}`, C.ink]);
-          if (m > 0) lines.push([`10${sup(m)}x = ${n1}.${tail}`, C.ink]);
-          lines.push([`${den}x = ${n2 - n1}`, LOOP]);
-          lines.push([`x = ${n2 - n1}/${den}`, C.ink]);
-        }
         const d = gcd(P, Q);
-        lines.push([`= ${P / d}/${Q / d}`, LOOP]);
+        if (!loops && m === 0) {
+          // q divides p: no digits after the point, nothing to shift.
+          lines.push([`x = ${P}/${Q} = ${e.whole}`, C.ink], ["a whole number", LOOP]);
+        } else {
+          lines.push([`x = ${x}`, C.ink]);
+          if (!loops) {
+            const den = 10n ** BigInt(m);
+            const num = BigInt(`${e.whole}${pre}`);
+            lines.push([`10${sup(m)}x = ${num}`, C.ink]);
+            lines.push([`x = ${num}/${den}`, C.ink]);
+          } else {
+            const n1 = BigInt(`${e.whole}${pre}`);
+            const n2 = BigInt(`${e.whole}${pre}${rep}`);
+            const den = 10n ** BigInt(m + k) - 10n ** BigInt(m);
+            const tail = `${rep}${rep}`.slice(0, Math.min(k * 2, 12)) + "…";
+            lines.push([`10${sup(m + k)}x = ${n2}.${tail}`, C.ink]);
+            if (m > 0) lines.push([`10${sup(m)}x = ${n1}.${tail}`, C.ink]);
+            lines.push([`${den}x = ${n2 - n1}`, LOOP]);
+            lines.push([`x = ${n2 - n1}/${den}`, C.ink]);
+          }
+          lines.push([`= ${P / d}/${Q / d}`, LOOP]);
+        }
         lines.forEach(([text, color], i) => {
           const alpha = i === 0 ? 1 : Math.min(1, f.at(2) * lines.length - i + 1);
           g.label({ x: -7.4, y: 3.8 - i * 0.95 }, text, { color, size: 19, bold: true, align: "left", alpha });

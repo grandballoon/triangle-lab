@@ -36,7 +36,7 @@ export default lesson((s) => {
       },
       {
         title: "A formula from the rule",
-        text: "Take $L = mL + c$ from $a_{n+1} = m a_n + c$ and $c$ drops out: $a_{n+1} - L = m(a_n - L)$. The gap to $L$ is a geometric sequence, so $a_n = L + m^{n-1}(a_1 - L)$, an explicit formula. The terms settle on $L$ exactly when $-1 < m < 1$, and they hop from side to side of it when $m$ is negative.",
+        text: "Take $L = mL + c$ from $a_{n+1} = m a_n + c$ and $c$ drops out: $a_{n+1} - L = m(a_n - L)$. The gap to $L$ is a geometric sequence, so $a_n = L + m^{n-1}(a_1 - L)$, an explicit formula. From any start other than $L$ itself, the terms settle on $L$ exactly when $-1 < m < 1$, and they hop from side to side of it when $m$ is negative.",
       },
     ],
 
@@ -44,6 +44,8 @@ export default lesson((s) => {
       const [a1, m, c] = [start.value, mult.value, add.value];
       const terms = sequence(a1, (t) => m * t + c, COUNT);
       const fixed = Math.abs(1 - m) > 1e-9 ? c / (1 - m) : null;
+      // m = 1, c = 0 puts the rule's line on top of y = x: every point is fixed.
+      const still = fixed === null && Math.abs(c) < 1e-9;
       const note = (row: number, text: string, color: string, alpha = 1, x = -7.2, y = 4.3): void => {
         g.label({ x, y: y - row * 0.75 }, text, { color, size: 17, bold: true, align: "left", alpha });
       };
@@ -93,7 +95,7 @@ export default lesson((s) => {
         g.point(at(shown[0], 0), { color: DOTS, r: 5, label: "a₁" });
         if (fixed !== null) g.point(at(fixed, fixed), { color: C.ink, r: 5, label: `L = ${num(fixed, 2)}` });
         note(0, `aₙ₊₁ = ${num(m, 1)}aₙ + ${num(c, 1)}`.replace("+ −", "− "), C.ink, 1, 2.6, 0.4);
-        note(1, fixed === null ? "m = 1: the lines never cross" : `L = c/(1 − m) = ${num(fixed, 3)}`, fixed === null ? C.red : GOLD, 1, 2.6, 0.4);
+        note(1, still ? "m = 1, c = 0: every point is fixed" : fixed === null ? "m = 1: the lines never cross" : `L = c/(1 − m) = ${num(fixed, 3)}`, still ? GOLD : fixed === null ? C.red : GOLD, 1, 2.6, 0.4);
         return;
       }
 
@@ -121,7 +123,7 @@ export default lesson((s) => {
         const kind = Math.abs(m - 1) < 1e-9 ? `arithmetic, d = ${num(c, 1)}` : Math.abs(c) < 1e-9 ? `geometric, r = ${num(m, 1)}` : "neither arithmetic nor geometric";
         note(2, kind, GOLD, f.at(0));
       } else {
-        note(0, fixed === null ? "m = 1: no fixed point" : `aₙ = L + mⁿ⁻¹(a₁ − L), L = ${num(fixed, 3)}`, fixed === null ? C.red : C.ink);
+        note(0, still ? "m = 1, c = 0: every term is a₁" : fixed === null ? "m = 1: no fixed point" : `aₙ = L + mⁿ⁻¹(a₁ − L), L = ${num(fixed, 3)}`, still ? GOLD : fixed === null ? C.red : C.ink);
         note(1, Math.abs(m) < 1 - 1e-9 ? "|m| < 1: the gaps shrink to 0" : "|m| ≥ 1: the gaps do not shrink", Math.abs(m) < 1 - 1e-9 ? GOLD : C.red, f.at(3));
       }
     },
@@ -130,17 +132,20 @@ export default lesson((s) => {
       const [a1, m, c] = [start.value, mult.value, add.value];
       const terms = sequence(a1, (t) => m * t + c, COUNT);
       const t = (v: number): string => num(v, 3).replace("−", "-");
+      const p = (v: number): string => (v < 0 ? `(${t(v)})` : t(v));
       const rows: Readout[] = [];
       if (f.step === 1) {
         rows.push({ label: "Golden ratio", tex: "\\frac{F_{12}}{F_{11}} = \\frac{144}{89} \\approx 1.618", tone: "good" });
       } else if (f.step === 0) {
         rows.push({ label: "Tenth term", tex: `a_{10} = ${t(terms[9])}`, tone: "good" });
       } else if (Math.abs(1 - m) < 1e-9) {
-        rows.push({ label: "Fixed point", tex: "m = 1: \\text{none unless } c = 0", tone: "warn" });
+        rows.push(Math.abs(c) < 1e-9
+          ? { label: "Fixed point", tex: "m = 1,\\ c = 0: \\text{every value is fixed}", tone: "good" }
+          : { label: "Fixed point", tex: "m = 1,\\ c \\ne 0: \\text{none}", tone: "warn" });
       } else {
         const L = c / (1 - m);
         rows.push({ label: "Fixed point", tex: `L = \\frac{${t(c)}}{1 - (${t(m)})} = ${t(L)}`, tone: "good" });
-        if (f.step === 3) rows.push({ label: "Explicit", tex: `a_{10} = ${t(L)} + (${t(m)})^{9}(${t(a1)} - ${t(L)}) = ${t(terms[9])}` });
+        if (f.step === 3) rows.push({ label: "Explicit", tex: `a_{10} = ${t(L)} + (${t(m)})^{9}(${t(a1)} - ${p(L)}) = ${t(terms[9])}` });
       }
       return rows;
     },

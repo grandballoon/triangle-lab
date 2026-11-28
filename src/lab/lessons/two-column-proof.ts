@@ -10,7 +10,7 @@ import { angleAt, angleOf, fmt, onCircle, sub, toDeg, vec } from "../geo.ts";
 import { onCircleClearOf } from "../kit/circles.ts";
 import { lesson, type Readout } from "../scene.ts";
 import beamCalculationSheetImage from "../../images/beam-calculation-sheet.svg";
-import programAssertionsImage from "../../images/program-assertions.svg";
+import proofAssistantCheckImage from "../../images/proof-assistant-check.svg";
 
 const O = vec(0, 0);
 const REACH = 3.4;
@@ -93,13 +93,13 @@ export default lesson((s) => {
         },
       },
       {
-        title: "Checking that a program is right",
-        text: "Software that flies aircraft or runs medical devices is often checked by writing, beside each line of code, what is true at that point and why the line keeps it true. The first comment is the given, the last is what the program must achieve, and each one in between has to follow from the one before.",
+        title: "A computer that checks proofs",
+        text: "Proof assistants such as Lean and Coq are programs that check a proof one line at a time. Each line must name the rule, definition or earlier result it comes from, and the program rejects any line that does not follow from what it cites. In 2005 Coq checked every step of a proof of the four colour theorem, one far too long for a person to check by hand.",
         tags: ["computing"],
         image: {
-          src: programAssertionsImage,
-          caption: "A short loop with a claim beside each line: every claim follows from the one before, so the last one, the goal, is proved.",
-          alt: "A few lines of code that add up a list, each with a comment on the right stating what is true there; the last comment, total is the sum of the list, is in gold.",
+          src: proofAssistantCheckImage,
+          caption: "A proof assistant checks each statement against the reason it cites; when every line passes, the goal is proved.",
+          alt: "A proof assistant window proving angle AOB equals angle COD in four numbered statements, each with its reason on the right and a green tick, and the line every line checked: goal proved in gold at the bottom.",
         },
       },
     ],

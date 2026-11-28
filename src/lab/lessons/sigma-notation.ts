@@ -95,10 +95,10 @@ export default lesson((s) => {
       const shownSum = list.length > 6 ? `${vals.slice(0, 4).map((v) => num(v)).join(" + ")} + … + ${num(vals[vals.length - 1])}` : vals.map((v) => num(v)).join(" + ");
       if (f.step === 0) {
         g.label({ x: -1.6, y: 3.0 }, `= ${list.length ? shownSum : "0"} = ${num(total)}`, { color: C.ink, size: 18, bold: true, align: "left", alpha: f.at(0) });
-        note(0, `${count} term${count === 1 ? "" : "s"}: ${n} − ${m} + 1`, C.ink);
+        note(0, n < m ? `0 terms: the top ${n} is below the bottom ${m}` : `${count} term${count === 1 ? "" : "s"}: ${n} − ${m} + 1`, C.ink);
       } else if (f.step === 1) {
         g.label({ x: -1.6, y: 3.0 }, `= ${num(total)}`, { color: C.ink, size: 18, bold: true, align: "left" });
-        note(0, `Σ 3(${t}) + 2 = 3 × ${num(total)} + ${count} × 2 = ${num(3 * total + 2 * count)}`, GOLD, f.at(1));
+        note(0, `Σ (3(${t}) + 2) = 3 × ${num(total)} + ${count} × 2 = ${num(3 * total + 2 * count)}`, GOLD, f.at(1));
       } else if (f.step === 2) {
         const from = closedFrom(t);
         g.label({ x: -1.6, y: 3.0 }, `= ${num(total)}`, { color: C.ink, size: 18, bold: true, align: "left" });
@@ -107,12 +107,14 @@ export default lesson((s) => {
       } else {
         const from = closedFrom(t);
         g.label({ x: -1.6, y: 3.0 }, `= ${num(total)}`, { color: C.ink, size: 18, bold: true, align: "left" });
-        if (m < from) {
+        if (n < m) {
+          note(0, "top below bottom: no terms, so the sum is 0", C.dim);
+        } else if (m < from) {
           note(0, `start at k = ${from} or more to split off the start`, C.dim);
         } else {
           const [whole, start] = [closed(t, n), closed(t, m - 1)];
           note(0, `(k = ${from} to ${n}) − (k = ${from} to ${m - 1})`, C.ink);
-          note(1, `= ${num(whole)} − ${num(start)} = ${num(whole - start)}`, n >= m ? GOLD : C.dim, f.at(3));
+          note(1, `= ${num(whole)} − ${num(start)} = ${num(whole - start)}`, GOLD, f.at(3));
         }
       }
     },

@@ -35,7 +35,7 @@ export default lesson((s) => {
       },
       {
         title: "Counting the terms",
-        text: "To use the formula you need $n$: from first to last is $\\frac{\\text{last} - \\text{first}}{d}$ steps, so one more term than that. The sum $7 + 10 + \\cdots + 97$ has $\\frac{90}{3} + 1 = 31$ terms and is $\\frac{31}{2} \\cdot 104 = 1612$. The odd numbers $1 + 3 + \\cdots + (2n - 1)$ make $\\frac{n}{2} \\cdot 2n = n^2$, as the squares showed.",
+        text: "To use the formula you need $n$: from first to last is $\\frac{\\text{last} - \\text{first}}{d}$ steps, so one more term than that. The sum $7 + 10 + \\cdots + 97$ has $\\frac{90}{3} + 1 = 31$ terms and is $\\frac{31}{2} \\cdot 104 = 1612$. The odd numbers $1 + 3 + \\cdots + (2n - 1)$ make $\\frac{n}{2} \\cdot 2n = n^2$, as the L-shaped layers showed in Difference of Squares.",
       },
     ],
 

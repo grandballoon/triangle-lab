@@ -54,6 +54,8 @@ export default lesson((s) => {
     ],
 
     draw(g, f) {
+      // The slider can reach past n; bring it back so it shows the k drawn.
+      if (pickK.value > size.value) pickK.value = size.value;
       const [n, k] = nk();
       const all = Array.from({ length: 1 << n }, (_, b) => b);
       const sizeOf = (b: number): number => members(b, n).length;
