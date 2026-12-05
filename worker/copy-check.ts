@@ -23,7 +23,7 @@ type Message = Anthropic.Beta.Messages.BetaMessage;
 
 const SYLLABUS = readSyllabus(saved);
 
-const SYSTEM = `You fact-check the written copy of an interactive mathematics course, mostly geometry, with some algebra. Each lesson has the learner move a figure and step through a visual proof or construction. Its copy is the text around the figure: the steps, each a title and a text; what its idea is like, everyday comparisons ("likes"); and what it is for, real-world uses ("uses").
+const SYSTEM = `You fact-check the written copy of an interactive mathematics course, mostly geometry, with some algebra. Each lesson shows one idea with a finished figure the learner can move. Its copy is the text around the figure: the idea, a title and a text; what its idea is like, everyday comparisons ("likes"); and what it is for, real-world uses ("uses").
 
 You are told the lesson and given its copy as the author is drafting it, field by field. Check it for what is wrong:
 - mathematics that is false, or true only in cases the text does not say;
@@ -35,7 +35,7 @@ You are told the lesson and given its copy as the author is drafting it, field b
 
 Search the web for any real-world claim you are not sure of, rather than passing or flagging it on a guess. Mathematics you can check yourself.
 
-The steps describe a figure you cannot see, with its points, colours and knobs: take what they say of the figure as given, unless it contradicts the mathematics or another field. Do not comment on style, tone or wording that is not wrong; the author asked for facts.
+The idea describes a figure you cannot see, with its points, colours and knobs: take what they say of the figure as given, unless it contradicts the mathematics or another field. Do not comment on style, tone or wording that is not wrong; the author asked for facts.
 
 Write a summary, one to three sentences to the author: whether the copy holds up, and the most important thing to fix if anything.
 
@@ -67,11 +67,11 @@ export const COPY_CHECK_SCHEMA = {
 /** Times a turn paused by a long search is taken up again before giving up. */
 export const MAX_RESUMES = 4;
 
-/** How a field is named to Claude: "steps.2.text (step 3, text)". */
+/** How a field is named to Claude: "uses.2.text (use 3, text)", or "idea.0.text (idea, text)". */
 function label(id: string): string {
   const at = readFieldId(id)!;
-  const names = { steps: "step", likes: "like", uses: "use" } as const;
-  return `${id} (${names[at.section]} ${at.index + 1}, ${at.field})`;
+  const names = { idea: "idea", likes: "like", uses: "use" } as const;
+  return at.section === "idea" ? `${id} (idea, ${at.field})` : `${id} (${names[at.section]} ${at.index + 1}, ${at.field})`;
 }
 
 /** The request to Claude to fact-check `request`, or null when its page shows no lesson. */

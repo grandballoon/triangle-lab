@@ -53,7 +53,7 @@ const TRIANGLES_ORDER = [
   "perimeter", "semiperimeter", "medians", "centroid", "bisectors", "incircle", "circumcircle", "altitudes",
   "inequality",
   "pythagoras", "pythagoras-square", "pythagoras-converse", "pythagorean-triples",
-  "congruence", "right-congruence", "isosceles-base-angles", "chord-bisector",
+  "congruence", "right-congruence", "isosceles-base-angles", "chord-bisector", "equal-chords",
   "similar", "similarity-tests", "altitude-on-hypotenuse", "angle-bisector-theorem", "triangle-tests",
   "area-base-height", "area-inradius",
   "right-angle-tests", "parallel-trick",
@@ -77,7 +77,9 @@ export const chapters: Chapter[] = [
       "Parts of a circle",
       "Circumference and π",
       "Area of a circle",
+      "The circle encloses the most",
       "Distance between tangent circles",
+      "Three mutually tangent circles",
     ],
     lessons: circles,
   },
@@ -85,12 +87,15 @@ export const chapters: Chapter[] = [
     title: "Angles",
     blurb: "Measuring turns, crossing parallels, and reading angles off a circle.",
     axioms: [
+      "Kinds of angle",
       "Degrees and radians",
+      "Complements and supplements",
       "Vertical angles",
       "Corresponding and alternate angles",
       "Triangle angle sum",
       "Exterior angle theorem",
       "Arc length and sector area",
+      "Circular segment area",
       "Inscribed angle theorem",
       "Thales' theorem",
       "Chord–chord angle",
@@ -117,6 +122,7 @@ export const chapters: Chapter[] = [
       "AAS and HL congruence",
       "Isosceles triangle theorem",
       "Perpendicular bisector of a chord",
+      "Equal chords cut equal arcs",
       "AA, SAS, SSS similarity",
       "Geometric mean theorem",
       "Angle bisector theorem",
@@ -144,9 +150,11 @@ export const chapters: Chapter[] = [
     axioms: [
       "Quadrilateral angle sum",
       "Trapezoid midsegment",
+      "Trapezoid area",
       "Isosceles trapezoid",
       "Parallelogram properties",
       "Parallelogram area",
+      "Parallelogram area from diagonals",
       "Rhombus diagonals",
       "Rectangle and square diagonals",
       "Parallelogram tests",
@@ -162,7 +170,9 @@ export const chapters: Chapter[] = [
       "Interior angle sum",
       "Exterior angle sum",
       "Apothem and circumradius",
+      "Area of a regular polygon",
       "Regular hexagon",
+      "Hexagon short diagonal",
     ],
     lessons: polygons,
   },
@@ -186,7 +196,9 @@ export const chapters: Chapter[] = [
       "Same base, same altitude",
       "Medians cut six equal areas",
       "Trapezoid diagonal areas",
+      "A diagonal through a midpoint halves the area",
       "Area by subtraction",
+      "Area of a ring",
       "Hippocrates' lune",
       "Inclusion–exclusion",
     ],
@@ -203,6 +215,7 @@ export const chapters: Chapter[] = [
       "Distance formula",
       "Section formula",
       "Equation of a circle",
+      "General form of a circle",
       "Discriminant test",
       "Centroid as vertex average",
     ],
@@ -251,6 +264,7 @@ export const chapters: Chapter[] = [
     blurb: "Balancing, substituting and eliminating until one number is left.",
     axioms: [
       "Same operation on both sides",
+      "Equal slopes: no solution or every solution",
       "Linear means degree one",
       "Substitution",
       "Elimination",
@@ -268,7 +282,6 @@ export const chapters: Chapter[] = [
       "Constant of proportionality",
       "Inverse variation",
       "Cross-multiplying",
-      "Adding tops and bottoms",
       "Dividing in a ratio",
       "Conversion factors equal 1",
       "Squared units need the factor squared",
@@ -285,6 +298,7 @@ export const chapters: Chapter[] = [
       "Division with remainder",
       "b divides a",
       "Primes have two divisors",
+      "The sieve of Eratosthenes",
       "Unique prime factorization",
       "Euclid's algorithm",
       "gcd × lcm = ab",
@@ -293,6 +307,7 @@ export const chapters: Chapter[] = [
       "Congruence modulo m",
       "Sums and products mod m",
       "Powers cycle mod m",
+      "Last digits decide 2, 4, 5, 8 and 10",
       "Digit sums and 9",
       "Alternating sums and 11",
     ],
@@ -304,7 +319,6 @@ export const chapters: Chapter[] = [
     axioms: [
       "(a + b)² = a² + 2ab + b²",
       "(a − b)² = a² − 2ab + b²",
-      "(a + b)² − (a − b)² = 4ab",
       "a² − b² = (a + b)(a − b)",
       "Odd numbers sum to squares",
       "a³ − b³ = (a − b)(a² + ab + b²)",
@@ -325,7 +339,6 @@ export const chapters: Chapter[] = [
       "Lowest terms: divide by the gcd",
       "The mediant lies between",
       "Rational decimals stop or repeat",
-      "Repeating decimal to fraction",
       "Stops iff the denominator in lowest terms has only 2s and 5s",
       "√2 is irrational",
       "p² − 2q² = ±1 approximations",
@@ -342,7 +355,7 @@ export const chapters: Chapter[] = [
       "Completing the square",
       "Quadratic formula",
       "Discriminant",
-      "Conjugate roots",
+      "Complex roots in conjugate pairs",
       "Extraneous roots",
       "Substitution into a quadratic",
       "Polynomial factor theorem",
@@ -360,11 +373,13 @@ export const chapters: Chapter[] = [
       "Infinite series a/(1 − r)",
       "Repeating decimals as series",
       "Σ notation",
+      "Splitting a Σ",
       "Sum of squares n(n + 1)(2n + 1)/6",
       "Recursive sequences",
       "Fixed point c/(1 − m)",
+      "Cobweb diagrams",
+      "Fibonacci numbers and the golden ratio",
       "Arithmetic and geometric means",
-      "AM–GM inequality",
     ],
     lessons: sequences,
   },
@@ -372,8 +387,9 @@ export const chapters: Chapter[] = [
     title: "Functions",
     blurb: "Rules that turn each input into one output, drawn as graphs you can mirror, cut into pieces and move.",
     axioms: [
-      "Function, domain and range",
+      "One output per input",
       "Composition of functions",
+      "Domain and range",
       "Vertical line test",
       "Even functions: f(−x) = f(x)",
       "Odd functions: f(−x) = −f(x)",
@@ -393,10 +409,12 @@ export const chapters: Chapter[] = [
     axioms: [
       "Multiplication principle",
       "Counting divisors",
+      "Divisors pair off; squares have an odd count",
       "Factorials",
       "Permutations of r from n",
-      "Restrictions first",
+      "Gluing a block",
       "Dividing out an overcount",
+      "Arrangements with things alike",
       "n choose r",
       "Complementary counting",
       "Pascal's rule",
@@ -410,12 +428,12 @@ export const chapters: Chapter[] = [
     axioms: [
       "Mean as balance point",
       "Median and mode",
-      "Range",
       "P = favourable ÷ possible",
       "Complement: 1 − P",
       "Independent events multiply",
       "Dependent events multiply too",
       "Casework: disjoint cases add",
+      "Weighted cases add",
       "Odds as part to part",
       "Odds a : b means P = a/(a + b)",
       "Expected value as weighted average",
@@ -431,12 +449,12 @@ export const chapters: Chapter[] = [
       "Adding keeps an inequality",
       "A negative factor flips an inequality",
       "Sign of a quadratic between its roots",
-      "Sign charts",
       "|x − a| < b ⟺ a − b < x < a + b",
       "|x − a| > b: two rays",
       "Trivial inequality x² ≥ 0",
       "a² + b² ≥ 2ab",
       "Least value by completing the square",
+      "Largest product for a fixed sum",
       "AM–GM inequality",
     ],
     lessons: inequalities,
@@ -454,6 +472,7 @@ export const chapters: Chapter[] = [
       "Mathematical induction",
       "1 + 2 + … + n = n(n + 1)/2",
       "Pigeonhole principle",
+      "Five points in a square: two within √2",
       "A pattern is not a proof",
     ],
     lessons: proof,
@@ -500,6 +519,7 @@ export const chapters: Chapter[] = [
       "Equal tangents theorem",
       "Power of a point",
       "Incircle tangent lengths",
+      "Inradius of a right triangle",
       "Pitot's theorem",
     ],
     lessons: power,
@@ -508,12 +528,19 @@ export const chapters: Chapter[] = [
     title: "Three Dimensions",
     blurb: "Solids you can turn over in your hand.",
     axioms: [
+      "Line perpendicular to a plane",
+      "Distance from a point to a plane",
       "Skew lines",
-      "Sphere cross-sections",
+      "Surface area and volume of a cube",
       "Space diagonal",
+      "Sphere cross-sections",
+      "Prism volume",
       "Nets and unrolling",
       "Pyramid volume",
+      "Slant height of a pyramid",
       "Cone lateral area",
+      "Cone volume",
+      "Only five regular polyhedra",
       "Euler's polyhedron formula",
     ],
     lessons: solids,
@@ -524,6 +551,7 @@ export const chapters: Chapter[] = [
     axioms: [
       "Translation",
       "Rotation",
+      "Rotations preserve collinearity",
       "Reflection",
       "Point reflection",
       "Stretch",
@@ -557,24 +585,14 @@ export function indexOfSlug(slug: string): number {
   return lessons.findIndex((l) => l.slug === slug);
 }
 
-/**
- * Where a lesson lives, relative to the site root. With a `step` (counted
- * from 0), the link opens the lesson at that step: `#step-3` for the third.
- */
-export function hrefOf(lesson: Lesson, step?: number): string {
-  const page = lesson.lab ? `lab.html?lesson=${lesson.slug}` : `${lesson.slug}.html`;
-  return step === undefined ? page : `${page}#step-${step + 1}`;
+/** Where a lesson lives, relative to the site root. */
+export function hrefOf(lesson: Lesson): string {
+  return lesson.lab ? `lab.html?lesson=${lesson.slug}` : `${lesson.slug}.html`;
 }
 
 /** The id of a chapter's section on the menu, from its title: "Angles & Lines" is "angles-lines". */
 export function anchorOf(chapter: Pick<Chapter, "title">): string {
   return chapter.title.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
-}
-
-/** The step, counted from 0, that a link's `#step-N` asks for, or null for none. */
-export function stepOfHash(hash: string): number | null {
-  const match = /^#step-([1-9]\d*)$/.exec(hash);
-  return match ? Number(match[1]) - 1 : null;
 }
 
 /** The slug of the lesson a URL points at, or "" when it names none. */

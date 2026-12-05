@@ -5,7 +5,7 @@ import { describe, expect, it } from "vitest";
 import { lessons } from "../src/lessons.ts";
 import { entryParams, MODEL, writtenOf } from "./syllabus-claude.ts";
 
-const files = [{ path: "src/lab/lessons/medians.ts", text: 'steps: [{ title: "Find the centroid" }]' }];
+const files = [{ path: "src/lab/lessons/medians.ts", text: 'idea: { title: "The centroid" }' }];
 
 /** A reply from Claude, with only what writtenOf reads filled in. */
 const message = (stop_reason: string, text: string): Anthropic.Beta.Messages.BetaMessage =>
@@ -21,7 +21,7 @@ describe("entryParams", () => {
     expect(params.messages).toEqual([
       {
         role: "user",
-        content: '<lesson slug="medians">\n<file path="src/lab/lessons/medians.ts">\nsteps: [{ title: "Find the centroid" }]\n</file>\n</lesson>',
+        content: '<lesson slug="medians">\n<file path="src/lab/lessons/medians.ts">\nidea: { title: "The centroid" }\n</file>\n</lesson>',
       },
     ]);
   });

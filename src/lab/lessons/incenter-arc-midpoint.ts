@@ -1,10 +1,11 @@
 // The bisector of angle A meets the circumcircle again at D. Then D is the
 // midpoint of arc BC, and DB = DI = DC, where I is the incentre: an angle
-// chase shows triangle DBI has equal angles at B and I.
+// chase shows triangle DBI has equal angles at B and I. The finished figure
+// marks the whole chase at once, with the circle about D through B, I and C.
 
 import { C } from "../draw.ts";
 import { angleAt, angleOf, clamp, dist, fmt, incenter, lineCircle, polar, sub, toDeg, toRad, vec, wrapAngle, type Constraint } from "../geo.ts";
-import { lesson } from "../scene.ts";
+import { lesson, term } from "../scene.ts";
 import shipSextantFixImage from "../../images/ship-sextant-fix.svg";
 import triangleGardenRoundBedImage from "../../images/triangle-garden-round-bed.svg";
 
@@ -39,28 +40,11 @@ export default lesson((s) => {
   }
 
   return {
-    steps: [
-      {
-        title: "Where the bisector lands",
-        text: "$I$ is the incentre, where the angle bisectors meet. The bisector from $A$ runs through $I$ and hits the circle again at $D$. Drag $A$, $B$, $C$ around the circle and compare $DB$, $DI$ and $DC$.",
-      },
-      {
-        title: "D halves the arc",
-        text: "$AD$ splits angle $A$ into two equal angles $\\alpha$. Equal inscribed angles cut off equal arcs, so arc $BD$ equals arc $DC$: $D$ is the midpoint of arc $BC$. Equal arcs have equal chords, so $DB = DC$.",
-      },
-      {
-        title: "The angle at B",
-        text: "Angles $DBC$ and $DAC$ are inscribed in the same arc $DC$, so $\\angle DBC = \\alpha$. And $BI$ bisects angle $B$ into two angles $\\beta$. Together, $\\angle DBI = \\alpha + \\beta$.",
-      },
-      {
-        title: "The angle at I",
-        text: "$\\angle BID$ is an exterior angle of triangle $ABI$, so it equals the sum of the two remote interior angles: $\\angle BID = \\angle IAB + \\angle ABI = \\alpha + \\beta$.",
-      },
-      {
-        title: "An isosceles triangle",
-        text: "Triangle $DBI$ has equal angles at $B$ and $I$, so $DB = DI$. The same chase on the other side gives $DC = DI$. A circle centred at $D$ passes through $B$, $I$ and $C$; its arc is dashed.",
-      },
-    ],
+    idea: {
+      title: "The incentre and the arc midpoint",
+      text: "The bisector from $A$ runs through the incentre $I$ and meets the circle again at $D$, the midpoint of arc $BC$: the equal angles $\\alpha$ at $A$ cut off equal arcs, so $DB = DC$. The angle $DBC$ stands on the same arc as $DAC$, so $\\angle DBI = \\alpha + \\beta$, and $\\angle BID$, an exterior angle of triangle $ABI$, is $\\alpha + \\beta$ too. So triangle $DBI$ is isosceles and $DB = DI = DC$: the dashed circle about $D$ passes through $B$, $I$ and $C$.",
+    },
+
     likes: [
       {
         title: "Looking at a goal from round a circle",
@@ -94,42 +78,29 @@ export default lesson((s) => {
       },
     ],
 
-    draw(g, f) {
+    draw(g) {
       const { I, D } = figure();
 
       g.circle(O, RADIUS, { color: C.dim, width: 2 });
       g.polygon([A, B, P], { fill: "rgba(255, 255, 255, 0.05)" });
 
-      if (f.at(4) > 0) {
-        // Only the arc inside the circumcircle: counter-clockwise from C, through I, to B.
-        const from = angleOf(sub(P, D));
-        const sweep = wrapAngle(angleOf(sub(B, D)) - from);
-        g.arc(D, dist(D, B), from, from + sweep, { color: g.accent, width: 2, dash: [6, 6], alpha: f.at(4) });
-      }
-      if (f.at(2) > 0) {
-        const a = f.at(2);
-        g.segment(B, I, { color: HALF_B, width: 2.5, alpha: a });
-        g.angle(A, B, I, { color: HALF_B, fill: true, r: 38, label: "β", alpha: a });
-        g.angle(I, B, P, { color: HALF_B, fill: true, r: 38, label: "β", alpha: a });
-        g.angle(P, B, D, { color: HALF_A, fill: true, r: 38, label: "α", alpha: a });
-      }
-      if (f.at(3) > 0) {
-        g.angle(B, I, D, { color: SUM, fill: true, r: 28, label: "α+β", alpha: f.at(3) });
-      }
+      // Only the arc inside the circumcircle: counter-clockwise from C, through I, to B.
+      const from = angleOf(sub(P, D));
+      const sweep = wrapAngle(angleOf(sub(B, D)) - from);
+      g.arc(D, dist(D, B), from, from + sweep, { color: g.accent, width: 2, dash: [6, 6] });
+      g.segment(B, I, { color: HALF_B, width: 2.5 });
+      g.angle(A, B, I, { color: HALF_B, fill: true, r: 38, label: "β" });
+      g.angle(I, B, P, { color: HALF_B, fill: true, r: 38, label: "β" });
+      g.angle(P, B, D, { color: HALF_A, fill: true, r: 38, label: "α" });
+      g.angle(B, I, D, { color: SUM, fill: true, r: 28, label: "α+β" });
 
       g.segment(A, I, { color: C.ink, width: 2.5 });
-      g.segment(D, B, { color: g.accent });
-      g.segment(D, P, { color: g.accent });
-      g.segment(D, I, { color: g.accent });
-
-      if (f.at(1) > 0) {
-        const a = f.at(1);
-        g.angle(B, A, D, { color: HALF_A, fill: true, r: 40, label: "α", alpha: a });
-        g.angle(D, A, P, { color: HALF_A, fill: true, r: 40, label: "α", alpha: a });
-        g.ticks(D, B, 2, { color: g.accent, alpha: a });
-        g.ticks(D, P, 2, { color: g.accent, alpha: a });
-      }
-      if (f.at(4) > 0) g.ticks(D, I, 2, { color: g.accent, alpha: f.at(4) });
+      g.segment(D, B, { color: g.accent, term: "d" });
+      g.segment(D, P, { color: g.accent, term: "d" });
+      g.segment(D, I, { color: g.accent, term: "d" });
+      g.angle(B, A, D, { color: HALF_A, fill: true, r: 40, label: "α" });
+      g.angle(D, A, P, { color: HALF_A, fill: true, r: 40, label: "α" });
+      for (const end of [B, P, I]) g.ticks(D, end, 2, { color: g.accent });
 
       g.point(I, { color: C.green });
       g.label(I, "I", { color: C.green, dx: 13, dy: 4 });
@@ -146,12 +117,12 @@ export default lesson((s) => {
         { label: "Their sum", tex: `\\alpha + \\beta = ${fmt(alpha + beta)}^\\circ` },
         { label: "Measured at B", tex: `\\angle DBI = ${fmt(toDeg(angleAt(D, B, I)))}^\\circ`, tone: "good" },
         { label: "Measured at I", tex: `\\angle BID = ${fmt(toDeg(angleAt(B, I, D)))}^\\circ`, tone: "good" },
-        {
-          label: "Three equal lengths",
-          tex: `DB = ${fmt(dist(D, B), 2)},\\; DI = ${fmt(dist(D, I), 2)},\\; DC = ${fmt(dist(D, P), 2)}`,
-          tone: "good",
-        },
       ];
+    },
+
+    key() {
+      const { D } = figure();
+      return { label: "Three equal lengths", tex: `DB = DI = DC = ${term("d", fmt(dist(D, B), 2))}`, tone: "good" };
     },
   };
 });

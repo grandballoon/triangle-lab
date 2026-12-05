@@ -15,9 +15,7 @@ import { fmt, onCircle, polar, TAU, toDeg, toRad, vec, type Vec } from "../geo.t
 import {
   angleFrom,
   asymptotes,
-  quadrantOf,
   ratiosOf,
-  signOf,
   tanBranches,
   turned,
   wave,
@@ -68,32 +66,10 @@ export default lesson((s) => {
   };
 
   return {
-    steps: [
-      {
-        title: "SOH CAH TOA on a circle",
-        text: "A radius of length $1$ turns round the circle, and dropping straight down from its tip makes a right triangle with hypotenuse $1$. SOH: $\\sin\\theta = \\frac{\\text{opposite}}{\\text{hypotenuse}} = \\frac{\\text{opposite}}{1}$, so the triangle's height is $\\sin\\theta$. CAH: $\\cos\\theta = \\frac{\\text{adjacent}}{1}$, so its width is $\\cos\\theta$. The tip of the radius is the point $(\\cos\\theta, \\sin\\theta)$.",
-      },
-      {
-        title: "Unroll the height: sine",
-        text: "Carry the height straight across to the graph, and lay out the angle along the bottom, $1$ radius per radian. As $\\theta$ turns, the height traces the sine wave: up to $1$ at $90^\\circ$, back to $0$ at $180^\\circ$, down to $-1$ at $270^\\circ$, and home at $360^\\circ$.",
-      },
-      {
-        title: "Swing up the width: cosine",
-        text: "The width lies flat, so swing it up a quarter turn to stand it on end, then carry it across too. It traces the cosine wave, which starts at $1$ instead of $0$. It is the sine wave started a quarter turn early: $\\cos\\theta = \\sin(\\theta + 90^\\circ)$.",
-      },
-      {
-        title: "Past a right angle",
-        text: "A triangle can't have an angle over $90^\\circ$, but the circle can. Keep reading the width and height as coordinates of the tip, with signs: left of the centre the width is negative, below it the height is. So $\\cos 120^\\circ = -\\frac12$ and $\\sin 120^\\circ = \\frac{\\sqrt3}{2}$, and each quarter of the turn has its own pair of signs.",
-      },
-      {
-        title: "The tangent wall",
-        text: "Stand a wall where the circle touches $x = 1$; it is tangent to the circle, which is where the name comes from. Run the radius on until it hits the wall. That makes a bigger triangle with the same angle and an adjacent side of exactly $1$, so its height is TOA: $\\frac{\\text{opposite}}{\\text{adjacent}} = \\frac{\\sin\\theta}{\\cos\\theta} = \\tan\\theta$.",
-      },
-      {
-        title: "Three waves, one turn",
-        text: "Watch all three at once. Where $\\sin\\theta = 0$, so is $\\tan\\theta$. Where $\\cos\\theta = 0$, at $90^\\circ$ and $270^\\circ$, the radius runs parallel to the wall and never meets it: $\\tan\\theta$ shoots off and is undefined. Sine and cosine repeat every $360^\\circ$; tangent repeats every $180^\\circ$, because pointing the radius the opposite way meets the wall at the same height.",
-      },
-    ],
+    idea: {
+      title: "From circle to waves",
+      text: "A radius of length $1$ turns round the circle, and dropping straight down from its tip makes a right triangle with hypotenuse $1$: its height is $\\sin\\theta$ and its width is $\\cos\\theta$. Laid out against the angle, $1$ radius per radian, the height traces the sine wave and the width, swung up to stand on end, traces the cosine wave, the same wave a quarter turn earlier. Run on until it meets the wall tangent at $x = 1$, the radius reaches the height $\\tan\\theta = \\frac{\\sin\\theta}{\\cos\\theta}$, which traces the tangent wave: undefined at $90^\\circ$ and $270^\\circ$, where the radius runs parallel to the wall, and repeating every $180^\\circ$ where sine and cosine repeat every $360^\\circ$.",
+    },
 
     likes: [
       {
@@ -174,14 +150,9 @@ export default lesson((s) => {
       const { sin, cos, tan } = ratiosOf(theta);
       const tip = polar(CENTER, R, theta);
       const foot = vec(tip.x, CENTER.y);
-      const showSin = f.at(1);
-      const showCos = f.at(2);
-      const showSigns = f.at(3) * (1 - f.at(4));
-      const showTan = f.at(4);
 
-      drawGraphFrame(g, showTan);
+      drawGraphFrame(g);
       drawCircleFrame(g);
-      if (showSigns > 0) drawSigns(g, theta, showSigns);
 
       // The triangle the radius makes.
       g.polygon([CENTER, foot, tip], { fill: tint(C.ink, 0.06), stroke: null });
@@ -199,68 +170,58 @@ export default lesson((s) => {
       if (Math.abs(cos) > 0.15) {
         g.label(vec((CENTER.x + foot.x) / 2, CENTER.y), "cos θ", { color: COS, size: 14, dy: sin >= 0 ? -14 : 14 });
       }
-      if (f.step === 0 || f.step === 3) {
-        g.label(tip, "(cos θ, sin θ)", {
-          size: 14,
-          bold: true,
-          align: cos >= 0 ? "left" : "right",
-          dx: cos >= 0 ? 12 : -12,
-          dy: sin >= 0 ? 12 : -12,
-        });
-      }
-
-      if (showSin > 0) {
-        const a = showSin;
+      // The height, carried across: the sine wave.
+      {
         const head = onGraph(theta, sin);
-        g.path(graphOf(wave(Math.sin, 0, TAU)), { color: SIN, width: 2, alpha: a * 0.2 });
-        g.path(graphOf(wave(Math.sin, 0, theta)), { color: SIN, width: 3, alpha: a });
-        g.segment(tip, head, { color: SIN, width: 1.5, dash: [5, 5], alpha: a * 0.8 });
-        g.segment(vec(head.x - g.px(3), 0), vec(head.x - g.px(3), head.y), { color: SIN, width: 3, alpha: a });
-        g.point(head, { color: SIN, r: 4, alpha: a });
-        g.label(vec(4.2, 4.5), "sin θ", { color: SIN, bold: true, alpha: a });
+        g.path(graphOf(wave(Math.sin, 0, TAU)), { color: SIN, width: 2, alpha: 0.2 });
+        g.path(graphOf(wave(Math.sin, 0, theta)), { color: SIN, width: 3 });
+        g.segment(tip, head, { color: SIN, width: 1.5, dash: [5, 5], alpha: 0.8 });
+        g.segment(vec(head.x - g.px(3), 0), vec(head.x - g.px(3), head.y), { color: SIN, width: 3 });
+        g.point(head, { color: SIN, r: 4 });
+        g.label(vec(4.2, 4.5), "sin θ", { color: SIN, bold: true });
       }
 
-      if (showCos > 0) {
-        const a = showCos;
+      // The width, swung up and carried across: the cosine wave.
+      {
         const head = onGraph(theta, cos);
         const standing = vec(CENTER.x, cos * R); // the width, swung up to stand on end
         if (Math.abs(cos) > 0.02) {
           const [from, to] = cos >= 0 ? [0, Math.PI / 2] : [Math.PI / 2, Math.PI];
-          g.arc(CENTER, Math.abs(cos) * R, from, to, { color: COS, width: 1.5, dash: [3, 4], alpha: a * 0.8 });
+          g.arc(CENTER, Math.abs(cos) * R, from, to, { color: COS, width: 1.5, dash: [3, 4], alpha: 0.8 });
         }
-        g.segment(CENTER, standing, { color: COS, width: 2, alpha: a * 0.7 });
-        g.segment(standing, head, { color: COS, width: 1.5, dash: [5, 5], alpha: a * 0.6 });
-        g.path(graphOf(wave(Math.cos, 0, TAU)), { color: COS, width: 2, alpha: a * 0.2 });
-        g.path(graphOf(wave(Math.cos, 0, theta)), { color: COS, width: 3, alpha: a });
-        g.segment(vec(head.x + g.px(3), 0), vec(head.x + g.px(3), head.y), { color: COS, width: 3, alpha: a });
-        g.point(head, { color: COS, r: 4, alpha: a });
-        g.label(vec(5.6, 4.5), "cos θ", { color: COS, bold: true, alpha: a });
+        g.segment(CENTER, standing, { color: COS, width: 2, alpha: 0.7 });
+        g.segment(standing, head, { color: COS, width: 1.5, dash: [5, 5], alpha: 0.6 });
+        g.path(graphOf(wave(Math.cos, 0, TAU)), { color: COS, width: 2, alpha: 0.2 });
+        g.path(graphOf(wave(Math.cos, 0, theta)), { color: COS, width: 3 });
+        g.segment(vec(head.x + g.px(3), 0), vec(head.x + g.px(3), head.y), { color: COS, width: 3 });
+        g.point(head, { color: COS, r: 4 });
+        g.label(vec(5.6, 4.5), "cos θ", { color: COS, bold: true });
       }
 
-      if (showTan > 0) {
-        const a = showTan;
-        g.segment(vec(WALL, -4.6), vec(WALL, 4.6), { color: TAN, width: 1.5, alpha: a * 0.45 });
+      // The radius run on to the wall: the tangent wave.
+      {
+        g.segment(vec(WALL, -4.6), vec(WALL, 4.6), { color: TAN, width: 1.5, alpha: 0.45 });
         for (const branch of tanBranches(0, TAU, TAN_LIMIT)) {
-          g.path(graphOf(branch), { color: TAN, width: 2, alpha: a * 0.2 });
+          g.path(graphOf(branch), { color: TAN, width: 2, alpha: 0.2 });
         }
         for (const branch of tanBranches(0, theta, TAN_LIMIT)) {
-          g.path(graphOf(branch), { color: TAN, width: 3, alpha: a });
+          g.path(graphOf(branch), { color: TAN, width: 3 });
         }
         if (tan !== null && Math.abs(tan) <= TAN_LIMIT) {
           const hit = vec(WALL, tan * R);
           const head = onGraph(theta, tan);
-          g.segment(CENTER, hit, { color: TAN, width: 1.5, dash: [6, 4], alpha: a * 0.8 });
-          g.segment(vec(WALL, 0), hit, { color: TAN, width: 4, alpha: a, term: "tan" });
-          g.segment(hit, head, { color: TAN, width: 1.5, dash: [5, 5], alpha: a * 0.6 });
-          g.point(hit, { color: TAN, r: 4, alpha: a });
-          g.point(head, { color: TAN, r: 4, alpha: a });
-          g.label(hit, "tan θ", { color: TAN, size: 14, align: "left", dx: 9, dy: tan >= 0 ? 10 : -10, alpha: a });
+          g.segment(CENTER, hit, { color: TAN, width: 1.5, dash: [6, 4], alpha: 0.8 });
+          g.segment(vec(WALL, 0), hit, { color: TAN, width: 4, term: "tan" });
+          g.segment(hit, head, { color: TAN, width: 1.5, dash: [5, 5], alpha: 0.6 });
+          g.point(hit, { color: TAN, r: 4 });
+          g.point(head, { color: TAN, r: 4 });
+          g.label(hit, "tan θ", { color: TAN, size: 14, align: "left", dx: 9, dy: tan >= 0 ? 10 : -10 });
         }
-        g.label(vec(7.0, 4.5), "tan θ", { color: TAN, bold: true, alpha: a });
+        g.label(vec(7.0, 4.5), "tan θ", { color: TAN, bold: true });
       }
     },
 
-    readout(f) {
+    readout() {
       const { sin, cos, tan } = ratiosOf(theta);
       const rows: Readout[] = [
         { label: "The angle turned", tex: `\\theta = ${deg(theta)} = ${fmt(theta, 2)}\\ \\text{rad}` },
@@ -273,7 +234,8 @@ export default lesson((s) => {
           tex: `\\cos\\theta = \\frac{\\text{adj}}{\\text{hyp}} = \\frac{${term("adj", fmt(cos, 2))}}{${term("hyp", "1")}} = ${fmt(cos, 2)}`,
         },
       ];
-      if (f.step >= 4) {
+      // TOA, undefined where the radius runs parallel to the wall.
+      {
         const toa = `\\tan\\theta = \\frac{\\text{opp}}{\\text{adj}} = \\frac{${fmt(sin, 2)}}{${fmt(cos, 2)}}`;
         if (tan === null) {
           rows.push({ label: "TOA", tex: `${toa}\\ \\text{is undefined}`, tone: "warn" });
@@ -282,22 +244,15 @@ export default lesson((s) => {
           rows.push({ label: "TOA", tex: `${toa} = ${height}` });
         }
       }
-      if (f.step === 3) {
-        rows.push({
-          label: `Quadrant ${quadrantOf(theta)}`,
-          tex: `(\\cos\\theta, \\sin\\theta) = (${fmt(cos, 2)}, ${fmt(sin, 2)})`,
-          tone: "good",
-        });
-      }
       return rows;
     },
   };
 });
 
-/** The graph's axes, the ±1 guides and the quarter-turn marks; taller once tangent needs the room. */
-function drawGraphFrame(g: Draw, showTan: number): void {
+/** The graph's axes, the ±1 guides, the quarter-turn marks and the tangent's asymptotes. */
+function drawGraphFrame(g: Draw): void {
   const end = X0 + TAU * R;
-  const reach = R + 0.5 + showTan * (TAN_LIMIT * R + 0.2 - R - 0.5);
+  const reach = TAN_LIMIT * R + 0.2;
   g.segment(vec(X0, 0), vec(end + 0.3, 0), { color: C.dim, width: 2 });
   g.segment(vec(X0, -reach), vec(X0, reach), { color: C.dim, width: 2 });
   for (const v of [1, -1]) {
@@ -309,11 +264,9 @@ function drawGraphFrame(g: Draw, showTan: number): void {
     g.segment(vec(x, -g.px(5)), vec(x, g.px(5)), { color: C.dim, width: 2 });
     g.label(vec(x, 0), `${q * 90}°`, { color: C.dim, size: 12, dx: 14, dy: -12 });
   }
-  if (showTan > 0) {
-    for (const t of asymptotes(0, TAU)) {
-      const x = X0 + t * R;
-      g.segment(vec(x, -reach), vec(x, reach), { color: TAN, width: 1, dash: [4, 6], alpha: showTan * 0.5 });
-    }
+  for (const t of asymptotes(0, TAU)) {
+    const x = X0 + t * R;
+    g.segment(vec(x, -reach), vec(x, reach), { color: TAN, width: 1, dash: [4, 6], alpha: 0.5 });
   }
 }
 
@@ -324,20 +277,4 @@ function drawCircleFrame(g: Draw): void {
   g.segment(vec(CENTER.x, -reach), vec(CENTER.x, reach), { color: C.faint, width: 1.5 });
   g.circle(CENTER, R, { color: C.dim, width: 2 });
   g.point(CENTER, { r: 3, color: C.dim });
-}
-
-/** The signs of (cos θ, sin θ) in each quarter of the turn, the current one lit. */
-function drawSigns(g: Draw, theta: number, alpha: number): void {
-  const now = quadrantOf(theta);
-  for (let q = 1; q <= 4; q++) {
-    const mid = (q - 0.5) * (Math.PI / 2);
-    const at = polar(CENTER, R * 1.28, mid);
-    const lit = q === now;
-    g.label(at, `(${signOf(Math.cos(mid))}, ${signOf(Math.sin(mid))})`, {
-      color: lit ? C.ink : C.dim,
-      size: lit ? 15 : 13,
-      bold: lit,
-      alpha,
-    });
-  }
 }

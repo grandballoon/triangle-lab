@@ -1,24 +1,24 @@
 // Trigonometry · Two — Folding the Square: the 45°-45°-90° triangle.
 //
-// A square of side a with a resize knob on one corner and a fold knob on the
-// opposite corner. Drag the fold knob and the square folds over its diagonal;
-// the two halves land exactly on each other — congruent — so the fold bisects
-// the corner right angles and 45° arcs appear at both ends of the crease.
-// What remains is the 45-45-90 triangle: legs a and a, and the Pythagorean
-// Theorem computes the hypotenuse √(a² + a²) = a√2 with live numbers. The
-// formula band below builds all six ratios from those sides and shows the
-// a's cancel: sin 45° = a/(a√2) = 1/√2 = √2/2 ≈ 0.707. Resize the square —
-// every decimal on the sides changes, every ratio holds still. That is the
-// whole lesson.
+// A square of side a with a resize knob on one corner, cut along its
+// diagonal into two matching halves: the half that stays, the 45-45-90
+// triangle, and the half that would fold onto it. Because the halves match,
+// the diagonal bisects the right angles at its ends, and all four 45° arcs
+// are marked. The legs are a and a, and the Pythagorean Theorem gives the
+// hypotenuse √(a² + a²) = a√2, with live numbers on the sides. The key
+// number is the ratio of the sides, 1 : 1 : √2, and the formula band below
+// builds all six ratios and shows the a's cancel: sin 45° = a/(a√2) = √2/2.
+// Resize the square and every decimal changes while every ratio holds still.
 //
 // Self-contained on purpose, matching altitudes.ts / inequality.ts / etc. —
-// only the webcam device, the page's formula band, the small-screen helpers
-// and this file's own little vector helpers are involved.
+// only the webcam device, the page's formula band and key number, the
+// small-screen helpers and this file's own little vector helpers are
+// involved.
 
-import { formulaBand } from "./chrome.ts";
-import { grabRadius, nearest } from "./fit.ts";
+import { formulaBand, keyNumber } from "./chrome.ts";
+import { grabRadius } from "./fit.ts";
 import { capturePointer, releasePointer } from "./pointer.ts";
-import { foldOf, fortyFiveReadouts } from "./readouts.ts";
+import { fortyFiveKey, fortyFiveReadouts } from "./readouts.ts";
 import { startWebcam } from "./webcam.ts";
 
 interface Vec {
@@ -26,14 +26,9 @@ interface Vec {
   y: number;
 }
 
-interface Pulse {
-  center: Vec; // screen coords
-  age: number;
-}
-
-const ACCENT = "#e879f9"; // the folding flap
+const ACCENT = "#e879f9"; // the matching half
 const CREASE = "#ffd43b"; // the diagonal, and the 45° arcs it creates
-const OK = "#38d9a9"; // the congruence verdict
+const OK = "#38d9a9"; // the 45-45-90 triangle
 const EDGE = "#eef4fb";
 const TEXT = "rgba(233,240,247,0.85)";
 
@@ -44,16 +39,11 @@ const A_MIN = 1.6;
 const A_MAX = 3.4;
 const MIN_UNIT = 24; // px per unit, however cramped the window
 const PAD = 22; // px around the square, on top of its 0.7 units of room, for the side labels
-const SNAP_T = 0.07; // fold snaps flat/closed inside this margin
-const PULSE_LIFE = 0.6;
 
 // --- state -----------------------------------------------------------------
 
 let side = 2.6; // a — the square's side, in units
-let fold = 0; // 0 = open square, 1 = folded flat onto the lower half
-let folded = false; // resting state, for the arrival pulse
-let drag: "fold" | "size" | null = null;
-let pulses: Pulse[] = [];
+let dragging = false;
 
 const video = document.getElementById("cam") as HTMLVideoElement;
 const canvas = document.getElementById("stage") as HTMLCanvasElement;
@@ -64,6 +54,7 @@ let H = 0;
 let unit = 1;
 let center: Vec = { x: 0, y: 0 };
 const showFormulas = formulaBand();
+const showKey = keyNumber();
 
 // --- helpers ---------------------------------------------------------------
 
@@ -78,22 +69,10 @@ function rgba(hex: string, alpha: number): string {
 }
 
 // Square corners in unit coords (y down), centered on the origin.
-const p1 = (): Vec => ({ x: -side / 2, y: -side / 2 }); // top-left — the flying corner
+const p1 = (): Vec => ({ x: -side / 2, y: -side / 2 }); // top-left — the matching half's corner
 const p2 = (): Vec => ({ x: side / 2, y: -side / 2 }); // top-right — crease end
 const p3 = (): Vec => ({ x: side / 2, y: side / 2 }); // bottom-right — the right angle
 const p4 = (): Vec => ({ x: -side / 2, y: side / 2 }); // bottom-left — crease end
-
-/** Fold a point of the flap across the diagonal p4→p2; t = 1 is flat. */
-function foldPoint(p: Vec, t: number): Vec {
-  const L = p4();
-  const d = { x: Math.SQRT1_2, y: -Math.SQRT1_2 }; // along the crease
-  const n = { x: d.y, y: -d.x };
-  const rel = { x: p.x - L.x, y: p.y - L.y };
-  const par = rel.x * d.x + rel.y * d.y;
-  const perp = rel.x * n.x + rel.y * n.y;
-  const k = perp * (1 - 2 * t);
-  return { x: L.x + par * d.x + k * n.x, y: L.y + par * d.y + k * n.y };
-}
 
 const toScreen = (p: Vec): Vec => ({ x: center.x + p.x * unit, y: center.y + p.y * unit });
 
@@ -119,25 +98,23 @@ function pointer(e: PointerEvent): Vec {
   return { x: e.clientX - r.left, y: e.clientY - r.top };
 }
 
-const foldKnobPos = (): Vec => toScreen(foldPoint(p1(), fold));
-
 canvas.addEventListener("pointerdown", (e) => {
   const p = pointer(e);
-  const hit = nearest(p, [foldKnobPos(), toScreen(p2())], grabRadius(e.pointerType, GRAB_RADIUS));
-  if (hit < 0) return;
-  drag = hit === 0 ? "fold" : "size";
+  const knob = toScreen(p2());
+  if (Math.hypot(p.x - knob.x, p.y - knob.y) > grabRadius(e.pointerType, GRAB_RADIUS)) return;
+  dragging = true;
   canvas.classList.add("grabbing");
   capturePointer(canvas, e);
   drive(p);
 });
 
 canvas.addEventListener("pointermove", (e) => {
-  if (drag) drive(pointer(e));
+  if (dragging) drive(pointer(e));
 });
 
 function endDrag(e: PointerEvent): void {
-  if (!drag) return;
-  drag = null;
+  if (!dragging) return;
+  dragging = false;
   canvas.classList.remove("grabbing");
   releasePointer(canvas, e);
 }
@@ -145,27 +122,9 @@ canvas.addEventListener("pointerup", endDrag);
 canvas.addEventListener("pointercancel", endDrag);
 
 function drive(p: Vec): void {
-  if (drag === "size") {
-    const dx = Math.abs(p.x - center.x) / unit;
-    const dy = Math.abs(p.y - center.y) / unit;
-    side = clamp(Math.max(dx, dy) * 2, A_MIN, A_MAX);
-    return;
-  }
-  // The flying corner rides the straight line p1 → p3.
-  const a = toScreen(p1());
-  const b = toScreen(p3());
-  const abx = b.x - a.x;
-  const aby = b.y - a.y;
-  let t = ((p.x - a.x) * abx + (p.y - a.y) * aby) / (abx * abx + aby * aby);
-  t = clamp(t, 0, 1);
-  if (t < SNAP_T) t = 0;
-  if (t > 1 - SNAP_T) t = 1;
-  fold = t;
-  if (fold === 1 && !folded) {
-    pulses.push({ center: toScreen(p3()), age: 0 });
-    folded = true;
-  }
-  if (fold < 1) folded = false;
+  const dx = Math.abs(p.x - center.x) / unit;
+  const dy = Math.abs(p.y - center.y) / unit;
+  side = clamp(Math.max(dx, dy) * 2, A_MIN, A_MAX);
 }
 
 // --- rendering -------------------------------------------------------------
@@ -177,68 +136,47 @@ function render(): void {
   const s2 = toScreen(p2());
   const s3 = toScreen(p3());
   const s4 = toScreen(p4());
-  const isFolded = fold === 1;
 
-  // Where the square used to be — the flap's home, kept as a faint outline.
-  if (fold > 0) {
-    ctx.setLineDash([4, 6]);
-    ctx.beginPath();
-    ctx.moveTo(s4.x, s4.y);
-    ctx.lineTo(s1.x, s1.y);
-    ctx.lineTo(s2.x, s2.y);
-    ctx.lineWidth = 1.5;
-    ctx.strokeStyle = "rgba(233,240,247,0.3)";
-    ctx.stroke();
-    ctx.setLineDash([]);
-  }
+  // The matching half, across the diagonal.
+  ctx.beginPath();
+  ctx.moveTo(s4.x, s4.y);
+  ctx.lineTo(s1.x, s1.y);
+  ctx.lineTo(s2.x, s2.y);
+  ctx.closePath();
+  ctx.fillStyle = rgba(ACCENT, 0.12);
+  ctx.fill();
+  ctx.setLineDash([6, 6]);
+  ctx.lineWidth = 2;
+  ctx.strokeStyle = rgba(ACCENT, 0.8);
+  ctx.stroke();
+  ctx.setLineDash([]);
 
-  // The staying half: the 45-45-90 triangle to be.
+  // The half that stays: the 45-45-90 triangle.
   ctx.beginPath();
   ctx.moveTo(s4.x, s4.y);
   ctx.lineTo(s3.x, s3.y);
   ctx.lineTo(s2.x, s2.y);
   ctx.closePath();
-  ctx.fillStyle = isFolded ? rgba(OK, 0.13) : "rgba(255,255,255,0.06)";
+  ctx.fillStyle = rgba(OK, 0.13);
   ctx.fill();
   ctx.lineJoin = "round";
   ctx.lineWidth = 4;
-  ctx.strokeStyle = isFolded ? OK : EDGE;
+  ctx.strokeStyle = OK;
   ctx.stroke();
 
-  // The crease — the diagonal, soon the hypotenuse.
-  ctx.setLineDash(isFolded ? [] : [6, 6]);
+  // The diagonal — the hypotenuse.
   ctx.beginPath();
   ctx.moveTo(s4.x, s4.y);
   ctx.lineTo(s2.x, s2.y);
   ctx.lineWidth = 3;
   ctx.strokeStyle = CREASE;
   ctx.stroke();
-  ctx.setLineDash([]);
 
-  // The flap, mid-air.
-  const f1 = toScreen(foldPoint(p1(), fold));
-  ctx.beginPath();
-  ctx.moveTo(s4.x, s4.y);
-  ctx.lineTo(f1.x, f1.y);
-  ctx.lineTo(s2.x, s2.y);
-  ctx.closePath();
-  ctx.fillStyle = rgba(ACCENT, isFolded ? 0.1 : 0.2);
-  ctx.fill();
-  ctx.lineWidth = 3;
-  ctx.strokeStyle = rgba(ACCENT, isFolded ? 0.6 : 0.95);
-  ctx.stroke();
+  // Right-angle markers at the two square corners.
+  rightAngle(s3, -1, -1, EDGE);
+  rightAngle(s1, 1, 1, rgba(ACCENT, 0.8));
 
-  // Right-angle marker at the bottom-right corner.
-  const m = 15;
-  ctx.beginPath();
-  ctx.moveTo(s3.x - m, s3.y);
-  ctx.lineTo(s3.x - m, s3.y - m);
-  ctx.lineTo(s3.x, s3.y - m);
-  ctx.lineWidth = 2.5;
-  ctx.strokeStyle = EDGE;
-  ctx.stroke();
-
-  // Side labels: the two legs and the crease.
+  // Side labels: the two legs and the diagonal.
   ctx.font = "600 14px ui-monospace, SFMono-Regular, Menlo, monospace";
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
@@ -256,30 +194,40 @@ function render(): void {
   ctx.fillText(`a√2 = ${(side * Math.SQRT2).toFixed(2)}`, 0, -12);
   ctx.restore();
 
-  // Once flat: the fold has bisected the corner angles — mark both 45°s.
-  if (isFolded) {
-    drawHalfAngle(s4, -Math.PI / 4, 0);
-    drawHalfAngle(s2, Math.PI / 2, Math.PI * 0.75);
-  }
+  // The diagonal bisects the right angles at its ends: 45° on each side.
+  drawHalfAngle(s4, -Math.PI / 4, 0, CREASE);
+  drawHalfAngle(s4, -Math.PI / 2, -Math.PI / 4, ACCENT);
+  drawHalfAngle(s2, Math.PI / 2, Math.PI * 0.75, CREASE);
+  drawHalfAngle(s2, Math.PI * 0.75, Math.PI, ACCENT);
 
-  for (const p of pulses) drawPulse(p);
-  drawKnob(f1, drag === "fold");
-  drawKnob(s2, drag === "size");
+  drawKnob(s2, dragging);
+}
+
+/** A square corner mark at `v`, its arms running `sx`, `sy` (±1) along the sides. */
+function rightAngle(v: Vec, sx: number, sy: number, color: string): void {
+  const m = 15;
+  ctx.beginPath();
+  ctx.moveTo(v.x + sx * m, v.y);
+  ctx.lineTo(v.x + sx * m, v.y + sy * m);
+  ctx.lineTo(v.x, v.y + sy * m);
+  ctx.lineWidth = 2.5;
+  ctx.strokeStyle = color;
+  ctx.stroke();
 }
 
 /** A 45° arc + label at a crease end, spanning [from, to] in canvas angles. */
-function drawHalfAngle(v: Vec, from: number, to: number): void {
+function drawHalfAngle(v: Vec, from: number, to: number, color: string): void {
   const r = 34;
   ctx.beginPath();
   ctx.arc(v.x, v.y, r, from, to);
   ctx.lineWidth = 2.5;
-  ctx.strokeStyle = CREASE;
+  ctx.strokeStyle = color;
   ctx.stroke();
   const mid = (from + to) / 2;
   ctx.font = "700 13px ui-monospace, SFMono-Regular, Menlo, monospace";
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
-  ctx.fillStyle = CREASE;
+  ctx.fillStyle = color;
   ctx.fillText("45°", v.x + Math.cos(mid) * (r + 17), v.y + Math.sin(mid) * (r + 17));
 }
 
@@ -295,25 +243,12 @@ function drawKnob(v: Vec, active: boolean): void {
   ctx.stroke();
 }
 
-function drawPulse(p: Pulse): void {
-  const t = clamp(p.age / PULSE_LIFE, 0, 1);
-  ctx.beginPath();
-  ctx.arc(p.center.x, p.center.y, 8 + t * 44, 0, TWO_PI);
-  ctx.lineWidth = 3 * (1 - t) + 1;
-  ctx.strokeStyle = rgba(OK, 1 - t);
-  ctx.stroke();
-}
-
 // --- loop ------------------------------------------------------------------
 
-let prev = performance.now();
-
-function frame(now: number): void {
-  const dt = (now - prev) / 1000;
-  prev = now;
-  pulses = pulses.filter((p) => (p.age += dt) < PULSE_LIFE);
+function frame(): void {
   render();
-  showFormulas(fortyFiveReadouts(side, foldOf(fold)));
+  showFormulas(fortyFiveReadouts(side));
+  showKey(fortyFiveKey(side));
   requestAnimationFrame(frame);
 }
 

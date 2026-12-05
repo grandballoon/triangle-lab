@@ -23,17 +23,17 @@ const verdict: Verdict = { grade: "shaky", feedback: "Nearly.", remarks: [{ quot
 
 describe("readExplainRequest", () => {
   it("reads a request about a lesson in the course, trimmed and capped", () => {
-    expect(readExplainRequest({ lesson: "medians", step: " Step 2: Find the centroid ", text: " They meet. " })).toEqual({
+    expect(readExplainRequest({ lesson: "medians", idea: " The centroid ", text: " They meet. " })).toEqual({
       lesson: "medians",
-      step: "Step 2: Find the centroid",
+      idea: "The centroid",
       text: "They meet.",
     });
-    expect(readExplainRequest({ lesson: "medians", step: "", text: "x".repeat(MAX_ANSWER + 9) })?.text).toHaveLength(MAX_ANSWER);
+    expect(readExplainRequest({ lesson: "medians", idea: "", text: "x".repeat(MAX_ANSWER + 9) })?.text).toHaveLength(MAX_ANSWER);
   });
 
   it("refuses one with nothing to check, an unknown lesson, or the wrong shape", () => {
-    expect(readExplainRequest({ lesson: "medians", step: "", text: "  " })).toBeNull();
-    expect(readExplainRequest({ lesson: "nowhere", step: "", text: "Hi" })).toBeNull();
+    expect(readExplainRequest({ lesson: "medians", idea: "", text: "  " })).toBeNull();
+    expect(readExplainRequest({ lesson: "nowhere", idea: "", text: "Hi" })).toBeNull();
     expect(readExplainRequest({ lesson: "medians", text: "Hi" })).toBeNull();
     expect(readExplainRequest(null)).toBeNull();
   });

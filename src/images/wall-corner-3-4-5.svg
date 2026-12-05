@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360">
+  <rect width="640" height="360" fill="#131a23"/>
+  <rect x="120" y="30" width="500" height="250" fill="#3a2c20"/>
+  <g fill="#8fa3b8" stroke="#0b0f14" stroke-width="6" stroke-linejoin="round"><path d="M90 30 H120 V280 H600 V310 H90 Z"/></g>
+  <path d="M120 100 L360 280 L120 280 Z" fill="#f2c14e" fill-opacity="0.2" stroke="#f2c14e" stroke-width="4" stroke-dasharray="10 8" stroke-linejoin="round"/>
+  <path d="M120 256 H144 V280" fill="none" stroke="#f2c14e" stroke-width="4"/>
+  <g fill="#f2c14e" stroke="#0b0f14" stroke-width="4"><circle cx="120" cy="100" r="9"/><circle cx="360" cy="280" r="9"/></g>
+  <rect x="338" y="236" width="44" height="32" rx="8" fill="#e8655f" stroke="#0b0f14" stroke-width="5" transform="rotate(37 360 252)"/>
+  <g font-family="system-ui, sans-serif" font-weight="700" font-size="34" text-anchor="middle" fill="#f2c14e"><text x="240" y="268">4</text><text x="262" y="172">5</text><text x="150" y="202">3</text></g>
+  <text x="500" y="150" font-family="system-ui, sans-serif" font-weight="700" font-size="36" text-anchor="middle" fill="#f3ead8">3² + 4² = 5²</text>
+</svg>

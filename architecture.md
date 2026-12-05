@@ -1,7 +1,7 @@
 # Project Overview
 
 Triangle Lab is a set of interactive geometry lessons drawn over the learner's webcam.
-The learner moves points with a mouse, a finger, or a hand held up to the camera, and steps through visual proofs.
+Each lesson shows one idea as a finished figure: the learner moves its points with a mouse, a finger, or a hand held up to the camera, and can type a new value into any number the figure shows to reshape it.
 It is a static site: Vite builds a handful of HTML pages, and everything runs in the browser.
 The exceptions are the recall deck, which a Cloudflare Worker keeps on the web so it is the same on every device, and answer checking, free association and checking explanations, which ask Claude through that Worker; the Worker also serves the pages.
 
@@ -53,7 +53,7 @@ Inside the module the pipeline is a chain of small pieces, pure wherever possibl
 | `panel.ts` | The settings sheet, built only from buttons so a pinch can work it | no |
 | `index.ts` | Wires the above and runs the per-frame loop; the only public entry | no |
 
-Besides grabbing, a hand can hold a pose to trigger an action (next step, previous step, reset, show or hide formulas).
+Besides grabbing, a hand can hold a pose to trigger an action (next lesson, previous lesson, reset, show or hide formulas).
 The page decides what an action means, through the `onAction` callback; the standalone pages use next and previous to walk their directions and ignore the rest.
 
 Because synthetic pointers cannot be captured, lessons call `capturePointer` / `releasePointer` from `src/pointer.ts` instead of the DOM methods.
@@ -64,13 +64,13 @@ The bridge dispatches a grab's events straight at the element it started on, whi
 **Standalone lessons** (`<slug>.html` + `src/<slug>.ts`) are thirteen of the original triangle lessons; four of them now open the Trigonometry chapter.
 Perimeter, medians and angle bisectors started as standalone pages too, and were rebuilt as lab lessons; `public/_redirects` sends their old addresses on to the lab.
 Each is its own Vite entry point with bespoke geometry, drawing and interaction, sharing `geometry.ts`, `render.ts` and `webcam.ts`.
-They gain the lab page's chrome by loading `src/page.ts` as an extra module script, after their own: the top bar with the pager and the lesson's name, hand input, the step column, filled with the lesson's numbered directions from `src/directions.ts` and then its asides from `src/asides.ts`, and, for a lesson with live numbers, the formula band.
-The column and the band reuse the lab's `StepList` and `FormulaBand` and their stylesheets, so both kinds of lesson read alike, but the directions mostly only describe the figure; they do not draw it in step by step.
+They gain the lab page's chrome by loading `src/page.ts` as an extra module script, after their own: the top bar with the pager and the lesson's name, hand input, the idea column, filled with the lesson's idea from `src/directions.ts` and then its asides from `src/asides.ts`, and, for a lesson with live numbers, the formula band and, where it hinges on one, the key number.
+The column, the band and the key reuse the lab's `IdeaColumn` and `FormulaBand` and their stylesheets, so both kinds of lesson read alike; like a lab lesson's, each page's figure is finished, showing its whole idea at once.
 Where they go comes from the same layout the lab uses (see "Fitting the window" below); `page.ts` publishes the box left for the canvas as `--stage-left`, `--stage-top`, `--stage-width` and `--stage-height`, which each page's `#stage` rule reads, and fires `resize`.
 
 The lesson and `page.ts` are separate scripts and meet only in `src/chrome.ts`, a module both import.
-`page.ts` sets the current step there, which a lesson may read to hold part of its figure back (`pythagoras.ts` brings in its proof at the step that scrubs it).
-A lesson with live numbers asks for the formula band there while its module is first evaluated, which is why its script must come first, and hands it fresh rows each frame.
+A lesson with live numbers asks for the formula band there (`formulaBand`), and one hinging on one number for the key (`keyNumber`), while its module is first evaluated, which is why its script must come first, and hands them fresh rows each frame.
+The layout takes the key's strip off the canvas's left when wide and its top when stacked, so the figure never runs under it.
 Those rows are built by pure functions in `src/readouts.ts`, and pages showing several triangles at once arrange them with the pure `grid` in `src/grid.ts`.
 The band is used by the triangle inequality, Pythagoras, congruent and similar triangles, and the four trigonometry pages.
 Each standalone figure sizes itself for anything from a phone to a desktop.
@@ -78,17 +78,20 @@ Each standalone figure sizes itself for anything from a phone to a desktop.
 On a canvas taller than wide, `pythagoras.ts` shows its proof below the triangle rather than beside it.
 
 **Lab lessons** (`src/lab/lessons/<slug>.ts`) are hosted by one page, `lab.html`, and loaded on demand.
-A lab lesson is a function from a `Scene` to a `LessonView`: it asks the scene for draggable points, sliders and toggles, and returns its proof steps, a `draw` function, the live formulas to show, and its asides: what its idea is like, in everyday terms (`likes`), and its real-world uses (`uses`), each of which may carry a recommended picture with a caption (`UseImage`), its file kept in `src/images/` and imported by the lesson.
+A lab lesson is a function from a `Scene` to a `LessonView`: it asks the scene for draggable points, sliders and toggles, and returns its idea, a `draw` function, the live formulas to show, the one number it hinges on if it has one (`key`), and its asides: what its idea is like, in everyday terms (`likes`), and its real-world uses (`uses`), each of which may carry a recommended picture with a caption (`UseImage`), its file kept in `src/images/` and imported by the lesson.
 It never touches the DOM.
 
-What a lesson is for comes first: the step column opens on a Uses tab, ahead of the steps, which turns to the steps once a step is asked for by key, gesture or link (`steps.ts`).
+A lesson illustrates one idea, and its figure is finished: `draw` is given no step and no fade, and draws everything the idea needs at once, including the construction that shows why it holds.
+Its `idea` states that idea whole, as a fact about the figure, never as a problem for the reader to work through; a second idea is a second lesson.
+Where the idea hinges on a single number or ratio (π as circumference over diameter, a slope, an exterior angle as the sum of two others), `key` gives it as one readout, which the page shows large beside the figure.
+
+What a lesson is for comes first: the idea column opens on a Uses tab, ahead of the idea (`idea.ts`).
 Each use names its topics in `tags`, ids from `TOPICS` in `src/uses/topics.ts`, written beside the use in its lesson so the copy editor still finds it there and a lesson's uses never drift from a separate list.
 The tab shows them as links to the gallery (see "The gallery of uses" below).
 
-A lesson that defines terms, one at a time, asks the scene for a row of them with `s.terms`: a `Choice` whose option n is step n.
-Picking a term goes to its step, and moving to a step picks its term (`followStep`), so the pills at the top and the step column always agree, and the lesson draws only the term picked.
-`circle-parts` defines its parts this way, and the triangle-parts lessons (perimeter, semiperimeter, medians, centroid, bisectors) define one term each, with edge cases such as the isosceles apex as further pills.
-Those five share one triangle and its knobs from `lab/kit/triangle-stage.ts`, over the pure walking and locking in `lab/kit/triangle-parts.ts`.
+A choice may pick between finished pictures of self-contained things, never between stages of one: the named parts of a circle, or an edge case such as the isosceles apex.
+Where the idea's words hang on the choice, `idea` is a function, and the column follows it.
+The triangle-parts lessons (perimeter, semiperimeter, medians, centroid, bisectors) share one triangle and its knobs from `lab/kit/triangle-stage.ts`, over the pure walking and locking in `lab/kit/triangle-parts.ts`.
 
 | File | Role |
 | --- | --- |
@@ -96,35 +99,39 @@ Those five share one triangle and its knobs from `lab/kit/triangle-stage.ts`, ov
 | `lab/geo.ts` | Plane geometry and handle constraints. Pure. |
 | `lab/draw.ts` | Drawing vocabulary in stage coordinates (y up), sized in screen pixels. |
 | `lab/solid.ts` | Orbit camera and helpers for 3D figures. |
-| `lab/math.ts` | KaTeX typesetting for step text and formulas. |
+| `lab/math.ts` | KaTeX typesetting for the idea and formulas. |
 | `lab/shell.ts` | The page around a lesson: canvas, panels, pointer input, frame loop. |
-| `lab/steps.ts` | The step column: the lesson's uses under the first tab; every step as a section of one scrolling list, then what its idea is like; and a pane beside the steps under a tab of its own. |
-| `lab/formulas.ts` | The formula band: the live readouts, re-typeset only as they change. |
-| `lab/layout.ts` | Where the step column, formula band and controls go for a window size, and the room left for the figure. Pure. |
+| `lab/idea.ts` | The idea column: the lesson's uses under the first tab; its idea, then what it is like; and a pane beside the idea under a tab of its own. |
+| `lab/formulas.ts` | The formula band and the key number: live readouts, re-typeset only as they change. |
+| `lab/numbers.ts` | Finds the numbers written in a formula by their place, and reads one back. Pure. |
+| `lab/number-edit.ts` | The box a number is typed into, over the number pressed. |
+| `lab/figure-numbers.ts` | A lesson's numbers as things to set: a number's place in a panel as a function of the handles. |
+| `lab/retarget.ts` | The search for where to put the handles so a number reads a typed value. Pure. |
+| `lab/layout.ts` | Where the idea column, formula band, key number and controls go for a window size, and the room left for the figure. Pure. |
 | `lab/arrange.ts` | Writes a layout onto the page. |
-| `lab/sheet.ts` | How the grip on a phone's step column sizes it: drags, taps and keys to heights. Pure. |
+| `lab/sheet.ts` | How the grip on a phone's idea column sizes it: drags, taps and keys to heights. Pure. |
 | `lab/sheet-grip.ts` | The grip itself, and the height the reader chose. |
-| `lab/link.ts` | Finds the names, angles, variables and numbers in a formula or step text and marks them as terms. Pure. |
+| `lab/link.ts` | Finds the names, angles, variables and numbers in a formula or the idea's text and marks them as terms. Pure. |
 | `lab/figure.ts` | What a frame's figure showed, and the lookup from a found term to what it lights. Pure. |
 | `lab/highlight.ts` | What a hovered term lights on the figure, one shape per kind of feature, and where leaders end. Pure. |
 | `lab/highlight-paint.ts` | Paints those highlights over the figure, each kind its own way. |
-| `lab/terms.ts` | Finds the term under the pointer, draws leader lines from it to the figure, and lights its other mentions in the step text and the formula band. |
+| `lab/terms.ts` | Finds the term under the pointer, draws leader lines from it to the figure, and lights its other mentions in the idea and the formula band. |
 | `lab/hold.ts` | Holds the formula band's numbers still, greyed, while the figure is dragged. Pure. |
 | `lab/sprites.ts` | Loads and caches the images lessons draw with `g.sprite`. |
 | `lab/grip.ts` | How handles and sliders are drawn, and how near a press must land to grab one; shared with the AR page. |
 | `lab/main.ts` | Entry point: picks the lesson from the URL, swaps lessons in place. |
 | `lab/kit/` | Helpers shared by several lessons of one chapter. |
 
-The page puts the steps in a column on the right and the formulas in a band along the bottom, or, on a phone, both under the figure.
-All steps are visible at once (on a phone, one at a time; see "Fitting the window"); the one scrolled to the top of the column is current, and scrolling, pressing a step, the arrow keys and the hand gestures all change it through the shell, which owns the current step and the fade-in of each step's construction.
+The page puts the idea in a column on the right, the formulas in a band along the bottom and the key number in a strip beside the figure, or, on a phone, the band and the idea under the figure and the key number over it.
+The arrow keys and the hand gestures move to the neighbouring lesson.
 
 ### Terms and the figure
 
-Pointing at a piece of mathematics, in the step column or the formula band, draws a thin line from it to each place the figure shows it, on a click-through SVG layer above the panels (`terms.ts`).
+Pointing at a piece of mathematics, in the idea column, the formula band or the key number, draws a thin line from it to each place the figure shows it, on a click-through SVG layer above the panels (`terms.ts`).
 It also lights, over the figure, exactly the feature the term names, in a way that says what kind of feature it is (`highlight.ts`, painted by `highlight-paint.ts`): a ring around a point; a band along a segment with its ends dotted; a midpoint's ring with each half banded and ticked as equal; a band along an arc or round a circle; an angle's wedge filled with its two sides drawn out; a polygon's sides banded and corners dotted; an area filled and hatched; and a soft box behind a label that names nothing else.
 Deciding what to light is pure: each term resolves to highlights, each a shape in screen pixels and the place its leader meets it, and the shell paints the shapes and draws the leaders.
 The grips the reader drags are part of what the figure shows, since a handle's label names its point: the shell notes them in the figure index before resolving the hovered term (`Draw.noteOnly`), then paints them over its highlight without noting them again (`Draw.unnoted`).
-Other mentions of the same feature, in the step text and the formula band alike and however written (`BA` for `AB`, `\triangle CBA` for `\triangle ABC`, `link.ts` `canonicalTermId`), are underlined gently; nothing around them is lit.
+Other mentions of the same feature, in the idea and the formula band alike and however written (`BA` for `AB`, `\triangle CBA` for `\triangle ABC`, `link.ts` `canonicalTermId`), are underlined gently; nothing around them is lit.
 There are two ways a piece becomes such a term.
 
 **Found terms** need nothing from the lesson.
@@ -138,16 +145,31 @@ The grid and axes are left out of the index, and a number printed to fewer place
 A formula marks a symbol with `term(id, tex)` (`scene.ts`), and a figure mark names the term it shows with the `term` drawing option (`draw.ts`).
 When the reader points at one, the shell hands its id to `Draw` as the focus, so matching marks are drawn heavier and glowing.
 Each mark lights its own shape (a segment its length, an angle mark its wedge, a filled polygon its outline); where the mark stands for another kind of feature, the lesson says so with the `feature` drawing option, as in `feature: "area"` on a shaded region or `feature: "point"` on a ring drawn round a point.
-A lesson term over a single symbol also stands for that symbol wherever it is written: `term("alpha", "\\alpha")` in a formula makes an `\alpha` in the step text lead to the same marks.
-The lesson tests check that every lesson term has a visible mark in the figure at that step, that every found term lights the kind of feature its id names, and that all the marks of one lesson term agree on what kind it is.
+A lesson term over a single symbol also stands for that symbol wherever it is written: `term("alpha", "\\alpha")` in a formula makes an `\alpha` in the idea's text lead to the same marks.
+The lesson tests check that every lesson term has a visible mark in the figure, for every setting of the lesson's choices, that every found term lights the kind of feature its id names, and that all the marks of one lesson term agree on what kind it is.
 
-Only terms the figure shows at the moment are underlined and light up; the rest read as plain mathematics, and that changes as steps draw their constructions in.
+Only terms the figure shows at the moment are underlined and light up; the rest read as plain mathematics.
 
 ### Holding the formulas still
 
 While any pointer drags the figure, the formula band does not follow it number by number.
 `hold.ts` keeps each formula as it was when the drag began, greys out the numbers the drag has changed, and when the drag ends shows the new values fading back to full strength.
 A formula whose shape changes mid-drag (a new term, a different verdict) is held and greyed whole.
+
+### Typing a number
+
+Any number in the formula band or the key number that sits inside a term the figure shows (one that is underlined and leads a line to the figure) can be typed into: pressing it opens a box over it (`number-edit.ts`), and Enter, or leaving the box, asks for that value.
+The figure then moves so the number reads it, and every other number follows, as a drag would have moved them.
+
+No lesson says how its numbers depend on its handles, so the page works it out from the lesson's own formulas.
+Before typesetting, `numbers.ts` marks each number of a formula with its place (`data-slot`), so a pressed number is known by its panel, its row and its place in the row.
+`figure-numbers.ts` turns that place into a function of the handles: put them at given coordinates, each where its constraint lets it land, and read the number at that place back from the lesson's `readout` or `key`, every number printed in full (`geo.ts` `exactly`, which makes `fmt` print nine places).
+A formula whose words change with the handles (a verdict, a new term) is not the same number any more, and reads as none.
+`retarget.ts` then searches, purely, for where the handles should go: it tries each handle alone first, a slider through each value it can take and anything else by Gauss–Newton steps over central differences, and takes whichever reaches the value moving the figure least; only if no one handle can does it move them all together.
+A value no shape gives is refused, the box stays open and the figure stays put; a number no movement changes (an angle sum) says so and opens no box.
+The shell moves the handles to the place found over a short ease, so the change can be seen.
+
+Standalone pages' numbers are not linked to their figures, so they are not typed into.
 
 ### Sprites
 
@@ -159,18 +181,17 @@ Lessons compose inside a fixed stage (x from −8 to 8, y from −5 to 5); the s
 
 ## Fitting the window (`src/lab/layout.ts`)
 
-Both kinds of lesson page lay out their chrome with one pure function, `layoutChrome`: the window's size, the docked rail's width, and whether the formula band and a controls row are showing go in; boxes for the step column, the band and the controls row, and the room left for the figure, come out.
+Both kinds of lesson page lay out their chrome with one pure function, `layoutChrome`: the window's size, the docked rail's width, and whether the formula band, a key number and a controls row are showing go in; boxes for the idea column, the band, the key number and the controls row, and the room left for the figure, come out.
 The lab shell calls it every frame and fits its stage into `figure`; `page.ts` calls it on `resize` and publishes `canvas` for the standalone page's `#stage` rule.
 `arrange.ts` writes the result onto the page, and only when it changed.
 
 There are two arrangements.
-In a wide window the steps run down the right and the band along the bottom.
-Below 700px across, and taller than wide (a phone held upright), the page stacks: the top bar takes two rows, and the band and the steps sit under the figure at full width.
-The steps then show one at a time, paged with a row of buttons above them (`StepList.setPaged`).
-All steps share one grid cell with only the current one visible, so the list's height is its tallest step's (`pagedHeight`, at most a third of the window, scrolling past that), the figure keeps its size from step to step, and it gets all the rest.
-The reader can size the steps like a sheet with the grip on their top edge: dragged, tapped (all the way open, then back) or keyed.
+In a wide window the idea column runs down the right, the band along the bottom, and the key number, where a lesson has one, takes a strip down the figure's left.
+Below 700px across, and taller than wide (a phone held upright), the page stacks: the top bar takes two rows, the key number a strip over the figure, and the band and the idea column sit under the figure at full width.
+The column is as tall as the idea needs (`naturalHeight`, at most a third of the window, scrolling past that), and the figure gets all the rest.
+The reader can size the column like a sheet with the grip on its top edge: dragged, tapped (all the way open, then back) or keyed.
 `sheet.ts` turns each of those into a height, purely; `sheet-grip.ts` holds the grip and keeps the height, as a share of the window, for the next visit.
-The page passes it to `layoutChrome` as `chosenSteps`, which keeps it within `stepsRange`: from a few lines up to all but 120px of figure.
+The page passes it to `layoutChrome` as `chosenColumn`, which keeps it within `columnRange`: from a few lines up to all but 120px of figure.
 A phone on its side keeps the wide arrangement, even below 700px across, since stacking there would leave the figure a sliver; when short it goes compact: thinner margins and a band without its heading.
 
 The shell turns `figure` into the stage's view with `stageView`, whose `room` gives the figure's sides.
@@ -225,7 +246,7 @@ Grips are drawn and caught as the lab shell does it (`lab/grip.ts`).
 | `pose.ts` | The sheet's pose, its matrix, projecting and unprojecting through it, what each gesture does to it, keeping it in front of the eye, picking a handle on screen, the canvas resolution | yes |
 | `dials.ts` | The pose panel's sliders: what each reads from and writes to a pose | yes |
 | `lessons.ts` | Which lessons the AR page takes, and the link to it | yes |
-| `card.ts` | The step card: the stage on the sheet, a button for each stage, the live formulas; folds to a caret | no |
+| `card.ts` | The idea card: the lesson's idea, stated whole, and the live formulas; folds to a caret | no |
 | `panel.ts` | The pose panel: the sliders, what dragging does, how strongly the sheet's backing shows, facing it square on and resetting it | no |
 | `link.ts` | The lab page's "View in AR" pill | no |
 | `main.ts` | Entry point: holds the pose and the lesson, routes pointers, draws each frame | no |
@@ -236,13 +257,14 @@ While working through a lesson, the learner can note a question they want to be 
 It is separate from the lessons: no lesson knows it exists, and each kind of page only says where the learner is.
 
 A pill in the top bar, or the Q key, opens a sheet for the question (`capture.ts`).
-`page.ts` and the lab's `main.ts` mount it with a function returning the current lesson's slug and step, and the question is saved with both and the step's title.
+`page.ts` and the lab's `main.ts` mount it with a function returning the current lesson's slug and the title of the idea on show, and the question is saved with both.
+The deck keeps the title in a card's `stepTitle` and a `step` of 0, field names from when a lesson showed its idea in numbered steps, so questions noted then still read and sync.
 Keys typed into the sheet stop there, so they never reach a lesson's shortcuts.
 The sheet stays open while the lesson is used, so the learner can watch and work the figure as they write; it closes on its close button, Escape, the pill, or a save.
 It is moved by dragging its header, folded down to the header, and sized from its bottom-right corner.
 `float.ts` does the moving, folding and sizing, for this sheet and the review beside a lesson alike.
 Where it is put is a box the pure `frame.ts` keeps inside the window (`fitBox`, `moveBox`, `resizeBox`), and the box is remembered in local storage; until the learner sets one, the sheet opens under its pill.
-Both pages tell the sheet when the step changes (`refresh`), so the step it names stays the one on show.
+Both pages tell the sheet when the lesson or its idea changes (`refresh`), so the place it names stays the one on show.
 
 The recall page lists every question by lesson and runs review sittings.
 A sitting asks each due question in turn: the learner answers from memory, in writing or not, then checks against their last answer and the lesson itself, correcting the answer in the same box until they have it right, and says how it went.
@@ -250,8 +272,8 @@ There are three ways out of a card, which are the deck's three grades: right fir
 The answer graded is the answer as corrected, so a card has one attempt for each sitting, not one for each try.
 Any question on show in a sitting, asked or checked, can be marked to revisit, as one the learner blanks out on (`markRevisit` in `deck.ts`).
 The mark is kept on the card as the time it was made, apart from the schedule, so it syncs like any other change to a card and stays until the learner takes it off.
-The overview lists the marked questions together at its head (`revisitCards`), each linking to its lesson step, to practise on their own; under them comes every question, by lesson, to reword, mark or delete.
-"Check in the lesson" opens the lesson at the step the question came from: any lesson link may end in `#step-N` (`hrefOf`, `stepOfHash` in `lessons.ts`), which both kinds of page go to on load and then drop from the address.
+The overview lists the marked questions together at its head (`revisitCards`), each linking to its lesson, to practise on their own; under them comes every question, by lesson, to reword, mark or delete.
+"Check in the lesson" opens the lesson the question came from (`hrefOf` in `lessons.ts`).
 It opens in the same tab, and the sitting goes along, so nothing the learner is working on leaves their sight.
 
 ### The review beside the lesson (`beside.ts`)
@@ -286,7 +308,7 @@ Claude's `Verdict` is kept on the `Attempt` in the deck (`answerCard`) when the 
 The next time the card is checked, the last attempt is there to unfold, with its words marked, and the overview's History button lists a card's attempts, newest first, with their verdicts.
 
 While checking, the learner can reword the question (in the deck), and Claude reads the answer afresh against it: the reading of the old wording is dropped (`dropReview`), and a reply still on its way for it is ignored.
-They can also write new questions from the one being checked, so what Claude said can become questions of their own; each is saved at the same lesson step and waits for the next sitting rather than joining this one.
+They can also write new questions from the one being checked, so what Claude said can become questions of their own; each is saved at the same lesson and waits for the next sitting rather than joining this one.
 What is being written (`Editor`), and the questions written from the card on show, are kept with the sitting across a reload, and an editor just opened takes the focus.
 Number keys typed into the answer or an editor are writing, not grades; Escape leaves the answer, so they grade.
 
@@ -306,10 +328,10 @@ Whether the tab is on the free association is kept for it, so a reload comes bac
 
 ### Explaining on the lesson page
 
-Beside the steps, the step column has a second tab, Explain (`explain-panel.ts`), where the learner explains the lesson's idea in their own words and has Claude check what it shows they understand.
-The column takes it as a pane (`StepList.addPane`): a row of tabs heads the column, and the pane, when chosen, takes the place of the steps and their pager row, which stay as they were behind it; stacked on a phone, the column then takes as much height as the layout gives it.
+Beside the idea, the idea column has a second tab, Explain (`explain-panel.ts`), where the learner explains the lesson's idea in their own words and has Claude check what it shows they understand.
+The column takes it as a pane (`IdeaColumn.addPane`): a row of tabs heads the column, and the pane, when chosen, takes the place of the idea, which stays as it was behind it; stacked on a phone, the column then takes as much height as the layout gives it.
 Both kinds of page mount it as they mount the recall pill, saying where the learner is.
-While the learner is signed in, the page sends the lesson, the step on show and the explanation to the Worker's `/explain`, and what comes back is a check's `Verdict`, shown as understood, partly there or not yet.
+While the learner is signed in, the page sends the lesson, the title of the idea on show and the explanation to the Worker's `/explain`, and what comes back is a check's `Verdict`, shown as understood, partly there or not yet.
 Its remarks are highlighted on the words they quote, from a layer behind the text box, and listed under it, placed afresh as the explanation is corrected, as on a review answer (`remarks.ts`).
 As in a sitting, a check is of the explanation as it was sent (`sent`): editing keeps it, Check again asks afresh, and a reply is taken only if it is to the explanation as last sent (`settleCheck`).
 Each lesson's explanation and Claude's last check of it are kept in the deck, by lesson, so they sync to every device and are there to come back to; a check under way is not kept.
@@ -334,7 +356,7 @@ A check never grades the card or changes when it is due.
 | `answers.ts` | The answers as one document: parts by lesson, sections headed by their questions | yes |
 | `answers-view.ts` | Drawing the answers document, keeping edits as they are typed, and taking in changes from elsewhere in place | no |
 | `explain.ts` | Having Claude check an explanation on a lesson page: the request as page and Worker read it, the explanation as it is written, checked and corrected, and as it is kept | yes |
-| `explain-panel.ts` | The Explain tab of a lesson's step column | no |
+| `explain-panel.ts` | The Explain tab of a lesson's idea column | no |
 | `associate.ts` | Having Claude read a free association: the request as page and Worker read it, what a reply means, the writing as it is read and corrected, and as it is kept in the deck | yes |
 | `syllabus.ts`, `syllabus.json` | What each lesson teaches and builds on, written by the `/syllabus` skill or the deploy's API refresh; reading it, what is wrong with it or stale, which lessons are within reach of those known, and the course as Claude is told it | yes (the JSON generated) |
 | `remarks.ts` | Claude's remarks placed on the words they quote, the answer cut into runs to highlight, the remark under the caret, the margin's stacking | yes |
@@ -479,7 +501,7 @@ To pick next steps well, Claude needs to know what each lesson teaches and what 
 The syllabus says it: for each lesson, a few statements of what it establishes and the lessons it builds on directly, written from the lesson's source by one guide (`tools/syllabus-guide.md`).
 The file is generated: it is changed only through `tools/syllabus.ts`, never by hand.
 
-Each entry is stamped with a hash of its lesson's teaching text: its name, place and description, and the `title` and `text` strings of its steps, likes and uses (`teachingText`), with a standalone page's own directions and asides.
+Each entry is stamped with a hash of its lesson's teaching text: its name, place and description, and the `title` and `text` strings of its idea, likes and uses (`teachingText`), with a standalone page's own directions and asides.
 A change to how a lesson draws or moves leaves its entry as it was; a change to what it says makes it stale.
 Keeping it current needs no one to remember anything, in two layers:
 
@@ -510,12 +532,13 @@ The overlay takes Alt-clicks in the capture phase before a lesson sees them, and
 ## Dev-only copy editor (`src/dev/copy`, `tools/copy-editor-plugin.ts`, `worker/copy-check.ts`)
 
 An authoring aid for the dev server and staging: a lesson's copy can be edited on its page, fact-checked by Claude, and saved into the source, since the repository is where the text lives.
-The copy is three sections of entries, each a title and a text: the steps, what the idea is like ("likes"), and what it is used for ("uses").
-A standalone page's steps are its entry in `directions` (`src/directions.ts`) and its likes and uses its entry in `asides` (`src/asides.ts`); a lab lesson's are the `steps`, `likes` and `uses` arrays of its module.
+The copy is three sections of entries, each a title and a text: the idea, a section of one entry, what the idea is like ("likes"), and what it is used for ("uses").
+A standalone page's idea is its entry in `directions` (`src/directions.ts`) and its likes and uses its entry in `asides` (`src/asides.ts`); a lab lesson's are the `idea` object and the `likes` and `uses` arrays of its module.
+An idea written as a function of a control, as a lesson naming several parts writes it, is built in code, and is edited by hand.
 Like the feedback overlay, the plugin injects `pane.ts` into every page under `vite dev` and in the staging build only, so no page imports it and it can never reach a production build.
 
-The editor is a Copy tab in the step column, added with `StepList.addPane` beside the steps (and the Explain tab, where there is one); being injected rather than imported, it finds the column with `whenStepColumn`, and follows the lab's lesson swaps through `onShow`.
-It asks the server for the page's copy as the source writes it (`CopyListing`), and shows every field as raw source text, with step text typeset below as the column will show it and what the lesson tests would refuse in it.
+The editor is a Copy tab in the idea column, added with `IdeaColumn.addPane` beside the idea (and the Explain tab, where there is one); being injected rather than imported, it finds the column with `whenIdeaColumn`, and follows the lab's lesson swaps through `onShow`.
+It asks the server for the page's copy as the source writes it (`CopyListing`), and shows every field as raw source text, with each text typeset below as the column will show it and what the lesson tests would refuse in it.
 A field built in code rather than written as a string literal is shown as such, and cannot be edited here.
 Drafts are kept in `localStorage` per page, each with the source text it was written over, so a draft kept across a reload is dropped rather than saved over copy that has changed under it.
 
@@ -553,10 +576,10 @@ Edited copy changes its lesson's teaching text, so its syllabus entry goes stale
 
 ## Dev-only draft tab (`src/dev/drafts`, `tools/drafts-plugin.ts`)
 
-An authoring aid for the dev server and staging, for the text that is to replace the step-based lessons: each lesson's new text written by hand, from what the author has come to understand of it in the Explain tab.
+An authoring aid for the dev server and staging, for each lesson's idea written by hand, from what the author has come to understand of it in the Explain tab.
 The plugin injects `pane.ts` into every page under `vite dev` and in the staging build only, as the copy editor's does, so it can never reach a production build.
 
-The tab is a Draft tab in the step column, beside the steps, the Explain tab and the Copy tab, found and kept in step with the lab's lesson swaps as the Copy tab is.
+The tab is a Draft tab in the idea column, beside the idea, the Explain tab and the Copy tab, found and kept in step with the lab's lesson swaps as the Copy tab is.
 It shows what the author has written in the lesson's Explain tab, read from the recall deck (`openRecall`) and kept current as the deck changes, above a box for the draft, typed as Markdown with `$…$` LaTeX, and the draft as it reads below it: headings, paragraphs, and the mathematics typeset.
 The draft is kept in `localStorage` per lesson until it is saved, with the saved draft it was written over, so a reload loses none, and text kept over a draft saved since is flagged as such.
 
@@ -615,7 +638,7 @@ The workflow builds but does not test: edited copy leaves its lesson's syllabus 
 - `GestureSettings` (`src/hands/settings.ts`): everything the gesture panel can change.
 - `HandFrame` (`src/hands/pose.ts`): one hand in one video frame, in screen and metric coordinates.
 - `HandState` (`src/hands/interpreter.ts`): the interpreted hand: cursor, grab edges, held pose, fired action.
-- `LessonView`, `Step`, `Use`, `Readout`, `Frame` (`src/lab/scene.ts`): what a lab lesson returns and what it is given each frame.
+- `LessonView`, `Idea`, `Use`, `Readout`, `Frame` (`src/lab/scene.ts`): what a lab lesson returns and what it is given each frame.
 - `Handle`, `Slider`, `Toggle`, `Choice`, `Button` (`src/lab/scene.ts`): the things a learner can touch.
 - `View` (`src/lab/draw.ts`): the mapping from stage coordinates to the canvas.
 - `TermRef` (`src/lab/link.ts`): what a found term refers to — a point, segment, angle, polygon, area, symbol or number.
@@ -639,23 +662,25 @@ The workflow builds but does not test: edited copy leaves its lesson's syllabus 
 
 - `src/hands/hands.test.ts`: pose classification on synthetic hands, the grab and hold state machine, settings rules.
 - `src/lab/geo.test.ts`: the geometry kernel.
-- `src/lab/layout.test.ts`: the chrome's boxes in wide and phone windows, and that the chrome never covers the figure at any common screen size.
+- `src/lab/layout.test.ts`: the chrome's boxes in wide and phone windows, with and without a key number, and that the chrome never covers the figure at any common screen size.
+- `src/lab/numbers.test.ts`: numbering a formula's numbers, reading one back, and telling formulas of one shape apart from their numbers.
+- `src/lab/retarget.test.ts`: searching for where the handles go so a number reads a typed value, moving the figure least, and refusing a value no shape gives.
 - `src/lab/draw.test.ts`: focused terms, what each mark lights and the anchors leader lines run to, and sprites.
 - `src/lab/highlight.test.ts`: reading a mark as the feature a lesson names, lighting each shape once, and where leaders end.
 - `src/lab/highlight-paint.test.ts`: every kind of highlight paints, each its own way.
 - `src/lab/link.test.ts`: which pieces of LaTeX become found terms, and which are left alone.
 - `src/lab/figure.test.ts`: tracing found terms to the marks of real drawn figures and the shape each lights, and reading labels.
 - `src/lab/hold.test.ts`: the formula band held still through a drag and settling after it.
-- `src/lab/lessons.test.ts`: every lab lesson is built, drawn at every step onto a canvas stand-in that rejects non-finite numbers, has every handle dragged to the stage corners and every control used, has all its text typeset strictly with found terms marked, has a figure mark for every lesson term, and lights the kind of feature each term names.
-- `src/lab/shell.test.ts`: the shell, step column (whole and paged), formula-term leaders, highlights and other mentions lit in both panels, pager, settings panel and hand-to-pointer bridge against a DOM stand-in.
+- `src/lab/lessons.test.ts`: every lab lesson is built, drawn onto a canvas stand-in that rejects non-finite numbers, has every handle dragged to the stage corners and every control used, has all its text typeset strictly with found terms marked, has a figure mark for every lesson term, lights the kind of feature each term names, states its idea without asking the learner to work anything out, and keeps its key number editable.
+- `src/lab/shell.test.ts`: the shell, idea column and its panes, the key number, typing a number to move the figure, formula-term leaders, highlights and other mentions lit in both panels, pager, settings panel and hand-to-pointer bridge against a DOM stand-in.
 - `src/pages.test.ts`: every standalone page's stage rule, script order and directions, and that every page is a build entry.
 - `src/readouts.test.ts`: the standalone lessons' live formulas, typeset strictly.
 - `src/grid.test.ts`: laying several figures out at the largest size that fits, with room for their labels.
 - `src/fit.test.ts`: grab radii per pointer type, nearest knob, caption scaling, placing a captioned figure, fitting text.
 - `src/webcam.test.ts`: which camera a switch tries next, and which are shown mirrored.
 - `src/ar/pose.test.ts`: the AR sheet's matrix, unprojecting a pointer onto it under any pose, each gesture, the limits that keep it in front of the eye, picking handles on screen, and the canvas resolution.
-- `src/ar/chrome.test.ts`: the AR step card and pose panel against a DOM stand-in, the sliders read back, and the lab page's way into AR.
-- `src/recall/deck.test.ts`, `session.test.ts`, `labels.test.ts`, `keys.test.ts`: the recall schedule, the free association merged and kept, review sittings and Claude's reading in them, a sitting kept for the tab and taken to the lesson, links to a step, labels and the Enter key.
+- `src/ar/chrome.test.ts`: the AR idea card and pose panel against a DOM stand-in, the sliders read back, and the lab page's way into AR.
+- `src/recall/deck.test.ts`, `session.test.ts`, `labels.test.ts`, `keys.test.ts`: the recall schedule, the free association merged and kept, review sittings and Claude's reading in them, a sitting kept for the tab and taken to the lesson, links to a lesson, labels and the Enter key.
 - `src/recall/check.test.ts`: reading a check request, a verdict with its remarks, and a reply from `/check`.
 - `src/recall/associate.test.ts`: the lessons noted in, reading a free association request, a reading with its remarks and next steps, a reply from `/associate`, the writing read, corrected and read again, and kept in the deck.
 - `src/recall/syllabus.test.ts`: reading and saving the syllabus, what is wrong with one, what is stale, and the lessons within reach.

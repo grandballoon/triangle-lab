@@ -1,12 +1,13 @@
-// Area = r·s, inradius times semiperimeter. Joining the incentre to the three
-// vertices cuts the triangle into three triangles whose bases are the sides
-// a, b, c and whose heights are all r. Read backwards the formula finds an
+// Area = r·s, inradius times semiperimeter. The finished figure joins the
+// incentre to the three vertices, cutting the triangle into three shaded
+// triangles whose bases are the sides a, b, c and whose heights, the radii to
+// the sides, are all r. Read backwards the formula finds an
 // inradius: r = Area / s, e.g. r = 3 for the 8-15-17 right triangle.
 
 import { C, tint } from "../draw.ts";
 import { dist, distToLine, fmt, inBox, incenter, lerp, project, triangleArea, vec } from "../geo.ts";
 import { labelAway, ratio } from "../kit/triangles-measure.ts";
-import { lesson, type Readout } from "../scene.ts";
+import { lesson, term } from "../scene.ts";
 import cornerPondImage from "../../images/corner-pond.svg";
 import roofDuctImage from "../../images/roof-duct.svg";
 
@@ -44,28 +45,10 @@ export default lesson((s) => {
   };
 
   return {
-    steps: [
-      {
-        title: "The circle inside",
-        text: "Drag the corners. The inscribed circle touches all three sides; its centre $I$ is the incentre and its radius is $r$. With $s$ half the perimeter, compare $rs$ with the area in the panel.",
-      },
-      {
-        title: "Radii to the sides",
-        text: "Draw the radius to each point where the circle touches a side. A radius meets its tangent at a right angle, so $I$ stands at height exactly $r$ above every side.",
-      },
-      {
-        title: "Three triangles",
-        text: "Join $I$ to the corners. The triangle falls into three pieces whose bases are the sides $a$, $b$, $c$ — and, by the previous step, each piece has height $r$.",
-      },
-      {
-        title: "Add them up",
-        text: "The area is $\\frac12 ra + \\frac12 rb + \\frac12 rc = r \\cdot \\frac{a + b + c}{2} = rs$.",
-      },
-      {
-        title: "Run it backwards",
-        text: "Sides and area give the inradius: $r = \\text{Area}/s$. Press “8-15-17 triangle”: $8^2 + 15^2 = 17^2$, so it is right-angled with area $\\frac12 \\cdot 8 \\cdot 15 = 60$. Then $s = 20$ and $r = 3$.",
-      },
-    ],
+    idea: {
+      title: "Inradius times semiperimeter",
+      text: "A radius meets its tangent at a right angle, so the incentre $I$ stands at height exactly $r$ above every side. Joined to the corners, it cuts the triangle into three shaded pieces with bases $a$, $b$, $c$ and that same height, so the area is $\\frac12 ra + \\frac12 rb + \\frac12 rc = r \\cdot \\frac{a + b + c}{2} = rs$, with $s$ the semiperimeter. Read backwards, $r = [ABC]/s$: the 8-15-17 right triangle has area $\\frac12 \\cdot 8 \\cdot 15 = 60$ and $s = 20$, so its inradius is $3$.",
+    },
 
     likes: [
       {
@@ -101,7 +84,7 @@ export default lesson((s) => {
       },
     ],
 
-    draw(g, f) {
+    draw(g) {
       const { I, r } = measure();
       const pieces = [
         { p: B, q: P, name: "a", color: ON_A },
@@ -109,53 +92,46 @@ export default lesson((s) => {
         { p: A, q: B, name: "c", color: ON_C },
       ];
 
-      if (f.at(2) > 0) {
-        for (const { p, q, color } of pieces) g.polygon([p, q, I], { fill: tint(color, 0.2), stroke: null, alpha: f.at(2) });
-        for (const v of [A, B, P]) g.segment(I, v, { color: C.ink, width: 2, alpha: f.at(2) });
+      for (const { p, q, color } of pieces) {
+        g.polygon([p, q, I], { fill: tint(color, 0.2), stroke: null, term: "area", feature: "area" });
       }
-      g.circle(I, r / PER_STAGE_UNIT, { color: g.accent, width: 2.5, fill: f.step < 2 ? tint(g.accent, 0.1) : undefined });
+      for (const v of [A, B, P]) g.segment(I, v, { color: C.ink, width: 2 });
+      g.circle(I, r / PER_STAGE_UNIT, { color: g.accent, width: 2.5 });
       for (const { p, q, name, color } of pieces) {
         g.segment(p, q, { color, width: 4 });
         labelAway(g, lerp(p, q, 0.5), name, I, { color, px: 17, bold: false, size: 16 });
       }
-      if (f.at(1) > 0) {
-        for (const { p, q, color } of pieces) {
-          const touch = project(I, p, q);
-          g.segment(I, touch, { color, width: 2.5, dash: [6, 4], alpha: f.at(1) });
-          g.angle(I, touch, p, { color, r: 11, width: 2, alpha: f.at(1) });
-          g.along(I, touch, "r", { color, offset: 11, size: 14, alpha: f.at(1) });
-        }
+      for (const { p, q, color } of pieces) {
+        const touch = project(I, p, q);
+        g.segment(I, touch, { color, width: 2.5, dash: [6, 4], term: "r" });
+        g.angle(I, touch, p, { color, r: 11, width: 2 });
+        g.along(I, touch, "r", { color, offset: 11, size: 14 });
       }
       g.point(I, { color: g.accent });
       g.label(I, "I", { color: g.accent, dy: 16, bold: true });
     },
 
-    readout(f) {
+    readout() {
       const { a, b, c, s: semi, r, area } = measure();
-      const rows: Readout[] = [
+      return [
         { label: "Semiperimeter", tex: `s = \\tfrac12(${fmt(a)} + ${fmt(b)} + ${fmt(c)}) = ${fmt(semi, 2)}` },
-        { label: "Inradius, measured", tex: `r = ${fmt(r, 2)}` },
-      ];
-      if (f.step >= 2) {
-        rows.push({
+        { label: "Inradius", tex: `r = ${term("r", fmt(r, 2))}` },
+        {
           label: "Pieces $\\frac12 ra + \\frac12 rb + \\frac12 rc$",
           tex: `${fmt((r * a) / 2)} + ${fmt((r * b) / 2)} + ${fmt((r * c) / 2)} = ${fmt((r * (a + b + c)) / 2)}`,
           tone: "good",
-        });
-      }
-      rows.push({
-        label: "Inradius times semiperimeter",
-        tex: `rs = (${fmt(r, 2)})(${fmt(semi, 2)}) = ${fmt(r * semi)},\\quad [ABC] = ${fmt(area)}`,
-        tone: "good",
-      });
-      if (f.step >= 4) {
-        rows.push({
+        },
+        {
           label: "Backwards",
           tex: `r = \\frac{[ABC]}{s} = \\frac{${fmt(area)}}{${fmt(semi, 2)}} = ${fmt(ratio(area, semi), 2)}`,
           tone: "good",
-        });
-      }
-      return rows;
+        },
+      ];
+    },
+
+    key() {
+      const { s: semi, r } = measure();
+      return { label: "Inradius times semiperimeter", tex: `[ABC] = rs = ${term("area", fmt(r * semi))}`, tone: "good" };
     },
   };
 });

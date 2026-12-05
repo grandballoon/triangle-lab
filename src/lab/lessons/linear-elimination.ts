@@ -1,15 +1,16 @@
 // Solving two linear equations by elimination. Multiplying an equation by a
 // number leaves its line alone, and adding two equations gives a third that
-// every common solution still satisfies — so its line pivots about the
-// crossing as the multipliers change. Choosing them so that y cancels leaves
-// a vertical line, x = something, through the crossing. Parallel lines have
-// no crossing, and there the same choice cancels everything: 0 = 3, or 0 = 0.
+// every common solution still satisfies — so its gold line passes through the
+// crossing whatever the multipliers. The finished figure starts with the
+// multipliers that cancel y, so the gold line stands upright through the
+// crossing: x = something. (Parallel lines, where everything cancels, have a
+// lesson of their own: No Answer, or Every Answer.)
 
 import { C } from "../draw.ts";
-import { fmt, type Vec } from "../geo.ts";
+import { fmt } from "../geo.ts";
 import { combine, lineText, lineThrough, meet, pointsOf, texLine, type Line } from "../kit/algebra.ts";
-import { INSIDE, keepApart, lattice, pair, plane, texPoint, texRatio } from "../kit/coordinates.ts";
-import { lesson, type Handle, type Readout } from "../scene.ts";
+import { keepApart, lattice, pair, plane, texPoint, texRatio } from "../kit/coordinates.ts";
+import { lesson, type Readout } from "../scene.ts";
 import doubledReceiptImage from "../../images/doubled-receipt.svg";
 import twoBearingsFixImage from "../../images/two-bearings-fix.svg";
 import twoLoopCircuitImage from "../../images/two-loop-circuit.svg";
@@ -27,17 +28,6 @@ function cancelling(p: number, q: number): [number, number] {
   const k = gcd(p, q) || 1;
   return [q / k + 0, -p / k + 0];
 }
-
-const isInside = (v: Vec): boolean => {
-  const q = INSIDE(v);
-  return q.x === v.x && q.y === v.y;
-};
-
-/** Put a handle somewhere directly, past its constraint (the places chosen are already legal). */
-const place = (h: Handle, v: Vec): void => {
-  h.x = v.x;
-  h.y = v.y;
-};
 
 // The system starts as 2x + 3y = −1 and 3x − 4y = 7, which cross at (1, −1).
 export default lesson((s) => {
@@ -61,59 +51,14 @@ export default lesson((s) => {
   s.button("Cancel x", () => {
     [k1.value, k2.value] = cancelling(first().A, second().A);
   });
-  s.button("Make them parallel", () => {
-    const g = gcd(Q1.x - P1.x, Q1.y - P1.y) || 1;
-    const d = { x: (Q1.x - P1.x) / g, y: (Q1.y - P1.y) / g };
-    const l1 = first();
-    const offLine = (v: Vec): boolean => l1.A * v.x + l1.B * v.y !== l1.C;
-    const start = [P2, { x: P2.x, y: P2.y + 1 }, { x: P2.x, y: P2.y - 1 }, { x: P2.x + 1, y: P2.y }, { x: P2.x - 1, y: P2.y }].find(
-      (v) => isInside(v) && offLine(v),
-    );
-    if (!start) return;
-    const end = [1, -1, 2, -2, 3, -3]
-      .map((m) => ({ x: start.x + m * d.x, y: start.y + m * d.y }))
-      .find(isInside);
-    if (!end) return;
-    place(P2, start);
-    place(Q2, end);
-  });
-  s.button("Make them the same line", () => {
-    const g = gcd(Q1.x - P1.x, Q1.y - P1.y) || 1;
-    const d = { x: (Q1.x - P1.x) / g, y: (Q1.y - P1.y) / g };
-    const ahead = { x: P1.x + d.x, y: P1.y + d.y };
-    const behind = { x: P1.x - d.x, y: P1.y - d.y };
-    const [a, b] = isInside(behind) ? [behind, ahead] : [P1, Q1];
-    place(P2, a);
-    place(Q2, b);
-  });
+  // Start from the multipliers that cancel y.
+  [k1.value, k2.value] = cancelling(first().B, second().B);
 
   return {
-    steps: [
-      {
-        title: "Scaling keeps the line",
-        text: "Set $k_2 = 0$ and turn $k_1$. The gold equation is $k_1$ times the first, and its line is the first line again: multiplying both sides by the same nonzero number changes no solution.",
-      },
-      {
-        title: "Adding keeps the crossing",
-        text: "Now turn both. The gold equation is $k_1$ times the first plus $k_2$ times the second. A point on both lines satisfies both, so it satisfies their sum too: the gold line pivots about the crossing.",
-      },
-      {
-        title: "Cancel a variable",
-        text: "Multiply the first equation by the second's $y$ coefficient, and the second by minus the first's. Press “Cancel y”: the $y$ terms cancel, the gold line stands upright, and its equation is $x = $ the crossing's $x$.",
-      },
-      {
-        title: "Then the other",
-        text: "Put that $x$ back into either equation to find $y$, or press “Cancel x” to make the gold line lie flat through the crossing at its height. Either way, check the pair in both equations.",
-      },
-      {
-        title: "Parallel: 0 = 3",
-        text: "Press “Make them parallel”, then “Cancel y”. Now $x$ cancels too, and the sum reads $0 = $ some other number. No point satisfies that, so the gold line is gone: the system has no solution.",
-      },
-      {
-        title: "The same line: 0 = 0",
-        text: "Press “Make them the same line”, then cancel again. Everything cancels and the sum reads $0 = 0$, true for every point. The two equations say the same thing, and every point of the line solves both.",
-      },
-    ],
+    idea: {
+      title: "Adding equations",
+      text: "Multiplying an equation by a nonzero number keeps its line, and adding two equations gives a third that every common solution still satisfies. So the gold line of $k_1$ times the first plus $k_2$ times the second always passes through the crossing, whatever $k_1$ and $k_2$ are. With $k_1$ and $k_2$ chosen so the $y$ terms cancel, as here, the gold line stands upright and its equation reads $x = $ the crossing's $x$; cancelling $x$ instead lays it flat at the crossing's height.",
+    },
 
     draw(g) {
       const l1 = first();
@@ -141,7 +86,7 @@ export default lesson((s) => {
       });
     },
 
-    readout(f) {
+    readout() {
       const l1 = first();
       const l2 = second();
       const total = sum();
@@ -159,13 +104,13 @@ export default lesson((s) => {
             : { label: "Sum: everything cancels", tex: `0 = ${fmt(total.C)}:\\ \\text{true for no point}`, tone: "warn" }
           : { label: "Sum", tex: texLine(total) },
       );
-      if (f.step >= 2 && !nothing && (total.A === 0 || total.B === 0)) {
+      if (!nothing && (total.A === 0 || total.B === 0)) {
         const [v, k] = total.B === 0 ? ["x", total.A] : ["y", total.B];
         rows.push({ label: `${v === "x" ? "y" : "x"} cancelled`, tex: `${v} = ${texRatio(total.C, k)}`, tone: "good" });
       }
       rows.push(
         meeting.kind === "point"
-          ? { label: "Crossing", tex: texPoint(meeting.at, 2), tone: f.step >= 1 ? "good" : "plain" }
+          ? { label: "Crossing", tex: texPoint(meeting.at, 2), tone: "good" }
           : { label: "Crossing", tex: meeting.kind === "none" ? "\\text{none: parallel}" : "\\text{the whole line}", tone: "dim" },
       );
       return rows;

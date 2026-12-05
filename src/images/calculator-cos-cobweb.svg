@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360">
+  <rect width="640" height="360" fill="#131a23"/>
+  <g stroke="#0b0f14" stroke-linejoin="round" stroke-linecap="round" stroke-width="6">
+    <rect x="40" y="40" width="200" height="280" rx="18" fill="#2a3340"/>
+    <rect x="58" y="58" width="164" height="60" rx="6" fill="#c9e4b4"/>
+  </g>
+  <text x="210" y="102" font-family="ui-monospace, monospace" font-weight="700" font-size="34" text-anchor="end" fill="#0b0f14">0.739</text>
+  <g fill="#5a6878" stroke="#0b0f14" stroke-width="4">
+    <rect x="58" y="140" width="44" height="34" rx="6"/><rect x="118" y="140" width="44" height="34" rx="6"/><rect x="178" y="140" width="44" height="34" rx="6" fill="#2a3340" stroke="#f2c14e"/>
+    <rect x="58" y="190" width="44" height="34" rx="6"/><rect x="118" y="190" width="44" height="34" rx="6"/><rect x="178" y="190" width="44" height="34" rx="6"/>
+    <rect x="58" y="240" width="44" height="34" rx="6"/><rect x="118" y="240" width="44" height="34" rx="6"/><rect x="178" y="240" width="44" height="34" rx="6"/>
+  </g>
+  <text x="200" y="164" font-family="system-ui, sans-serif" font-weight="700" text-anchor="middle" font-size="18" fill="#f2c14e">cos</text>
+  <path d="M320 40 V300 H600" fill="none" stroke="#5a6878" stroke-width="4" stroke-linecap="round"/>
+  <path d="M320 300 L560 60" fill="none" stroke="#8fa3b8" stroke-width="5" stroke-linecap="round"/>
+  <path d="M320 60 Q350 60 380 67.5 Q410 75 440 89.4 Q470 104 500 124.4 Q530 145 560 170.3" fill="none" stroke="#5fb0e8" stroke-width="5" stroke-linecap="round"/>
+  <path d="M560 300 V170.3 H449.7 V94.2 H525.8 V143 H477 V109.6 H510.4 V131.7 H488.3 V116.6" fill="none" stroke="#f2c14e" stroke-width="4" stroke-dasharray="10 8" stroke-linejoin="round" stroke-linecap="round"/>
+  <circle cx="497.4" cy="122.6" r="8" fill="#f2c14e" stroke="#0b0f14" stroke-width="4"/>
+</svg>

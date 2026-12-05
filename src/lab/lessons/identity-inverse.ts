@@ -1,13 +1,15 @@
 // Identities and inverses, in clock tables. Adding or multiplying mod m is
 // an operation on {0, …, m − 1}. An identity leaves everything alone, so its
 // row and column copy the headers; an inverse undoes an element, so it is
-// where that element's row meets the identity. Under addition every element
-// has one; under multiplication only those sharing no factor with m.
+// where that element's row meets the identity. The finished figure tints the
+// identity's row and column, picks out the row of a, and outlines its
+// inverse, or says there is none. Under addition every element has one;
+// under multiplication only those sharing no factor with m.
 
 import { C, tint } from "../draw.ts";
 import { gcd, mod } from "../kit/integers.ts";
 import { cellBox, drawTable } from "../kit/operations.ts";
-import { lesson, type Readout } from "../scene.ts";
+import { lesson, term, type Idea, type Readout } from "../scene.ts";
 import timeZoneUndoImage from "../../images/time-zone-undo.svg";
 import transposeBackImage from "../../images/transpose-back-semitones.svg";
 
@@ -15,6 +17,17 @@ const ROW = C.cyan;
 const ID = C.gold;
 
 type OpName = "+ mod m" | "× mod m";
+
+const IDEAS: Record<OpName, Idea> = {
+  "+ mod m": {
+    title: "Identity and inverses",
+    text: "An identity $e$ changes nothing: $e \\ast a = a \\ast e = a$ for every $a$, so its row and column, tinted gold, copy the headers. For addition mod $m$ it is 0. An inverse of $a$ undoes it, $a \\ast b = e$, so it sits where the row of $a$ meets a gold entry. Under addition every element has one, $m - a$, and 0 appears exactly once in every row.",
+  },
+  "× mod m": {
+    title: "Identity and inverses",
+    text: "For multiplication mod $m$ the identity is 1: its row and column, tinted gold, copy the headers. An inverse of $a$ is where the row of $a$ meets a gold 1, and some rows never reach one: mod 10, the row of 2 holds only even numbers. In general $a$ has an inverse mod $m$ exactly when $\\gcd(a, m) = 1$, so when $m$ is prime every element but 0 has one.",
+  },
+};
 
 export default lesson((s) => {
   const which = s.choice<OpName>("operation", ["+ mod m", "× mod m"]);
@@ -33,26 +46,9 @@ export default lesson((s) => {
   };
 
   return {
-    steps: [
-      {
-        title: "Clock tables",
-        text: "Adding mod $m$ is an operation on $\\{0, 1, \\ldots, m - 1\\}$: add, then take the remainder on division by $m$, as a clock does. It is closed, commutative and associative, and so is multiplying mod $m$. In the addition table each row is the header row shifted along and wrapped round: mod 8, the row of 3 reads $3, 4, 5, 6, 7, 0, 1, 2$.",
-      },
-      {
-        title: "An identity",
-        text: "An identity for $\\ast$ is an element $e$ with $e \\ast a = a \\ast e = a$ for every $a$: combining with it changes nothing, so its row and column copy the headers. For addition mod $m$ the identity is 0; for multiplication mod $m$ it is 1. There is never more than one: if $e$ and $f$ are both identities, then $e = e \\ast f = f$.",
-      },
-      {
-        title: "Inverses",
-        text: "Given an identity $e$, an inverse of $a$ is an element $b$ with $a \\ast b = b \\ast a = e$: it undoes $a$. Under addition mod 8 the inverse of 3 is 5, since $3 + 5 = 8 \\equiv 0$. Every element has one, $m - a$, with 0 its own inverse, so 0 turns up exactly once in every row of the table.",
-      },
-      {
-        title: "Not every element has one",
-        text: "Switch to multiplication mod $m$ and set $m = 10$. There $3 \\cdot 7 = 21 \\equiv 1$, so 7 is the inverse of 3. But the row of 2 holds only even numbers and never 1, so 2 has no inverse. In general $a$ has an inverse mod $m$ exactly when $\\gcd(a, m) = 1$, so when $m$ is prime every element except 0 has one.",
-      },
-    ],
+    idea: () => IDEAS[which.value],
 
-    draw(g, f) {
+    draw(g) {
       const { M, of, set, e, X, inverse, sign } = state();
       const cell = 6.2 / (M + 1);
       const table = { at: { x: -7.4, y: 3.6 }, cell, set };
@@ -64,59 +60,44 @@ export default lesson((s) => {
         symbol: sign,
         size,
         fill: (r, k) => {
-          if (f.step === 1 && (r === e || k === e)) return tint(ID, 0.22);
-          if (f.step >= 2 && r === X) return tint(ROW, 0.16);
+          if (r === e || k === e) return tint(ID, 0.2);
+          if (r === X) return tint(ROW, 0.16);
           return undefined;
         },
-        color: (r, k) => (f.step >= 2 && of(r, k) === e ? ID : undefined),
+        color: (r, k) => (of(r, k) === e ? ID : undefined),
       });
 
-      const note = (row: number, text: string, color: string, alpha = 1, size2 = 17): void => {
-        g.label({ x: -0.4, y: 3 - row * 0.85 }, text, { color, size: size2, bold: true, align: "left", alpha });
+      const note = (row: number, text: string, color: string, size2 = 17): void => {
+        g.label({ x: -0.4, y: 3 - row * 0.85 }, text, { color, size: size2, bold: true, align: "left" });
       };
       note(0, `a ${sign} b mod ${M}`, C.ink);
+      note(1, `identity e = ${e}`, ID);
+      note(2, `${e} ${sign} a = a ${sign} ${e} = a`, ID, 15);
 
-      if (f.step === 0) {
-        g.polygon(cellBox(table, X, set[0], 0).map((p, i) => (i === 1 || i === 2 ? { x: p.x + (M - 1) * cell, y: p.y } : p)), { color: ROW, width: 3, alpha: f.at(0) });
-        note(1, `row ${X}: ${set.map((k) => of(X, k)).join(", ")}`, ROW, f.at(0), 15);
-        note(2, "closed: every entry is a remainder", C.dim, f.at(0), 14);
-        return;
-      }
-      if (f.step === 1) {
-        note(1, `identity e = ${e}`, ID, f.at(1));
-        note(2, `${e} ${sign} a = a ${sign} ${e} = a`, ID, f.at(1), 15);
-        return;
-      }
       if (inverse === undefined) {
-        note(1, `row ${X} never reaches ${e}`, C.red, f.at(f.step));
-        note(2, `${X} has no inverse mod ${M}`, C.red, f.at(f.step), 15);
-        if (f.step === 3) note(3, `gcd(${X}, ${M}) = ${gcd(X, M)}`, C.red, f.at(3), 15);
-        return;
+        note(3, `row ${X} never reaches ${e}:`, C.red);
+        note(4, `${X} has no inverse mod ${M}`, C.red, 15);
+      } else {
+        g.polygon(cellBox(table, X, inverse, 0.03), { color: ID, width: 3, term: "inverse" });
+        note(3, `${X} ${sign} ${inverse} ≡ ${e}`, ID);
+        note(4, `the inverse of ${X} is ${inverse}`, ID, 15);
       }
-      g.polygon(cellBox(table, X, inverse, 0.03), { color: ID, width: 3, alpha: f.at(f.step) });
-      note(1, `${X} ${sign} ${inverse} ≡ ${e}`, ID, f.at(f.step));
-      note(2, `the inverse of ${X} is ${inverse}`, ID, f.at(f.step), 15);
-      if (f.step === 3) {
-        const units = set.filter((y) => set.some((z) => of(y, z) === e));
-        note(3, `${units.length} of ${M} elements have inverses`, C.dim, f.at(3), 15);
-        if (sign === "+") note(4, "pick × to see some without", C.dim, f.at(3), 14);
-        else note(4, `gcd(${X}, ${M}) = ${gcd(X, M)}`, C.green, f.at(3), 15);
-      }
+      const units = set.filter((y) => set.some((z) => of(y, z) === e));
+      note(5, `${units.length} of ${M} elements have inverses`, C.dim, 15);
     },
 
-    readout(f) {
+    readout() {
+      const { M, plus, X } = state();
+      const rows: Readout[] = [{ label: "Identity", tex: `e = ${plus ? 0 : 1}` }];
+      if (!plus) rows.push({ label: "Test", tex: `\\gcd(${X}, ${M}) = ${gcd(X, M)}`, tone: gcd(X, M) === 1 ? "good" : "warn" });
+      return rows;
+    },
+
+    key() {
       const { M, plus, e, X, inverse } = state();
       const op = plus ? "+" : "\\cdot";
-      const rows: Readout[] = [{ label: "Identity", tex: `e = ${e}` }];
-      if (f.step >= 2) {
-        rows.push(
-          inverse === undefined
-            ? { label: "Inverse", tex: `${X} ${op} b \\not\\equiv ${e} \\pmod{${M}} \\text{ for every } b`, tone: "warn" }
-            : { label: "Inverse", tex: `${X} ${op} ${inverse} \\equiv ${e} \\pmod{${M}}`, tone: "good" },
-        );
-      }
-      if (f.step === 3 && !plus) rows.push({ label: "Test", tex: `\\gcd(${X}, ${M}) = ${gcd(X, M)}`, tone: gcd(X, M) === 1 ? "good" : "warn" });
-      return rows;
+      if (inverse === undefined) return { label: `Inverse of ${X}`, tex: `\\text{none: } ${X} ${op} b \\not\\equiv ${e} \\pmod{${M}}`, tone: "warn" };
+      return { label: `Inverse of ${X}`, tex: `${X} ${op} ${term("inverse", String(inverse))} \\equiv ${e} \\pmod{${M}}`, tone: "good" };
     },
 
     likes: [

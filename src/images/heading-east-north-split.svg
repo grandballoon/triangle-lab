@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360">
+  <rect width="640" height="360" fill="#131a23"/>
+  <path d="M40 300 q15 -10 30 0 t30 0 M300 320 q15 -10 30 0 t30 0 M80 70 q15 -10 30 0 t30 0" fill="none" stroke="#2f4a63" stroke-width="5" stroke-linecap="round"/>
+  <path d="M480 110 H198.1 V212.6" fill="none" stroke="#f2c14e" stroke-width="5" stroke-dasharray="10 8" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M198.1 110 H480 L198.1 212.6 Z" fill="#f2c14e" fill-opacity="0.12"/>
+  <path d="M510 110 A30 30 0 1 0 451.8 120.3" fill="none" stroke="#8fa3b8" stroke-width="4"/>
+  <g stroke-linecap="round" stroke-linejoin="round" fill="none">
+    <path d="M480 110 L230 201" stroke="#0b0f14" stroke-width="14"/>
+    <path d="M480 110 L230 201" stroke="#f3ead8" stroke-width="7"/>
+  </g>
+  <circle cx="480" cy="110" r="9" fill="#8fa3b8" stroke="#0b0f14" stroke-width="4"/>
+  <g stroke="#0b0f14" stroke-width="5" stroke-linejoin="round">
+    <path d="M198 214 V170 L224 210 Z" fill="#f3ead8"/>
+    <path d="M166 214 H234 L222 232 H178 Z" fill="#b07a45"/>
+  </g>
+  <g stroke="#8fa3b8" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="M560 300 V236 M550 248 L560 236 L570 248 M560 300 H624 M612 290 L624 300 L612 310"/></g>
+  <g font-family="system-ui, sans-serif" font-weight="700" fill="#f2c14e" font-size="22">
+    <text x="339" y="96" text-anchor="middle">9.4 west</text>
+    <text x="186" y="160" text-anchor="end">3.4 south</text>
+    <text x="480" y="66" text-anchor="middle" fill="#8fa3b8">200°</text>
+    <text x="560" y="226" text-anchor="middle" fill="#8fa3b8" font-size="18">N</text>
+    <text x="606" y="330" text-anchor="middle" fill="#8fa3b8" font-size="18">E</text>
+  </g>
+</svg>

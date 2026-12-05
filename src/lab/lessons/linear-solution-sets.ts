@@ -1,8 +1,9 @@
 // What makes an equation linear. An equation in x and y is a test that each
 // point of the plane passes or fails; the points that pass are its solutions.
-// Hunting for them by hand leaves a trail of dots that, for x + y = 3, falls
-// on a straight line — and solving for y shows why. Equations with a term of
-// degree two, such as xy or x², fail that test: their solutions bend.
+// The finished figure draws them all: for x + y = 3 they make a straight
+// line, with the whole-number solutions dotted on it and the line solved for
+// y beside it. Equations with a term of degree two, such as xy or x², are
+// drawn the same way, and their solutions bend. P tests any point.
 
 import { C } from "../draw.ts";
 import { fmt, type Vec } from "../geo.ts";
@@ -14,8 +15,6 @@ import gardenBedEdgingShapesImage from "../../images/garden-bed-edging-shapes.sv
 import stairRiseGoingImage from "../../images/stair-rise-going.svg";
 
 const FOUND = C.gold;
-/** At most this many found solutions are kept on the figure. */
-const TRAIL = 80;
 
 interface Equation {
   /** The toolbar's name for it. */
@@ -99,79 +98,48 @@ export default lesson((s) => {
     return Math.abs(e.lhs(p) - e.rhs) < (snap.on ? 1e-9 : 0.08);
   };
 
-  // The solutions found so far, for the equation they were found for.
-  let trailFor = which.value;
-  let trail: Vec[] = [];
-
   return {
-    steps: [
-      {
-        title: "One equation, two unknowns",
-        text: "Drag $P$. Its coordinates are put into $x + y = 3$; when both sides agree, $P$ is a solution, and a dot stays behind. $(3, 0)$ works, and so do $(0, 3)$ and $(1, 2)$. How many can you find?",
-      },
-      {
-        title: "Infinitely many, on a line",
-        text: "There is no end to them: $(6, -3)$, $(-1, 4)$, $(\\tfrac12, \\tfrac52)$… Turn off snapping to try points between the grid lines. All of the solutions together make up a straight line.",
-      },
-      {
-        title: "Solve for y",
-        text: "Rearranged, $x + y = 3$ says $y = 3 - x$. Choose any $x$ and exactly one $y$ goes with it, and that $y$ falls by $1$ each time $x$ grows by $1$: the steady change of a line.",
-      },
-      {
-        title: "Degree one makes a line",
-        text: "Pick $xy = 4$ or $x^2 + y = 4$ and hunt again. The degree of a term is the sum of its variables' powers, so $xy$ and $x^2$ have degree $2$. Only an equation of degree $1$ is linear, and only then do its solutions fall on a line.",
-      },
-    ],
-
-    draw(g, f) {
+    idea: () => {
       const e = equation();
-      if (which.value !== trailFor) {
-        trailFor = which.value;
-        trail = [];
-      }
-      const here = { x: P.x, y: P.y };
-      if (solves(here) && !trail.some((q) => Math.hypot(q.x - here.x, q.y - here.y) < 0.2)) {
-        trail = [...trail, here].slice(-TRAIL);
-      }
+      return e.linear
+        ? {
+            title: "Degree one makes a line",
+            text: `An equation in $x$ and $y$ is a test that each point passes or fails, and $${e.tex}$ has infinitely many solutions: the gold dots are a few of them. Solved for $y$ it reads $${e.solvedTex}$, one $y$ for each $x$, changing by the same amount each time $x$ grows by $1$, so together the solutions make a straight line. Every term has degree $1$, and that is what makes an equation linear.`,
+          }
+        : {
+            title: "Degree two bends",
+            text: `The degree of a term is the sum of its variables' powers, and $${e.tex}$ has a term of degree $2$. Its solutions, dotted in gold and solved as $${e.solvedTex}$, do not change by equal amounts as $x$ grows by equal amounts, so they bend away from any straight line: the equation is not linear.`,
+          };
+    },
 
+    draw(g) {
+      const e = equation();
       plane(g);
-      if (f.at(1) > 0) {
-        plot(g, PLANE, e.curve, { color: g.accent, alpha: f.at(1) });
-        if (f.step >= 2) g.label({ x: -7.7, y: 3.9 }, e.solvedText, {
-          color: g.accent,
-          size: 16,
-          align: "left",
-          alpha: f.at(2),
-        });
+      plot(g, PLANE, e.curve, { color: g.accent });
+      for (let x = -7; x <= 7; x++) {
+        const y = e.curve(x);
+        if (Number.isInteger(y) && Math.abs(y) <= 4.5) g.point({ x, y }, { color: FOUND, r: 6 });
       }
-      for (const p of trail) g.point(p, { color: FOUND, r: 6 });
       g.label({ x: -7.7, y: 4.5 }, e.name, { color: g.accent, size: 20, bold: true, align: "left" });
-      const ok = solves(here);
+      g.label({ x: -7.7, y: 3.9 }, e.solvedText, { color: g.accent, size: 16, align: "left" });
+      const ok = solves({ x: P.x, y: P.y });
       g.label(P, pair(P, 2), { color: ok ? FOUND : C.dim, size: 13, dx: 14, dy: -18, align: "left" });
     },
 
-    readout(f) {
+    readout() {
       const e = equation();
       const here = { x: P.x, y: P.y };
-      const value = e.lhs(here);
       const ok = solves(here);
       const rows: Readout[] = [
         { label: "Equation", tex: e.tex },
         {
           label: ok ? "P is a solution" : "P is not a solution",
-          tex: `${e.substituted(here)} = ${fmt(value, 2)} ${ok ? "=" : "\\ne"} ${e.rhs}`,
+          tex: `${e.substituted(here)} = ${fmt(e.lhs(here), 2)} ${ok ? "=" : "\\ne"} ${e.rhs}`,
           tone: ok ? "good" : "plain",
         },
-        { label: "Solutions found", tex: String(trail.length), tone: trail.length ? "plain" : "dim" },
+        { label: "Solved for y", tex: e.solvedTex },
+        { label: e.linear ? "Linear" : "Not linear", tex: e.degreeTex, tone: e.linear ? "good" : "warn" },
       ];
-      if (f.step >= 2) rows.push({ label: "Solved for y", tex: e.solvedTex });
-      if (f.step >= 3) {
-        rows.push({
-          label: e.linear ? "Linear" : "Not linear",
-          tex: e.degreeTex,
-          tone: e.linear ? "good" : "warn",
-        });
-      }
       return rows;
     },
 

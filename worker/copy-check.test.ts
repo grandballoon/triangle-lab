@@ -12,7 +12,7 @@ type Message = Anthropic.Beta.Messages.BetaMessage;
 const request: CheckRequest = {
   page: "/lab.html?lesson=slope",
   fields: [
-    { id: "steps.0.title", text: "Rise" },
+    { id: "idea.0.title", text: "Rise" },
     { id: "uses.1.text", text: "Ramps rise $1$ in $12$." },
   ],
 };
@@ -31,7 +31,7 @@ describe("copyCheckParams", () => {
     expect(params.tools).toEqual([{ type: "web_search_20260209", name: "web_search", max_uses: 8 }]);
     const content = params.messages[0].content as string;
     expect(content).toMatch(/^<lesson>\n[\s\S]+\n<\/lesson>\n<copy>\n/);
-    expect(content).toContain('<field id="steps.0.title" name="steps.0.title (step 1, title)">\nRise\n</field>');
+    expect(content).toContain('<field id="idea.0.title" name="idea.0.title (idea, title)">\nRise\n</field>');
     expect(content).toContain('<field id="uses.1.text" name="uses.1.text (use 2, text)">\nRamps rise $1$ in $12$.\n</field>');
   });
 

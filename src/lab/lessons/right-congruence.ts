@@ -1,12 +1,13 @@
 // Four more congruence tests: AAS for any triangle, and HL, LL and SA for
-// right triangles. The learner shapes triangle ABC; triangle DEF is then
-// constructed from the given parts alone, and the construction leaves only one
-// place for its last vertex — so the two triangles must match.
+// right triangles, one picked at a time, each a finished picture of its own
+// test. The learner shapes triangle ABC; triangle DEF beside it is
+// constructed from the given parts alone, and the construction leaves only
+// one place for its last vertex — so the two triangles must match.
 
 import { C, type Draw } from "../draw.ts";
 import { add, angleAt, clamp, dist, fmt, normalize, polar, scale, sub, toDeg, type Vec } from "../geo.ts";
 import { agree, holds } from "../kit/triangles-centres.ts";
-import { lesson, type Readout } from "../scene.ts";
+import { lesson, type Idea, type Readout } from "../scene.ts";
 import ladderGutterImage from "../../images/ladder-gutter.svg";
 import rafterTemplateImage from "../../images/rafter-template.svg";
 import stairStringerImage from "../../images/stair-stringer.svg";
@@ -49,6 +50,31 @@ const CAPTION: Record<Mode, { title: string; why: string }> = {
   SA: {
     title: "SA · one side and one acute angle",
     why: "Angle β and length c fix D; the perpendicular dropped from D fixes F.",
+  },
+};
+
+const SAME = "Triangle $DEF$ is built from the coloured parts of $ABC$ alone, and the construction leaves only one place for its last corner, so the two are congruent.";
+
+const IDEA: Record<Mode, Idea> = {
+  AAS: {
+    title: "AAS",
+    subtitle: "Two angles and a side not between them",
+    text: `Two angles fix the third, because all three add up to $180^\\circ$: the angle at $D$ is $180^\\circ - \\beta - \\gamma$. So the given side $c$ lies between two known angles after all, and AAS is ASA in disguise. ${SAME}`,
+  },
+  HL: {
+    title: "HL",
+    subtitle: "The hypotenuse and one leg of a right triangle",
+    text: `Two sides and an angle not between them usually allow two triangles, but not when the angle is right. The arc of radius $c$ about $E$ meets the perpendicular at $F$ once on each side of the base, and those two triangles are mirror images, so $DF = \\sqrt{c^2 - a^2}$ either way. ${SAME}`,
+  },
+  LL: {
+    title: "LL",
+    subtitle: "The two legs of a right triangle",
+    text: `The two legs of a right triangle enclose its right angle, so two right triangles with matching legs agree in two sides and the angle between them: LL is SAS. ${SAME}`,
+  },
+  SA: {
+    title: "SA",
+    subtitle: "One side and one acute angle of a right triangle",
+    text: `The right angle and one acute angle $\\beta$ leave $90^\\circ - \\beta$ for the last angle, so all the angles match, and any one pair of matching sides then gives ASA. ${SAME}`,
   },
 };
 
@@ -129,28 +155,7 @@ export default lesson((s) => {
   };
 
   return {
-    steps: [
-      {
-        title: "Which parts are enough?",
-        text: "Choose a criterion, then drag $A$ and $B$. The coloured parts of triangle $ABC$ are the given ones. Triangle $DEF$ is built from those parts alone, yet it always comes out the same.",
-      },
-      {
-        title: "AAS is ASA in disguise",
-        text: "Choose AAS. Two angles fix the third, because all three add up to $180^\\circ$. So the given side does lie between two known angles after all, and ASA applies.",
-      },
-      {
-        title: "LL is SAS",
-        text: "Choose LL. The two legs of a right triangle enclose its right angle, so the triangles agree in two sides and the angle between them.",
-      },
-      {
-        title: "SA is ASA again",
-        text: "Choose SA. The right angle and one acute angle $\\beta$ leave $90^\\circ - \\beta$ for the last angle, so all the angles match. Any one pair of matching sides then gives ASA.",
-      },
-      {
-        title: "HL needs the right angle",
-        text: "Choose HL. Two sides and an angle not between them usually allow two triangles. Here the arc from $E$ meets the perpendicular once on each side of the base, and those are mirror images, so $DF = \\sqrt{c^2 - a^2}$ either way.",
-      },
-    ],
+    idea: () => IDEA[mode.value],
 
     likes: [
       {

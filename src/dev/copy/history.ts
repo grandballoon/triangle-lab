@@ -22,7 +22,7 @@ export const historyFile = (slug: string): string => `${HISTORY_DIR}/${slug}.jso
 /** One field changed by a save. */
 export interface Change {
   field: FieldId;
-  /** The entry, as the author sees it named when saving: "step 2". */
+  /** The entry, as the author sees it named when saving: "likeness 2", or "the idea". */
   entry: string;
   was: string;
   now: string;

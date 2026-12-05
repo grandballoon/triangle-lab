@@ -4,13 +4,13 @@
 // it, but multiplying by a negative one reflects the line through 0 and
 // turns the order round. So a linear inequality solves like an equation,
 // with the sign flipped whenever both sides are multiplied or divided by a
-// negative number, and its solutions fill a ray.
+// negative number. The finished figure carries p and q down to two more
+// lines at once: shifted by c, and scaled by k.
 
 import { C } from "../draw.ts";
 import { clamp, fmt } from "../geo.ts";
-import { texLinear } from "../kit/algebra.ts";
-import { endpoint, num, numberLine, onLine, shade, type NumberLine } from "../kit/inequalities.ts";
-import { lesson, type Readout } from "../scene.ts";
+import { num, numberLine, onLine, type NumberLine } from "../kit/inequalities.ts";
+import { lesson, term } from "../scene.ts";
 import diverAirReserveImage from "../../images/diver-air-reserve.svg";
 import liftLoadLimitImage from "../../images/lift-load-limit.svg";
 
@@ -18,9 +18,9 @@ const P = C.cyan;
 const Q = C.pink;
 const GOLD = C.gold;
 const UNIT = 0.48;
-const TOP: NumberLine = { y: 2.2, from: -15, to: 15, unit: UNIT };
-const BOTTOM: NumberLine = { y: -1.4, from: -15, to: 15, unit: UNIT };
-const LIMIT = 7;
+const TOP: NumberLine = { y: 2.9, from: -15, to: 15, unit: UNIT };
+const MIDDLE: NumberLine = { y: 0.3, from: -15, to: 15, unit: UNIT };
+const BOTTOM: NumberLine = { y: -2.3, from: -15, to: 15, unit: UNIT };
 
 /** The order of two numbers as a sign. */
 const rel = (a: number, b: number): string => (a < b ? "<" : a > b ? ">" : "=");
@@ -35,115 +35,58 @@ export default lesson((s) => {
   const qv = (): number => Math.round(q.x / UNIT);
 
   return {
-    steps: [
-      {
-        title: "Order on a number line",
-        text: "$p < q$ says that $p$ lies to the left of $q$ on the number line; drag them. An inequality in $x$, such as $x > 2$, holds for a whole ray of numbers. An open dot at the end shows that $2$ itself is left out; a closed dot, as for $x \\ge 2$, shows that it is kept.",
-      },
-      {
-        title: "Adding keeps the order",
-        text: "Add the same number $c$ to both sides and both points slide the same distance the same way, so the left one stays on the left: if $p < q$ then $p + c < q + c$. Subtracting $c$ is adding $-c$, so it keeps the order too. With $2 < 5$ and $c = 3$, $5 < 8$.",
-      },
-      {
-        title: "A negative factor flips it",
-        text: "Multiplying both sides by a positive $k$ stretches the line away from $0$ and keeps the order. A negative $k$ also reflects the line through $0$, so the left point lands on the right: $2 < 5$, but $-2 \\cdot 2 = -4$ is greater than $-2 \\cdot 5 = -10$. Multiply or divide both sides by a negative number and the sign must turn round. Multiplying by $0$ makes the sides equal.",
-      },
-      {
-        title: "Solving a linear inequality",
-        text: "Solve as you would an equation, turning the sign round whenever you multiply or divide by a negative. For $3 - 2x \\le 7$, subtract 3 to get $-2x \\le 4$, then divide by $-2$ and flip: $x \\ge -2$. Set $k$ and $c$ to solve $kx + c \\le 7$, and drag $p$ to test a number.",
-      },
-    ],
-
-    draw(g, f) {
-      const [a, b, C0, K] = [pv(), qv(), c.value, k.value];
-
-      if (f.step === 3) {
-        numberLine(g, BOTTOM, { every: 5 });
-        g.label({ x: 0, y: 4.2 }, `${texLinear(K, C0).replace(/-/g, "−")} ≤ ${LIMIT}`, { color: C.ink, size: 20, bold: true });
-        const t = f.at(3);
-        if (K === 0) {
-          if (C0 <= LIMIT) shade(g, BOTTOM, -Infinity, Infinity, GOLD, t);
-          g.label({ x: 0, y: 0.2 }, C0 <= LIMIT ? `${num(C0)} ≤ ${LIMIT}: every x works` : `${num(C0)} > ${LIMIT}: no x works`, { color: GOLD, size: 16, bold: true });
-        } else {
-          const edge = (LIMIT - C0) / K;
-          if (K > 0) shade(g, BOTTOM, -Infinity, edge, GOLD, t);
-          else shade(g, BOTTOM, edge, Infinity, GOLD, t);
-          endpoint(g, BOTTOM, edge, true, GOLD, t);
-          g.label(onLine(BOTTOM, edge), `x ${K > 0 ? "≤" : "≥"} ${num(edge, 2)}`, { color: GOLD, size: 16, bold: true, dy: 26, alpha: t });
-        }
-        numberLine(g, TOP, { every: 5 });
-        const value = K * a + C0;
-        const ok = value <= LIMIT;
-        g.label(onLine(TOP, a), `${num(K)}·${num(a)} + ${num(C0)} = ${num(value)} ${ok ? "≤" : ">"} ${LIMIT}`, { color: ok ? C.green : C.red, size: 14, bold: true, dy: 30 });
-        g.segment(onLine(TOP, a), onLine(BOTTOM, a), { color: P, width: 1.5, dash: [4, 4] });
-        g.point(onLine(BOTTOM, a), { color: P, r: 4 });
-        return;
-      }
-
-      numberLine(g, TOP, { every: 5 });
-      if (f.step === 0) {
-        // The ray x > p, with an open dot at p.
-        numberLine(g, BOTTOM, { every: 5 });
-        const t = f.at(0);
-        shade(g, BOTTOM, a, Infinity, GOLD, t);
-        endpoint(g, BOTTOM, a, false, GOLD, t);
-        g.label(onLine(BOTTOM, a), `x > ${num(a)}`, { color: GOLD, size: 16, bold: true, dy: 26, alpha: t });
-        g.label({ x: 0, y: 4.2 }, `${num(a)} ${rel(a, b)} ${num(b)}`, { color: C.ink, size: 20, bold: true });
-        return;
-      }
-
-      // Both points carried to the lower line: by + c, or by × k.
-      numberLine(g, BOTTOM, { every: 5 });
-      const add = f.step === 1;
-      const map = (v: number): number => (add ? v + C0 : K * v);
-      const t = f.at(f.step);
-      for (const [v, color, name] of [[a, P, "p"], [b, Q, "q"]] as const) {
-        const to = map(v);
-        const from = onLine(TOP, v);
-        const end = onLine(BOTTOM, v + (to - v) * t);
-        g.arrow({ x: from.x, y: from.y - 0.35 }, { x: end.x, y: end.y + 0.35 }, { color, width: 2, alpha: 0.7 });
-        g.point(end, { color, r: 6 });
-        g.label(end, add ? `${name} + c` : `k${name}`, { color, size: 14, bold: true, dy: 22 });
-      }
-      const [A, B] = [map(a), map(b)];
-      const kept = rel(a, b) === rel(A, B);
-      g.label({ x: 0, y: 4.2 }, `${num(a)} ${rel(a, b)} ${num(b)}`, { color: C.ink, size: 20, bold: true });
-      g.label({ x: 0, y: -2.6 }, `${num(A)} ${rel(A, B)} ${num(B)}`, { color: kept ? C.ink : GOLD, size: 20, bold: true, alpha: t });
-      if (!kept) g.label({ x: 0, y: 0.4 }, K === 0 ? "× 0: the sides are equal" : "× a negative: the order turns round", { color: GOLD, size: 15, bold: true, alpha: t });
+    idea: {
+      title: "What keeps an inequality, and what flips it",
+      text: "$p < q$ says $p$ lies left of $q$ on the number line. Adding the same $c$ to both slides both points the same way, so the middle line keeps the order: $p + c < q + c$. Multiplying by a positive $k$ stretches the line and keeps it too, but a negative $k$ also reflects it through $0$, so on the bottom line the order turns round: $2 < 5$, yet $-2 \\cdot 2 = -4 > -10$. So a linear inequality solves like an equation, with the sign turned round whenever both sides are multiplied or divided by a negative number.",
     },
 
-    readout(f) {
+    draw(g) {
       const [a, b, C0, K] = [pv(), qv(), c.value, k.value];
-      const rows: Readout[] = [];
-      if (f.step === 0) {
-        rows.push({ label: "Order", tex: `${fmt(a)} ${rel(a, b)} ${fmt(b)}`, tone: "good" });
-        rows.push({ label: "Solution set", tex: `x > ${fmt(a)}`, tone: "plain" });
-      } else if (f.step === 1) {
-        rows.push({ label: "Add c to both sides", tex: `${fmt(a)} + ${fmt(C0)} = ${fmt(a + C0)} ${rel(a + C0, b + C0)} ${fmt(b + C0)} = ${fmt(b)} + ${fmt(C0)}`.replace(/\+ -/g, "- "), tone: "good" });
-      } else if (f.step === 2) {
-        const kept = rel(a, b) === rel(K * a, K * b);
-        rows.push({
-          label: kept ? "Order kept" : K === 0 ? "Both sides 0" : "Order turned round",
-          tex: `${fmt(K)} \\cdot ${fmt(a)} = ${fmt(K * a)} ${rel(K * a, K * b)} ${fmt(K * b)} = ${fmt(K)} \\cdot ${fmt(b)}`,
-          tone: kept ? "good" : "warn",
-        });
-      } else {
-        const lhs = texLinear(K, C0);
-        rows.push({ label: "Solve", tex: `${lhs} \\le ${LIMIT}` });
-        if (K !== 0) {
-          rows.push({ label: "Subtract c", tex: `${texLinear(K, 0)} \\le ${fmt(LIMIT - C0)}` });
-          rows.push({
-            label: K < 0 ? "Divide by k < 0: flip" : "Divide by k > 0",
-            tex: `x ${K > 0 ? "\\le" : "\\ge"} ${fmt((LIMIT - C0) / K, 2)}`,
-            tone: "good",
-          });
-        } else {
-          rows.push({ label: "No x left", tex: `${fmt(C0)} \\le ${LIMIT} \\text{ is ${C0 <= LIMIT ? "true" : "false"}}`, tone: C0 <= LIMIT ? "good" : "warn" });
+      numberLine(g, TOP, { every: 5 });
+      numberLine(g, MIDDLE, { every: 5 });
+      numberLine(g, BOTTOM, { every: 5 });
+
+      // Both points carried down: by + c to the middle line, by × k to the bottom.
+      const carry = (line: NumberLine, map: (v: number) => number, names: (n: string) => string, term: string): void => {
+        for (const [v, color, name] of [[a, P, "p"], [b, Q, "q"]] as const) {
+          const from = onLine(TOP, v);
+          const end = onLine(line, map(v));
+          g.arrow({ x: from.x, y: from.y - 0.3 }, { x: end.x, y: end.y + 0.3 }, { color, width: 1.5, alpha: 0.5 });
+          g.point(end, { color, r: 6, term });
+          g.label(end, names(name), { color, size: 14, bold: true, dy: 22 });
         }
-        const v = K * a + C0;
-        rows.push({ label: v <= LIMIT ? "p is a solution" : "p is not a solution", tex: `${fmt(v)} ${v <= LIMIT ? "\\le" : ">"} ${LIMIT}`, tone: v <= LIMIT ? "good" : "warn" });
-      }
-      return rows;
+      };
+      carry(MIDDLE, (v) => v + C0, (n) => `${n} + c`, "added");
+      carry(BOTTOM, (v) => K * v, (n) => `k${n}`, "scaled");
+
+      const [A, B] = [K * a, K * b];
+      const kept = rel(a, b) === rel(A, B);
+      g.label({ x: -7.8, y: TOP.y + 0.9 }, `${num(a)} ${rel(a, b)} ${num(b)}`, { color: C.ink, size: 18, bold: true, align: "left" });
+      g.label({ x: -7.8, y: MIDDLE.y + 0.9 }, `${num(a + C0)} ${rel(a + C0, b + C0)} ${num(b + C0)}: kept`, { color: C.ink, size: 18, bold: true, align: "left" });
+      g.label({ x: -7.8, y: BOTTOM.y + 0.9 }, `${num(A)} ${rel(A, B)} ${num(B)}${kept ? ": kept" : K === 0 ? ": × 0 makes them equal" : ": turned round"}`, {
+        color: kept ? C.ink : GOLD,
+        size: 18,
+        bold: true,
+        align: "left",
+      });
+    },
+
+    readout() {
+      const [a, b, C0, K] = [pv(), qv(), c.value, k.value];
+      const kept = rel(a, b) === rel(K * a, K * b);
+      return [
+        { label: "Order", tex: `${fmt(a)} ${rel(a, b)} ${fmt(b)}` },
+        {
+          label: "Add c to both sides",
+          tex: `${term("added", `${fmt(a)} + ${fmt(C0)} = ${fmt(a + C0)}`)} ${rel(a + C0, b + C0)} ${fmt(b + C0)}`.replace(/\+ -/g, "- "),
+          tone: "good",
+        },
+        {
+          label: kept ? "Multiply by k: order kept" : K === 0 ? "Multiply by 0: both sides 0" : "Multiply by k < 0: order turned round",
+          tex: `${term("scaled", `${fmt(K)} \\cdot ${fmt(a)} = ${fmt(K * a)}`)} ${rel(K * a, K * b)} ${fmt(K * b)}`,
+          tone: kept ? "good" : "warn",
+        },
+      ];
     },
 
     likes: [

@@ -1,7 +1,8 @@
 // Closing the gaps. Each kind of number answers a question the last could
 // not: subtraction needs the integers, division the rationals, square roots
-// the reals, and square roots of negatives the complex numbers. The sets
-// nest, and a result lands in the smallest one that holds it.
+// the reals, and square roots of negatives the complex numbers. The finished
+// figure draws all five sets nested, and drops a + b, a − b, a ÷ b and √a
+// each into the smallest set that holds it.
 
 import { C, tint } from "../draw.ts";
 import { gcd } from "../kit/integers.ts";
@@ -21,7 +22,8 @@ const SETS: { name: string; symbol: string; color: string; samples: string[] }[]
 /** The outer box, and how far each inner box is pulled in on each side. */
 const OUTER = { x0: -7.6, y0: -2.9, x1: 3.4, y1: 4.4 };
 const IN = { left: 0.25, bottom: 0.25, right: 1.5, top: 1.1 };
-const OPS = ["+", "−", "÷", "√", "√"] as const;
+const OPS = ["+", "−", "÷", "√"] as const;
+type Op = (typeof OPS)[number];
 
 const frame = (level: number) => {
   const k = SETS.length - 1 - level;
@@ -29,7 +31,7 @@ const frame = (level: number) => {
 };
 
 /** What op does to a and b: the smallest set that holds it, as text and as TeX. */
-function result(op: (typeof OPS)[number], a: number, b: number): { level: number; text: string; tex: string } | null {
+function result(op: Op, a: number, b: number): { level: number; text: string; tex: string } | null {
   if (op === "+" || op === "−") {
     const v = op === "+" ? a + b : a - b;
     return { level: v >= 1 ? 0 : 1, text: String(v).replace("-", "−"), tex: `${v}` };
@@ -45,7 +47,14 @@ function result(op: (typeof OPS)[number], a: number, b: number): { level: number
   const whole = Number.isInteger(r);
   if (a < 0) return { level: 4, text: whole ? `${r}i` : `√${-a} i`, tex: whole ? `${r}i` : `\\sqrt{${-a}}\\,i` };
   if (whole) return { level: r >= 1 ? 0 : 1, text: String(r), tex: `${r}` };
-  return { level: 3, text: `≈ ${fmt(r, 3)}`, tex: `\\sqrt{${a}} \\approx ${fmt(r, 4)}` };
+  return { level: 3, text: `≈ ${fmt(r, 3)}`, tex: `\\approx ${fmt(r, 4)}` };
+}
+
+/** The question op asks of a and b, as text and as TeX. */
+function asked(op: Op, a: number, b: number): { text: string; tex: string } {
+  if (op === "√") return { text: `√${a}`.replace("-", "−"), tex: `\\sqrt{${a}}` };
+  const sign = op === "÷" ? "\\div" : op === "−" ? "-" : "+";
+  return { text: `${a} ${op} ${b < 0 ? `(${b})` : b}`.replace(/-/g, "−"), tex: `${a} ${sign} ${b < 0 ? `(${b})` : b}` };
 }
 
 export default lesson((s) => {
@@ -53,73 +62,58 @@ export default lesson((s) => {
   const b = s.slider({ label: "b =", at: { x: 1.6, y: -4.3 }, width: 3.6, min: -9, max: 9, value: 5, step: 1 });
 
   return {
-    steps: [
-      {
-        title: "Counting numbers",
-        text: "The counting numbers $1, 2, 3, \\ldots$ are closed under addition and multiplication: add or multiply two of them and you get another. Set $a$ and $b$ to counting numbers and $a + b$ always lands in the innermost box.",
-      },
-      {
-        title: "Subtraction needs the integers",
-        text: "$3 - 5$ has no answer among the counting numbers. Adding 0 and the negatives $-1, -2, \\ldots$ gives the integers, and now every subtraction has an answer. The integers are closed under addition, subtraction and multiplication.",
-      },
-      {
-        title: "Division needs the rationals",
-        text: "$3 \\div 5$ is not an integer. The rational numbers are all the fractions $\\frac{p}{q}$ of integers with $q \\ne 0$, and now every division except by zero has an answer. A rational number's decimal either stops or repeats.",
-      },
-      {
-        title: "Roots need the reals",
-        text: "No fraction squares to 5, so $\\sqrt{5}$ is not rational. The real numbers fill every gap on the number line, irrationals like $\\sqrt{2}$ and $\\pi$ included, whose decimals never stop or repeat. Every nonnegative real has a real square root.",
-      },
-      {
-        title: "Roots of negatives need the complex numbers",
-        text: "No real number squares to a negative, so make $a$ negative: $\\sqrt{-9} = 3i$, where $i^2 = -1$. The complex numbers $x + yi$ hold all of these, and in them every polynomial equation that is not a constant has a root. Each set sits inside the next.",
-      },
-    ],
+    idea: {
+      title: "Each set closes a gap",
+      text: "Each kind of number answers a question the last could not. The counting numbers have no $3 - 5$, so the integers add 0 and the negatives; the integers have no $3 \\div 5$, so the rationals add the fractions; no fraction squares to 3, so the reals fill every gap on the number line; and no real squares to a negative, so the complex numbers add $i$, with $i^2 = -1$. The sets nest, $\\mathbb{N} \\subset \\mathbb{Z} \\subset \\mathbb{Q} \\subset \\mathbb{R} \\subset \\mathbb{C}$, and each gold dot is an answer in the smallest set that holds it.",
+    },
 
-    draw(g, f) {
-      const step = f.step;
+    draw(g) {
       SETS.forEach((set, level) => {
         const r = frame(level);
-        const on = level <= step;
-        box(g, { x: r.x0, y: r.y0 }, { x: r.x1, y: r.y1 }, { color: set.color, fill: tint(set.color, on ? 0.06 : 0.02), width: on ? 2 : 1, alpha: on ? 1 : 0.3 });
-        g.label({ x: r.x0 + 0.15, y: r.y1 - 0.32 }, `${set.symbol}  ${set.name}`, { color: set.color, size: 14, bold: true, align: "left", alpha: on ? 1 : 0.35 });
+        box(g, { x: r.x0, y: r.y0 }, { x: r.x1, y: r.y1 }, { color: set.color, fill: tint(set.color, 0.06), width: 2 });
+        g.label({ x: r.x0 + 0.15, y: r.y1 - 0.32 }, `${set.symbol}  ${set.name}`, { color: set.color, size: 14, bold: true, align: "left" });
         const inner = level > 0 ? frame(level - 1) : null;
         const cx = inner ? (inner.x1 + r.x1) / 2 : (r.x0 + r.x1) / 2 + 0.3;
         set.samples.forEach((text, i) => {
           const y = inner ? r.y0 + 0.6 + i * 0.7 : r.y0 + 0.35;
           const x = inner ? cx : cx + (i - 1) * 0.55;
-          g.label({ x, y }, text, { color: set.color, size: 14, alpha: on ? 0.85 : 0.3 });
+          g.label({ x, y }, text, { color: set.color, size: 14, alpha: 0.85 });
         });
       });
 
-      const op = OPS[step];
       const [x, y] = [a.value, b.value];
-      const res = result(op, x, y);
-      const ask = op === "√" ? `√${x}`.replace("-", "−") : `${x} ${op} ${y < 0 ? `(${y})` : y}`.replace(/-/g, "−");
-      g.label({ x: 4.0, y: 3.2 }, ask, { color: C.ink, size: 22, bold: true, align: "left" });
-      if (!res) {
-        g.label({ x: 4.0, y: 2.3 }, "no answer: b = 0", { color: C.red, size: 16, bold: true, align: "left" });
-        return;
-      }
-      g.label({ x: 4.0, y: 2.3 }, res.text.startsWith("≈") ? res.text : `= ${res.text}`, { color: C.gold, size: 20, bold: true, align: "left" });
-      g.label({ x: 4.0, y: 1.5 }, `in ${SETS[res.level].symbol}, the ${SETS[res.level].name}`, { color: SETS[res.level].color, size: 13, bold: true, align: "left" });
-      const r = frame(res.level);
-      const inner = res.level > 0 ? frame(res.level - 1) : null;
-      const at = { x: inner ? (inner.x1 + r.x1) / 2 : (r.x0 + r.x1) / 2, y: inner ? r.y1 - 0.95 : r.y0 + 0.95 };
-      g.point(at, { color: C.gold, r: 8, alpha: f.at(step) });
-      if (res.level > step) g.label({ x: 4.0, y: 0.7 }, "beyond the sets so far", { color: C.red, size: 13, bold: true, align: "left" });
+      // How many answers have already landed in each set, to stack their dots.
+      const landed = SETS.map(() => 0);
+      OPS.forEach((op, i) => {
+        const q = asked(op, x, y);
+        const res = result(op, x, y);
+        const row = 3.2 - i * 1.0;
+        if (!res) {
+          g.label({ x: 4.0, y: row }, `${q.text}: none`, { color: C.red, size: 17, bold: true, align: "left" });
+          return;
+        }
+        const set = SETS[res.level];
+        const answer = res.text.startsWith("≈") ? res.text : `= ${res.text}`;
+        g.label({ x: 4.0, y: row }, `${q.text} ${answer}`, { color: C.gold, size: 17, bold: true, align: "left" });
+        g.label({ x: 4.0, y: row - 0.42 }, `in ${set.symbol}`, { color: set.color, size: 13, bold: true, align: "left" });
+
+        const r = frame(res.level);
+        const inner = res.level > 0 ? frame(res.level - 1) : null;
+        const k = landed[res.level]++;
+        const at = inner ? { x: (inner.x1 + r.x1) / 2, y: r.y1 - 0.75 - k * 0.42 } : { x: (r.x0 + r.x1) / 2 - 0.9 + k * 0.6, y: r.y0 + 0.95 };
+        g.point(at, { color: C.gold, r: 7 });
+        g.label(at, op, { color: C.gold, size: 12, bold: true, dx: -12, align: "right" });
+      });
     },
 
-    readout(f) {
-      const op = OPS[f.step];
+    readout() {
       const [x, y] = [a.value, b.value];
-      const res = result(op, x, y);
-      const ask = op === "√" ? `\\sqrt{${x}}` : `${x} ${op === "÷" ? "\\div" : op === "−" ? "-" : "+"} ${y < 0 ? `(${y})` : y}`;
-      const rows: Readout[] = [];
-      if (!res) rows.push({ label: "Division by zero", tex: `${ask} \\text{ is undefined}`, tone: "warn" });
-      else rows.push({ label: `Smallest set: ${SETS[res.level].name}`, tex: `${ask} = ${res.tex}`, tone: res.level <= f.step ? "good" : "warn" });
-      rows.push({ label: "Nesting", tex: "\\mathbb{N} \\subset \\mathbb{Z} \\subset \\mathbb{Q} \\subset \\mathbb{R} \\subset \\mathbb{C}", tone: "dim" });
-      return rows;
+      return OPS.map((op): Readout => {
+        const q = asked(op, x, y);
+        const res = result(op, x, y);
+        if (!res) return { label: "Division by zero", tex: `${q.tex} \\text{ is undefined}`, tone: "warn" };
+        return { label: `In the ${SETS[res.level].name}`, tex: `${q.tex} ${res.tex.startsWith("\\approx") ? "" : "= "}${res.tex}` };
+      });
     },
 
     likes: [

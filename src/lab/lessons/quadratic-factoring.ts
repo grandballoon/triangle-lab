@@ -1,8 +1,8 @@
 // Factoring a quadratic. A product is zero only when one of its factors is,
 // so y = a(x − r)(x − s) meets the x-axis exactly at r and s. Multiplying out
 // shows the roots' sum and product sitting in the coefficients; factoring is
-// that multiplication run backwards — two numbers from their sum and product —
-// and three special shapes are worth knowing on sight.
+// that multiplication run backwards — two numbers from their sum and product.
+// The finished figure is the curve through the two roots, which can be moved.
 
 import { C } from "../draw.ts";
 import { clamp, fmt } from "../geo.ts";
@@ -12,18 +12,8 @@ import chairsInRowsImage from "../../images/chairs-in-rows.svg";
 import pictureFrameBorderImage from "../../images/picture-frame-border.svg";
 
 const ROOT = C.gold;
-const TARGET = C.ink;
 const GRAPH: Graph = { origin: { x: 0, y: 0 }, unit: { x: 1, y: 2 } };
 
-/** Quadratics with whole-number roots to factor, as x² + bx + c. */
-const TARGETS = [
-  { name: "x² − 3x + 2", b: -3, c: 2 },
-  { name: "x² + 9x + 18", b: 9, c: 18 },
-  { name: "x² − x − 30", b: -1, c: -30 },
-  { name: "x² − 9", b: 0, c: -9 },
-  { name: "x² − 4x + 4", b: -4, c: 4 },
-] as const;
-const NONE = "none";
 const LEADS = ["1", "2", "−1"] as const;
 
 /** `(x - 3)`, `(x + 2)`, or `x` for a root at 0. */
@@ -35,9 +25,6 @@ function texFactors(r: number, s: number): string {
   return s === 0 ? `${factor(s)}${factor(r)}` : `${factor(r)}${factor(s)}`;
 }
 
-/** The same for a canvas label: "(x − 1)(x − 2)". */
-const factorText = (r: number, s: number): string => texFactors(r, s).replace(/-/g, "−").replace("^2", "²");
-
 /** Which of the three special shapes a pair of roots makes, if any. */
 function shape(r: number, s: number): Readout | null {
   if (r === s) return { label: "Perfect square: one double root", tex: texFactors(r, s), tone: "good" };
@@ -48,80 +35,42 @@ function shape(r: number, s: number): Readout | null {
 
 export default lesson((s) => {
   const lead = s.choice("a", LEADS);
-  const target = s.choice("Factor", [NONE, ...TARGETS.map((t) => t.name)]);
   const onAxis = (p: { x: number; y: number }) => ({ x: clamp(Math.round(p.x), -7, 7), y: 0 });
   const R = s.point(-1, 0, { label: "r", color: ROOT, constrain: onAxis });
   const S = s.point(3, 0, { label: "s", color: ROOT, constrain: onAxis });
 
   const a = (): number => (lead.value === "2" ? 2 : lead.value === "−1" ? -1 : 1);
-  const goal = () => TARGETS.find((t) => t.name === target.value) ?? null;
   const coefficients = (): [number, number, number] => {
     const k = a();
     return [k, -k * (R.x + S.x) + 0, k * R.x * S.x + 0];
   };
 
   return {
-    steps: [
-      {
-        title: "Zero only when a factor is",
-        text: "Drag the roots $r$ and $s$ along the axis. The curve is $y = a(x - r)(x - s)$, and a product is zero only when one of its factors is. So it meets the $x$-axis exactly where $x = r$ or $x = s$, and nowhere else. Changing $a$ stretches it but moves neither root.",
-      },
-      {
-        title: "Multiply it out",
-        text: "Distributing gives $(x - r)(x - s) = x^2 - (r + s)x + rs$. With $a = 1$, the $x$ coefficient is minus the sum of the roots and the constant is their product.",
-      },
-      {
-        title: "Factoring runs it backwards",
-        text: "To factor $x^2 + bx + c$, find two numbers with sum $-b$ and product $c$. Pick a quadratic to factor and drag the roots until your curve lies on the dashed one. A positive $c$ means the roots share a sign; a negative one means they differ.",
-      },
-      {
-        title: "Three shapes to know",
-        text: "Put a root at $0$: the constant vanishes and $x$ is a factor. Put the roots at $\\pm r$: the middle term vanishes, leaving $x^2 - r^2 = (x - r)(x + r)$. Put them together: a perfect square $(x - r)^2$, and the curve only touches the axis.",
-      },
-    ],
-
-    draw(g, f) {
-      const [A, B, Cc] = coefficients();
-      const t = goal();
-      axes(g, GRAPH, { xName: "x" });
-      if (t && f.step >= 2) plot(g, GRAPH, (x) => x * x + t.b * x + t.c, { color: TARGET, width: 2, dash: [8, 6] });
-      plot(g, GRAPH, (x) => A * x * x + B * x + Cc, { color: g.accent });
-      for (const p of [R, S]) g.label(onStage(GRAPH, p), fmt(p.x), { color: ROOT, size: 14, bold: true, dy: R.x === S.x && p === S ? -48 : -26 });
-      if (t && f.step >= 2) {
-        const done = A === 1 && B === t.b && Cc === t.c;
-        g.label({ x: -7.7, y: 4.5 }, done ? `${t.name} = ${factorText(R.x, S.x)}` : `factor ${t.name}`, {
-          color: done ? ROOT : TARGET,
-          size: 18,
-          bold: true,
-          align: "left",
-        });
-      }
+    idea: {
+      title: "Roots and factors",
+      text: "A product is zero only when one of its factors is, so $y = a(x - r)(x - s)$ meets the $x$-axis exactly at $x = r$ and $x = s$, and changing $a$ stretches the curve without moving either root. Multiplied out, $(x - r)(x - s) = x^2 - (r + s)x + rs$: the $x$ coefficient is minus the sum of the roots and the constant is their product. Factoring $x^2 + bx + c$ runs this backwards, looking for two numbers with sum $-b$ and product $c$.",
     },
 
-    readout(f) {
+    draw(g) {
+      const [A, B, Cc] = coefficients();
+      axes(g, GRAPH, { xName: "x" });
+      plot(g, GRAPH, (x) => A * x * x + B * x + Cc, { color: g.accent });
+      for (const p of [R, S]) g.label(onStage(GRAPH, p), fmt(p.x), { color: ROOT, size: 14, bold: true, dy: R.x === S.x && p === S ? -48 : -26 });
+    },
+
+    readout() {
       const [A, B, Cc] = coefficients();
       const lead = A === 1 ? "" : A === -1 ? "-" : fmt(A);
-      const factored: Readout = { label: "Factored", tex: `y = ${lead}${texFactors(R.x, S.x)}` };
-      const expanded: Readout = { label: "Multiplied out", tex: `y = ${texQuadratic(A, B, Cc)}` };
-      const rows = [factored, expanded];
-      if (f.step >= 1) {
-        rows.push({
+      const rows: Readout[] = [
+        { label: "Factored", tex: `y = ${lead}${texFactors(R.x, S.x)}` },
+        { label: "Multiplied out", tex: `y = ${texQuadratic(A, B, Cc)}` },
+        {
           label: "Sum and product of the roots",
           tex: `r + s = ${fmt(R.x + S.x)} = -\\tfrac{b}{a},\\quad rs = ${fmt(R.x * S.x)} = \\tfrac{c}{a}`,
-        });
-      }
-      const t = goal();
-      if (f.step >= 2 && t) {
-        const done = A === 1 && B === t.b && Cc === t.c;
-        rows.push({
-          label: done ? "Factored it" : "Looking for",
-          tex: `\\text{sum } ${fmt(-t.b)},\\ \\text{product } ${fmt(t.c)}`,
-          tone: done ? "good" : "plain",
-        });
-      }
-      if (f.step >= 3) {
-        rows.push(shape(R.x, S.x) ?? { label: "Special shape", tex: "\\text{none here}", tone: "dim" });
-      }
+        },
+      ];
+      const special = shape(R.x, S.x);
+      if (special) rows.push(special);
       return rows;
     },
 

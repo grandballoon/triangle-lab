@@ -1,12 +1,12 @@
 // Zero and negative exponents, from a ladder of powers. Each rung down
 // divides by the base, so carrying on below the first power gives a⁰ = 1 and
 // then the reciprocals a⁻ⁿ = 1/aⁿ, the only values that keep the product
-// rule true.
+// rule true. The finished figure is the whole ladder, from a⁴ down to a⁻³.
 
 import { C, tint } from "../draw.ts";
 import { fmt } from "../geo.ts";
 import { powerText } from "../kit/powers.ts";
-import { lesson, type Readout } from "../scene.ts";
+import { lesson, term, type Readout } from "../scene.ts";
 import cameraStopsImage from "../../images/camera-stops.svg";
 import resistorCapacitorValuesImage from "../../images/resistor-capacitor-values.svg";
 
@@ -24,43 +24,23 @@ export default lesson((s) => {
   const base = s.slider({ label: "a =", at: { x: -7.6, y: -4.3 }, width: 3.4, min: 2, max: 10, value: 2, step: 1 });
   const pick = s.slider({ label: "k =", at: { x: -1.6, y: -4.3 }, width: 4.2, min: BOTTOM, max: TOP, value: 3, step: 1 });
 
-  /** How far down the ladder each step has reached. */
-  const lowest = (step: number): number => (step === 0 ? 1 : step === 1 ? 0 : BOTTOM);
-
   return {
-    steps: [
-      {
-        title: "Down the ladder, divide",
-        text: "Write the powers of $a$ as rungs of a ladder. Going up a rung multiplies by $a$; going down divides by $a$: $2^4 = 16$, $2^3 = 8$, $2^2 = 4$, $2^1 = 2$. The ladder seems to stop at $a^1$, since a row of factors cannot be shorter than one.",
-      },
-      {
-        title: "The zeroth power is 1",
-        text: "One more rung down divides $a^1$ by $a$ and gives 1, so $a^0 = 1$. That is also what the quotient rule says: $\\frac{a^m}{a^m} = a^{m-m} = a^0$, and anything divided by itself is 1. The base can be any number except 0, since dividing by 0 means nothing.",
-      },
-      {
-        title: "Negative powers are reciprocals",
-        text: "Keep going and the rungs below 1 are $\\frac{1}{a}$, $\\frac{1}{a^2}$, $\\frac{1}{a^3}$. So $a^{-n} = \\frac{1}{a^n}$. The product rule still holds: $a^3 \\cdot a^{-3} = a^0 = 1$, because $a^{-3}$ undoes the three factors of $a^3$.",
-      },
-      {
-        title: "Flipping a fraction",
-        text: "A negative exponent on a fraction flips it: $\\left(\\frac{2}{3}\\right)^{-2} = \\frac{1}{(2/3)^2} = \\left(\\frac{3}{2}\\right)^2 = \\frac{9}{4}$. And a negative exponent underneath moves a factor up: $\\frac{1}{a^{-n}} = a^n$.",
-      },
-    ],
+    idea: {
+      title: "Zero and negative powers",
+      text: "On the ladder of powers each rung down divides by $a$. Below $a^1$ the same division carries on: the gold rung is $a^0 = \\frac{a}{a} = 1$, and the violet rungs below it are $a^{-1} = \\frac{1}{a}$, $a^{-2} = \\frac{1}{a^2}$, and so on, so $a^{-n} = \\frac{1}{a^n}$. These are the only values that keep the product rule true, since $a^n \\cdot a^{-n} = a^0 = 1$.",
+    },
 
-    draw(g, f) {
+    draw(g) {
       const a = base.value;
       const chosen = pick.value;
-      const last = lowest(f.step);
 
       g.segment({ x: RUNG_X.left - 0.3, y: rungY(BOTTOM) - 0.4 }, { x: RUNG_X.left - 0.3, y: rungY(TOP) + 0.4 }, { color: C.dim, width: 3 });
       g.segment({ x: RUNG_X.right + 0.3, y: rungY(BOTTOM) - 0.4 }, { x: RUNG_X.right + 0.3, y: rungY(TOP) + 0.4 }, { color: C.dim, width: 3 });
 
       for (let k = TOP; k >= BOTTOM; k--) {
         const y = rungY(k);
-        const shown = k >= last;
-        const alpha = shown ? 1 : 0.18;
         const color = k > 0 ? C.cyan : k === 0 ? C.gold : C.violet;
-        const lit = k === chosen && shown;
+        const lit = k === chosen;
         g.polygon(
           [
             { x: RUNG_X.left, y: y - 0.36 },
@@ -68,13 +48,13 @@ export default lesson((s) => {
             { x: RUNG_X.right, y: y + 0.36 },
             { x: RUNG_X.left, y: y + 0.36 },
           ],
-          { color, fill: tint(color, lit ? 0.4 : 0.12), width: lit ? 3 : 1.5, alpha },
+          { color, fill: tint(color, lit ? 0.4 : 0.12), width: lit ? 3 : 1.5, term: lit ? "rung" : undefined },
         );
-        g.label({ x: RUNG_X.left + 0.4, y }, powerText(a, k), { color: C.ink, size: 16, bold: true, align: "left", dy: -6, alpha });
-        g.label({ x: RUNG_X.right - 0.4, y }, shown ? valueText(a, k) : "?", { color: C.ink, size: 16, bold: true, align: "right", dy: -6, alpha });
+        g.label({ x: RUNG_X.left + 0.4, y }, powerText(a, k), { color: C.ink, size: 16, bold: true, align: "left", dy: -6 });
+        g.label({ x: RUNG_X.right - 0.4, y }, valueText(a, k), { color: C.ink, size: 16, bold: true, align: "right", dy: -6 });
 
         // The step from this rung down to the next.
-        if (k > BOTTOM && k - 1 >= last) {
+        if (k > BOTTOM) {
           const below = rungY(k - 1);
           g.arrow({ x: RUNG_X.right + 0.9, y: y - 0.1 }, { x: RUNG_X.right + 0.9, y: below + 0.1 }, { color: C.dim, width: 2 });
           g.label({ x: RUNG_X.right + 1.2, y: (y + below) / 2 }, `÷ ${a}`, { color: C.dim, size: 13, align: "left", dy: -5 });
@@ -82,22 +62,22 @@ export default lesson((s) => {
       }
     },
 
-    readout(f) {
+    readout() {
       const a = base.value;
       const k = pick.value;
       const rows: Readout[] = [];
-      if (k < lowest(f.step)) {
-        return [{ label: `Rung ${k}`, tex: `${a}^{${k}} = \\ ?\\quad\\text{(not reached yet)}`, tone: "dim" }];
-      }
-      if (k > 0) rows.push({ label: "The rung", tex: `${a}^{${k}} = ${Array.from({ length: k }, () => a).join(" \\cdot ")} = ${a ** k}` });
-      else if (k === 0) rows.push({ label: "The rung", tex: `${a}^{0} = \\frac{${a}^1}{${a}} = 1`, tone: "good" });
-      else rows.push({ label: "The rung", tex: `${a}^{${k}} = \\frac{1}{${a}^{${-k}}} = \\frac{1}{${a ** -k}} = ${fmt(a ** k, 4)}`, tone: "good" });
+      if (k > 0) rows.push({ label: "The rung", tex: `${a}^{${k}} = ${Array.from({ length: k }, () => a).join(" \\cdot ")}` });
+      else if (k === 0) rows.push({ label: "The rung", tex: `${a}^{0} = \\frac{${a}^1}{${a}} = 1` });
+      else rows.push({ label: "The rung", tex: `${a}^{${k}} = \\frac{1}{${a}^{${-k}}} = \\frac{1}{${a ** -k}}` });
       if (k < TOP) rows.push({ label: "From the rung above", tex: `${a}^{${k}} = ${a}^{${k + 1}} \\div ${a}` });
-      if (f.step >= 2 && k !== 0) {
-        rows.push({ label: "Product rule check", tex: `${a}^{${k}} \\cdot ${a}^{${-k}} = ${a}^{${k} + (${-k})} = ${a}^0 = 1` });
-      }
-      if (f.step >= 3) rows.push({ label: "Flipped", tex: `\\left(\\frac{1}{${a}}\\right)^{${-k}} = ${a}^{${k}}` });
+      if (k !== 0) rows.push({ label: "Product rule", tex: `${a}^{${k}} \\cdot ${a}^{${-k}} = ${a}^{${k} + (${-k})} = ${a}^0 = 1` });
       return rows;
+    },
+
+    key() {
+      const a = base.value;
+      const k = pick.value;
+      return { label: "The rung picked", tex: `${a}^{${k}} = ${term("rung", fmt(a ** k, 6))}` };
     },
 
     likes: [

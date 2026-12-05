@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360">
+  <rect width="640" height="360" fill="#131a23"/>
+  <g transform="translate(0 20)">
+  <g stroke="#0b0f14" stroke-width="5" stroke-linejoin="round"><rect x="90" y="72" width="56" height="56" rx="8" fill="#8fa3b8"/><rect x="90" y="190" width="56" height="56" rx="8" fill="#8fa3b8"/><rect x="160" y="72" width="56" height="56" rx="8" fill="#8fa3b8"/><rect x="160" y="190" width="56" height="56" rx="8" fill="#8fa3b8"/><rect x="230" y="72" width="56" height="56" rx="8" fill="#8fa3b8"/><rect x="230" y="190" width="56" height="56" rx="8" fill="#8fa3b8"/><rect x="300" y="72" width="56" height="56" rx="8" fill="#8fa3b8"/><rect x="300" y="190" width="56" height="56" rx="8" fill="#8fa3b8"/></g>
+  <g font-family="system-ui, sans-serif" font-weight="700" font-size="32" text-anchor="middle" fill="#0b0f14"><text x="118" y="111">2</text><text x="118" y="229">2</text><text x="188" y="111">2</text><text x="188" y="229">3</text><text x="258" y="111">3</text><text x="258" y="229">3</text><text x="328" y="111">7</text><text x="328" y="229">7</text></g>
+  <path d="M84 159 H362" stroke="#f3ead8" stroke-width="6" stroke-linecap="round"/>
+  <path d="M142 76 L94 124 M142 194 L94 242 M212 194 L164 242 M282 76 L234 124 M352 76 L304 124 M352 194 L304 242" stroke="#f2c14e" stroke-width="6" stroke-linecap="round"/>
+  <g font-family="system-ui, sans-serif" font-weight="700" font-size="28" text-anchor="middle" fill="#8fa3b8"><text x="46" y="110">84</text><text x="46" y="228">126</text></g>
+  <g font-family="system-ui, sans-serif" font-weight="700" font-size="56" text-anchor="middle" fill="#f2c14e"><text x="430" y="178" fill="#f3ead8">=</text><text x="520" y="132">2</text><text x="520" y="232">3</text></g>
+  <path d="M486 159 H554" stroke="#f2c14e" stroke-width="6" stroke-linecap="round"/>
+  </g>
+</svg>

@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360">
+  <rect width="640" height="360" fill="#131a23"/>
+  <g stroke="#0b0f14" stroke-width="6" stroke-linejoin="round">
+    <circle cx="90" cy="96" r="52" fill="#8fa3b8"/>
+    <rect x="136" y="82" width="476" height="28" rx="6" fill="#8fa3b8"/>
+  </g>
+  <circle cx="80" cy="96" r="18" fill="#131a23" stroke="#0b0f14" stroke-width="5"/>
+  <g fill="#f2c14e" stroke="#0b0f14" stroke-width="3">
+    <rect x="164" y="110" width="24" height="30"/><rect x="190" y="110" width="24" height="18"/><rect x="216" y="110" width="24" height="40"/><rect x="242" y="110" width="24" height="24"/>
+    <rect x="268" y="110" width="24" height="36"/><rect x="294" y="110" width="24" height="14"/><rect x="320" y="110" width="24" height="30"/><rect x="346" y="110" width="24" height="42"/>
+    <rect x="372" y="110" width="24" height="20"/><rect x="398" y="110" width="24" height="34"/><rect x="424" y="110" width="24" height="26"/><rect x="450" y="110" width="24" height="40"/>
+    <rect x="476" y="110" width="24" height="16"/><rect x="502" y="110" width="24" height="32"/><rect x="528" y="110" width="24" height="22"/><rect x="554" y="110" width="24" height="38"/>
+  </g>
+  <path d="M164 168 V176 H578 V168" fill="none" stroke="#8fa3b8" stroke-width="3"/>
+  <path d="M176 176 L156 214 M176 176 L316 214" stroke="#f2c14e" stroke-width="3" stroke-dasharray="8 6"/>
+  <g stroke="#0b0f14" stroke-width="3">
+    <rect x="156" y="214" width="20" height="28" fill="#f2c14e"/><rect x="176" y="214" width="20" height="28" fill="#1e2833"/><rect x="196" y="214" width="20" height="28" fill="#f2c14e"/><rect x="216" y="214" width="20" height="28" fill="#f2c14e"/>
+    <rect x="236" y="214" width="20" height="28" fill="#1e2833"/><rect x="256" y="214" width="20" height="28" fill="#1e2833"/><rect x="276" y="214" width="20" height="28" fill="#f2c14e"/><rect x="296" y="214" width="20" height="28" fill="#1e2833"/>
+  </g>
+  <g font-family="system-ui, sans-serif" font-weight="700" text-anchor="middle">
+    <text x="440" y="206" font-size="20" fill="#8fa3b8">16 bytes</text>
+    <text x="236" y="272" font-size="18" fill="#8fa3b8">1 byte: 8 bits</text>
+    <text x="320" y="332" font-size="34" fill="#eef4fb">(2⁸)¹⁶ = <tspan fill="#f2c14e">2¹²⁸</tspan></text>
+  </g>
+</svg>

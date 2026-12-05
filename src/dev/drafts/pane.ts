@@ -1,6 +1,6 @@
-// The draft tab: a Draft tab in the step column of every lesson page, under
+// The draft tab: a Draft tab in the idea column of every lesson page, under
 // `vite dev` and on staging, where the author writes the lesson's text anew
-// by hand, as the text that will one day replace its steps. What they have
+// by hand, to replace the idea's text. What they have
 // written in the lesson's Explain tab sits above it, to write from.
 //
 // Saving posts the draft to DRAFTS_ENDPOINT with every explanation the
@@ -16,7 +16,7 @@
 // never reaches a production build.
 
 import "./drafts.css";
-import { whenStepColumn, type StepList } from "../../lab/steps.ts";
+import { whenIdeaColumn, type IdeaColumn } from "../../lab/idea.ts";
 import { richHtml } from "../../lab/math.ts";
 import { explanationOf, type Deck } from "../../recall/deck.ts";
 import { openRecall } from "../../recall/remote.ts";
@@ -210,7 +210,7 @@ async function save(): Promise<void> {
   }
 }
 
-function mount(column: StepList): void {
+function mount(column: IdeaColumn): void {
   column.addPane("Draft", pane, () => {
     store(OPEN_KEY, "1", () => sessionStorage);
     void load();
@@ -234,4 +234,4 @@ function mount(column: StepList): void {
   }
 }
 
-whenStepColumn(mount);
+whenIdeaColumn(mount);

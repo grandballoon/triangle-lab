@@ -1,4 +1,5 @@
-// An angle chase. In quadrilateral ABCD the angles at B and C are given and
+// An angle chase, every angle of it marked on the finished figure. In
+// quadrilateral ABCD the angles at B and C are given and
 // the angles at A and D are each trisected, into thirds x and y. The
 // trisectors nearest AD meet at E, the next pair at F.
 //
@@ -10,7 +11,7 @@ import { C, tint } from "../draw.ts";
 import {
   angleAt, angleOf, clamp, cross, dist, fmt, lineLine, onSegment, polar, sub, toDeg, toRad, vec, type Vec,
 } from "../geo.ts";
-import { lesson, type Readout } from "../scene.ts";
+import { lesson, term } from "../scene.ts";
 import prismLightRayImage from "../../images/prism-light-ray.svg";
 import quadFrameMitresImage from "../../images/quad-frame-mitres.svg";
 
@@ -76,28 +77,10 @@ export default lesson((s) => {
   };
 
   return {
-    steps: [
-      {
-        title: "The puzzle",
-        text: "The sliders fix the angles at $B$ and $C$. The angles at $A$ and $D$ are each cut into three equal parts, and matching cuts meet at $E$ and $F$. Drag $A$ and $D$: those two angles refuse to change. Why?",
-      },
-      {
-        title: "Angles of a quadrilateral",
-        text: "The four angles of $ABCD$ sum to $360^\\circ$, so the two we were not told are known together: $\\angle A + \\angle D = 360^\\circ - \\angle B - \\angle C$.",
-      },
-      {
-        title: "Trisected angles",
-        text: "Call each third at $A$ $x$ and each third at $D$ $y$. Then $\\angle A = 3x$ and $\\angle D = 3y$, so $x + y$ is a third of that sum — even though $x$ and $y$ separately are unknown.",
-      },
-      {
-        title: "Angles of a triangle",
-        text: "Triangle $AED$ has angle $x$ at $A$ and angle $y$ at $D$. Its angles sum to $180^\\circ$, so $\\angle AED = 180^\\circ - (x + y)$.",
-      },
-      {
-        title: "Angles of a triangle, again",
-        text: "Triangle $AFD$ has two thirds at each end: $2x$ at $A$ and $2y$ at $D$. So $\\angle AFD = 180^\\circ - 2(x + y)$. Only $\\angle B$ and $\\angle C$ ever mattered.",
-      },
-    ],
+    idea: {
+      title: "Trisected corners",
+      text: "With the angles at $B$ and $C$ fixed, the angles $\\angle AED$ and $\\angle AFD$ between the trisectors stay put however $A$ and $D$ move. The four angles of $ABCD$ make $360^\\circ$, so $\\angle A + \\angle D = 360^\\circ - \\angle B - \\angle C$, and with each third at $A$ called $x$ and each at $D$ called $y$, the sum $x + y$ is a third of that. Triangle $AED$ has angles $x$ and $y$ on $AD$, so $\\angle AED = 180^\\circ - (x + y)$; triangle $AFD$ has $2x$ and $2y$, so $\\angle AFD = 180^\\circ - 2(x + y)$.",
+    },
 
     likes: [
       {
@@ -133,30 +116,27 @@ export default lesson((s) => {
       },
     ],
 
-    draw(g, f) {
+    draw(g) {
       const { fromA, fromD, E, F } = figure();
       if (!E || !F) return;
 
       g.polygon([A, B, Cc, D], { fill: "rgba(255, 255, 255, 0.05)" });
-      if (f.at(3) > 0) g.polygon([A, E, D], { fill: tint(NEAR, 0.22), stroke: null, alpha: f.at(3) });
-      if (f.at(4) > 0) g.polygon([A, F, D], { fill: tint(FAR, 0.14), stroke: null, alpha: f.at(4) });
+      g.polygon([A, F, D], { fill: tint(FAR, 0.14), stroke: null });
+      g.polygon([A, E, D], { fill: tint(NEAR, 0.22), stroke: null });
 
       g.path([A, F, D], { color: FAR, width: 2.5 });
       g.path([A, E, D], { color: NEAR, width: 2.5 });
 
       g.angle(A, B, Cc, { color: C.ink, r: 24, label: true, square: false });
       g.angle(B, Cc, D, { color: C.ink, r: 24, label: true, square: false });
-      if (f.at(1) > 0) {
-        g.angle(D, A, B, { color: WHOLE, r: 58, width: 3, square: false, alpha: f.at(1) });
-        g.angle(A, D, Cc, { color: WHOLE, r: 58, width: 3, square: false, alpha: f.at(1) });
-      }
+      g.angle(D, A, B, { color: WHOLE, r: 58, width: 3, square: false });
+      g.angle(A, D, Cc, { color: WHOLE, r: 58, width: 3, square: false });
       for (let k = 0; k < 3; k++) {
-        const named = f.step >= 2;
-        g.angle(fromA(k), A, fromA(k + 1), { color: THIRD_A, r: 36, width: 2, square: false, label: named && "x" });
-        g.angle(fromD(k), D, fromD(k + 1), { color: THIRD_D, r: 36, width: 2, square: false, label: named && "y" });
+        g.angle(fromA(k), A, fromA(k + 1), { color: THIRD_A, r: 36, width: 2, square: false, label: "x" });
+        g.angle(fromD(k), D, fromD(k + 1), { color: THIRD_D, r: 36, width: 2, square: false, label: "y" });
       }
-      g.angle(A, E, D, { color: NEAR, r: 22, fill: true, label: true, square: false });
-      g.angle(A, F, D, { color: FAR, r: 22, fill: true, label: true, square: false });
+      g.angle(A, E, D, { color: NEAR, r: 22, fill: true, label: true, square: false, term: "atE" });
+      g.angle(A, F, D, { color: FAR, r: 22, fill: true, label: true, square: false, term: "atF" });
 
       g.point(B, { label: "B" });
       g.point(Cc, { label: "C" });
@@ -164,41 +144,28 @@ export default lesson((s) => {
       g.label(F, "F", { color: FAR, dy: 16, bold: true });
     },
 
-    readout(f) {
+    readout() {
       const { x, y, E, F } = figure();
       if (!E || !F) return [];
-      const b = givenB.value;
-      const c = givenC.value;
-      const rest = 360 - b - c;
+      const rest = 360 - givenB.value - givenC.value;
       const third = rest / 3;
-      const agrees = (a: number, degreesExpected: number): "good" | "warn" =>
-        Math.abs(toDeg(a) - degreesExpected) < 1e-6 ? "good" : "warn";
-      const rows: Readout[] = [
+      return [
         { label: "Free to change", tex: `\\angle A = ${fmt(toDeg(3 * x))}^\\circ,\\quad \\angle D = ${fmt(toDeg(3 * y))}^\\circ` },
+        { label: "∠A + ∠D", tex: `360^\\circ - ${givenB.value}^\\circ - ${givenC.value}^\\circ = ${rest}^\\circ` },
+        { label: "One third of each", tex: `x + y = \\tfrac{${rest}^\\circ}{3} = ${fmt(third)}^\\circ` },
+        { label: "At F", tex: `\\angle AFD = 180^\\circ - 2(${fmt(third)}^\\circ) = ${term("atF", `${fmt(toDeg(angleAt(A, F, D)))}^\\circ`)}` },
       ];
-      if (f.step >= 1) {
-        rows.push({
-          label: "∠A + ∠D",
-          tex: `360^\\circ - ${b}^\\circ - ${c}^\\circ = ${rest}^\\circ`,
-          tone: agrees(3 * x + 3 * y, rest),
-        });
-      }
-      if (f.step >= 2) rows.push({ label: "One third of each", tex: `x + y = \\tfrac{${rest}^\\circ}{3} = ${fmt(third)}^\\circ` });
-      if (f.step >= 3) {
-        rows.push({
-          label: `At E, measured ${fmt(toDeg(angleAt(A, E, D)))}°`,
-          tex: `180^\\circ - ${fmt(third)}^\\circ = ${fmt(180 - third)}^\\circ`,
-          tone: agrees(angleAt(A, E, D), 180 - third),
-        });
-      }
-      if (f.step >= 4) {
-        rows.push({
-          label: `At F, measured ${fmt(toDeg(angleAt(A, F, D)))}°`,
-          tex: `180^\\circ - 2(${fmt(third)}^\\circ) = ${fmt(180 - 2 * third)}^\\circ`,
-          tone: agrees(angleAt(A, F, D), 180 - 2 * third),
-        });
-      }
-      return rows;
+    },
+
+    key() {
+      const { E } = figure();
+      const third = (360 - givenB.value - givenC.value) / 3;
+      const atE = E ? toDeg(angleAt(A, E, D)) : 180 - third;
+      return {
+        label: "At E",
+        tex: `\\angle AED = 180^\\circ - ${fmt(third)}^\\circ = ${term("atE", `${fmt(atE)}^\\circ`)}`,
+        tone: "good",
+      };
     },
   };
 });

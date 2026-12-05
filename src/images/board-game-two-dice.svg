@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360">
+  <rect width="640" height="360" fill="#131a23"/>
+  <g stroke="#0b0f14" stroke-linejoin="round" stroke-linecap="round" stroke-width="4"><rect x="40" y="260" width="40" height="44" fill="#d9a066"/><rect x="80" y="260" width="40" height="44" fill="#b07a45"/><rect x="120" y="260" width="40" height="44" fill="#d9a066"/><rect x="160" y="260" width="40" height="44" fill="#b07a45"/><rect x="200" y="260" width="40" height="44" fill="#d9a066"/><rect x="240" y="260" width="40" height="44" fill="#b07a45"/><rect x="280" y="260" width="40" height="44" fill="#d9a066"/><rect x="320" y="260" width="40" height="44" fill="#b07a45"/><rect x="360" y="260" width="40" height="44" fill="#d9a066"/><rect x="400" y="260" width="40" height="44" fill="#b07a45"/><rect x="440" y="260" width="40" height="44" fill="#d9a066"/><rect x="480" y="260" width="40" height="44" fill="#b07a45"/><rect x="520" y="260" width="40" height="44" fill="#d9a066"/><rect x="560" y="260" width="40" height="44" fill="#b07a45"/></g>
+  <rect x="40" y="260" width="560" height="44" fill="none" stroke="#0b0f14" stroke-linejoin="round" stroke-linecap="round" stroke-width="6"/>
+  <rect x="120" y="260" width="280" height="44" fill="#f2c14e" fill-opacity="0.3"/>
+  <path d="M80 244 Q230 110 380 244" fill="none" stroke="#f2c14e" stroke-width="4" stroke-dasharray="10 8" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M366 226 L380 244 L388 222" fill="none" stroke="#f2c14e" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+  <g stroke="#0b0f14" stroke-linejoin="round" stroke-linecap="round" stroke-width="6">
+    <path d="M64 254 L96 254 L88 226 L72 226 Z" fill="#ef6b5b"/>
+    <circle cx="80" cy="216" r="13" fill="#ef6b5b"/>
+    <rect x="430" y="60" width="72" height="72" rx="12" fill="#f3ead8"/>
+    <rect x="524" y="84" width="72" height="72" rx="12" fill="#f3ead8"/>
+  </g>
+  <g fill="#0b0f14">
+    <circle cx="448" cy="78" r="7"/><circle cx="466" cy="96" r="7"/><circle cx="484" cy="114" r="7"/>
+    <circle cx="542" cy="102" r="7"/><circle cx="578" cy="102" r="7"/><circle cx="542" cy="138" r="7"/><circle cx="578" cy="138" r="7"/>
+  </g>
+  <text x="230" y="150" font-family="system-ui, sans-serif" font-weight="700" text-anchor="middle" font-size="40" fill="#f2c14e">7</text>
+</svg>

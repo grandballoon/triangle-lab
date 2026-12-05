@@ -1,12 +1,11 @@
 // An angle inscribed in a semicircle is a right angle: it stands on an arc of
-// 180°, and an inscribed angle is half its arc. Read backwards, the right
-// angle of any right triangle stands on half of the circumcircle, so the
-// hypotenuse is a diameter and its midpoint is the circumcentre.
+// 180°, lit on the far side of the diameter AB, and an inscribed angle is
+// half its arc.
 
 import { C } from "../draw.ts";
-import { angleAt, cross, dist, fmt, polar, sub, toRad, vec, wrapAngle, type Constraint } from "../geo.ts";
+import { angleAt, dist, fmt, polar, toRad, vec, wrapAngle, type Constraint } from "../geo.ts";
 import { arcTex, bearing, degTex, nameOutside } from "../kit/circle-angles.ts";
-import { lesson, type Readout } from "../scene.ts";
+import { lesson } from "../scene.ts";
 import rightLawnSprinklerImage from "../../images/right-lawn-sprinkler.svg";
 import roundTableCentreImage from "../../images/round-table-centre.svg";
 
@@ -16,9 +15,6 @@ const R = 3.8;
 const GAP = 0.25;
 
 const DIAMETER = C.gold;
-const AT_A = C.green;
-const AT_B = C.pink;
-const AUX = C.violet;
 
 /** On the circle, at least GAP away from each of the given directions. */
 const clearOf = (others: () => number[]): Constraint => (p) => {
@@ -40,24 +36,10 @@ export default lesson((s) => {
   const opposite = () => vec(2 * O.x - A.x, 2 * O.y - A.y);
 
   return {
-    steps: [
-      {
-        title: "A corner on the circle",
-        text: "$AB$ is a diameter. Drag $P$ anywhere on the circle, or swing the diameter round by dragging $A$, and watch the angle at $P$.",
-      },
-      {
-        title: "Half of a half-circle",
-        text: "The angle at $P$ is inscribed, and the arc it stands on is the half of the circle beyond $AB$: $180^\\circ$. An inscribed angle is half its arc, so $\\angle APB = 90^\\circ$.",
-      },
-      {
-        title: "The same thing with radii",
-        text: "Draw $OP$. Three equal radii make two isosceles triangles with base angles $\\alpha$ and $\\beta$. Triangle $APB$ has angles $\\alpha$, $\\beta$ and $\\alpha + \\beta$, so $2\\alpha + 2\\beta = 180^\\circ$.",
-      },
-      {
-        title: "Run it backwards",
-        text: "Start instead from any right triangle and its circumcircle. The right angle is inscribed, so its arc is $2 \\cdot 90^\\circ = 180^\\circ$: the hypotenuse is a diameter, and its midpoint is equally far from all three corners.",
-      },
-    ],
+    idea: {
+      title: "The angle in a semicircle",
+      text: "When $AB$ is a diameter, every angle $\\angle APB$ with its corner $P$ on the circle is a right angle. It is an inscribed angle, and the arc it stands on is the half of the circle beyond $AB$, lit in gold: $180^\\circ$. An inscribed angle is half its arc, so $\\angle APB = 90^\\circ$, wherever $P$ sits and however the diameter turns.",
+    },
 
     likes: [
       {
@@ -93,42 +75,21 @@ export default lesson((s) => {
       },
     ],
 
-    draw(g, f) {
+    draw(g) {
       const B = opposite();
       const a = bearing(O, A);
       // The semicircle the angle stands on is the one P is not on.
-      const pIsLeft = cross(sub(B, A), sub(P, A)) > 0;
       const arcFrom = wrapAngle(bearing(O, P) - a) < Math.PI ? a + Math.PI : a;
 
       g.circle(O, R, { color: C.dim, width: 2 });
-      if (f.at(1) > 0) {
-        g.arc(O, R, arcFrom, arcFrom + Math.PI, { color: DIAMETER, width: 6, alpha: f.at(1) });
-        g.angleMark(O, arcFrom, arcFrom + Math.PI, { color: DIAMETER, fill: true, r: 20, alpha: f.at(1) });
-        nameOutside(g, O, polar(O, R, arcFrom + Math.PI / 2), "180°", {
-          color: DIAMETER,
-          push: 20,
-          alpha: f.at(1),
-        });
-      }
+      g.arc(O, R, arcFrom, arcFrom + Math.PI, { color: DIAMETER, width: 6 });
+      g.angleMark(O, arcFrom, arcFrom + Math.PI, { color: DIAMETER, fill: true, r: 20 });
+      nameOutside(g, O, polar(O, R, arcFrom + Math.PI / 2), "180°", { color: DIAMETER, push: 20 });
 
       g.segment(A, B, { color: DIAMETER, width: 4 });
       g.segment(P, A);
       g.segment(P, B);
-
-      if (f.at(2) > 0) {
-        const marks = f.at(2) * (1 - f.at(3));
-        g.segment(O, P, { color: AUX, width: 2.5, alpha: f.at(2) });
-        for (const end of [A, B, P]) g.ticks(O, end, 1, { color: AUX, alpha: f.at(2) });
-        g.angle(P, A, O, { color: AT_A, r: 30, label: "α", alpha: marks });
-        g.angle(A, P, O, { color: AT_A, r: 48, label: "α", alpha: marks });
-        g.angle(P, B, O, { color: AT_B, r: 30, label: "β", alpha: marks });
-        g.angle(B, P, O, { color: AT_B, r: 56, label: "β", alpha: marks });
-      }
-      if (f.at(3) > 0) {
-        g.along(A, B, "hypotenuse", { color: DIAMETER, offset: pIsLeft ? -18 : 18, alpha: f.at(3) });
-      }
-
-      g.angle(A, P, B, { color: g.accent, fill: true, r: 30, label: f.step === 2 ? undefined : true });
+      g.angle(A, P, B, { color: g.accent, fill: true, r: 30 });
       g.point(O, { color: C.ink, label: "O" });
       g.point(B, { color: DIAMETER });
       nameOutside(g, O, A, "A");
@@ -136,41 +97,20 @@ export default lesson((s) => {
       nameOutside(g, O, P, "P");
     },
 
-    readout(f) {
+    readout() {
       const B = opposite();
       const pa = dist(P, A);
       const pb = dist(P, B);
       const ab = dist(A, B);
-      const alpha = angleAt(P, A, B);
-      const beta = angleAt(P, B, A);
-      const rows: Readout[] = [
+      return [
         { label: "Diameter", tex: `AB = 2r = 2(${fmt(R)}) = ${fmt(ab)}` },
         { label: "Angle in the semicircle", tex: `\\angle APB = ${degTex(angleAt(A, P, B))}`, tone: "good" },
+        { label: "Half the arc it stands on", tex: `\\tfrac12\\,${arcTex("AB")} = \\tfrac12(180^\\circ) = 90^\\circ` },
         {
           label: "So Pythagoras holds",
           tex: `PA^2 + PB^2 = ${fmt(pa * pa + pb * pb)},\\quad AB^2 = ${fmt(ab * ab)}`,
         },
       ];
-      if (f.step >= 1) {
-        rows.push({
-          label: "Half the arc it stands on",
-          tex: `\\tfrac12\\,${arcTex("AB")} = \\tfrac12(180^\\circ) = 90^\\circ`,
-        });
-      }
-      if (f.step >= 2) {
-        rows.push({
-          label: "Base angles of the two triangles",
-          tex: `\\alpha + \\beta = ${degTex(alpha)} + ${degTex(beta)} = ${degTex(alpha + beta)}`,
-        });
-      }
-      if (f.step >= 3) {
-        rows.push({
-          label: "Midpoint of the hypotenuse",
-          tex: `OP = ${fmt(dist(O, P))},\\quad \\tfrac12 AB = ${fmt(ab / 2)}`,
-          tone: "good",
-        });
-      }
-      return rows;
     },
   };
 });

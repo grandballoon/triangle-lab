@@ -29,14 +29,17 @@ import { parseCopyEdit, type CopyEdit, type CopyListing } from "./wire.ts";
 const PAGE = "/lab.html?lesson=slope";
 
 const listing = (over: Partial<CopyListing> = {}): CopyListing => ({
-  steps: {
+  idea: {
+    file: "src/lab/lessons/slope.ts",
+    entries: [{ title: "Rise", text: "Slope is rise over run, $m = \\frac{\\Delta y}{\\Delta x}$." }],
+  },
+  likes: {
     file: "src/lab/lessons/slope.ts",
     entries: [
-      { title: "Rise", text: "Slope is rise over run, $m = \\frac{\\Delta y}{\\Delta x}$." },
+      { title: "A ramp", text: "A ramp of 1 in 12 rises 1 for every 12 along." },
       { title: null, text: "Drag $A$." },
     ],
   },
-  likes: { file: "src/lab/lessons/slope.ts", entries: [{ title: "A ramp", text: "A ramp of 1 in 12 rises 1 for every 12 along." }] },
   uses: { file: "src/lab/lessons/slope.ts", entries: [] },
   ...over,
 });
@@ -81,7 +84,7 @@ describe("parseCopyEdit", () => {
 describe("field ids", () => {
   it("name a section, entry and field, and nothing else", () => {
     expect(readFieldId(fieldId("uses", 3, "text"))).toEqual({ section: "uses", index: 3, field: "text" });
-    for (const bad of ["steps.0", "steps.0.text.x", "asides.0.text", "steps.-1.text", "steps.01.text", "steps.0.body"]) {
+    for (const bad of ["idea.0", "idea.0.text.x", "asides.0.text", "idea.-1.text", "idea.01.text", "idea.0.body"]) {
       expect(readFieldId(bad), bad).toBeNull();
     }
   });
@@ -90,29 +93,29 @@ describe("field ids", () => {
 describe("readCheckRequest", () => {
   it("accepts the copy as sent, cutting a field down to size", () => {
     const long = "x".repeat(MAX_FIELD + 10);
-    expect(readCheckRequest({ page: PAGE, fields: [{ id: "steps.0.text", text: long }] })).toEqual({
+    expect(readCheckRequest({ page: PAGE, fields: [{ id: "idea.0.text", text: long }] })).toEqual({
       page: PAGE,
-      fields: [{ id: "steps.0.text", text: long.slice(0, MAX_FIELD) }],
+      fields: [{ id: "idea.0.text", text: long.slice(0, MAX_FIELD) }],
     });
   });
 
   it("refuses anything else", () => {
-    for (const bad of [null, { page: PAGE, fields: [] }, { page: PAGE, fields: [{ id: "nope", text: "" }] }, { fields: [{ id: "steps.0.text", text: "" }] }]) {
+    for (const bad of [null, { page: PAGE, fields: [] }, { page: PAGE, fields: [{ id: "nope", text: "" }] }, { fields: [{ id: "idea.0.text", text: "" }] }]) {
       expect(readCheckRequest(bad), JSON.stringify(bad)).toBeNull();
     }
   });
 });
 
 describe("readCopyCheck", () => {
-  const known = new Set(["steps.0.text"]);
+  const known = new Set(["idea.0.text"]);
 
   it("keeps remarks on fields sent, with words to sit on", () => {
-    const remark = { field: "steps.0.text", quote: "rise", note: "Fine.", fix: "" };
+    const remark = { field: "idea.0.text", quote: "rise", note: "Fine.", fix: "" };
     expect(
       readCopyCheck(
         {
           summary: "Holds up.",
-          remarks: [remark, { ...remark, field: "steps.9.text" }, { ...remark, quote: " " }, { ...remark, fix: undefined }],
+          remarks: [remark, { ...remark, field: "idea.9.text" }, { ...remark, quote: " " }, { ...remark, fix: undefined }],
         },
         known,
       ),
@@ -146,12 +149,12 @@ describe("draft", () => {
 describe("the editor's drafts", () => {
   it("lists every field in reading order, with those built in code as such", () => {
     expect(fieldsOf(listing()).map((f) => [f.id, f.source === null])).toEqual([
-      ["steps.0.title", false],
-      ["steps.0.text", false],
-      ["steps.1.title", true],
-      ["steps.1.text", false],
+      ["idea.0.title", false],
+      ["idea.0.text", false],
       ["likes.0.title", false],
       ["likes.0.text", false],
+      ["likes.1.title", true],
+      ["likes.1.text", false],
     ]);
   });
 
@@ -165,14 +168,14 @@ describe("the editor's drafts", () => {
 
   it("never drafts a field built in code", () => {
     const state = open();
-    expect(editField(state, "steps.1.title", "Drag")).toBe(state);
+    expect(editField(state, "likes.1.title", "Drag")).toBe(state);
   });
 
   it("keeps drafts across a reload only where the source still reads as they were written over", () => {
     const kept = {
       "likes.0.title": { base: "A ramp", text: "A wheelchair ramp" },
-      "steps.0.title": { base: "Climb", text: "Slope" },
-      "steps.7.text": { base: "x", text: "y" },
+      "idea.0.title": { base: "Climb", text: "Slope" },
+      "idea.7.text": { base: "x", text: "y" },
       "likes.0.text": "not a draft",
     };
     const { state, dropped } = openCopy(listing(), kept);
@@ -182,23 +185,23 @@ describe("the editor's drafts", () => {
   });
 
   it("lets drafts go once saved, on reopening at the source as it now reads", () => {
-    const edited = editField(editField(open(), "likes.0.title", "A wheelchair ramp"), "steps.0.title", "Steepness");
-    const saved = listing({ likes: { file: "src/lab/lessons/slope.ts", entries: [{ title: "A wheelchair ramp", text: "A ramp of 1 in 12 rises 1 for every 12 along." }] } });
+    const edited = editField(editField(open(), "likes.0.title", "A wheelchair ramp"), "idea.0.title", "Steepness");
+    const saved = listing({ likes: { file: "src/lab/lessons/slope.ts", entries: [{ title: "A wheelchair ramp", text: "A ramp of 1 in 12 rises 1 for every 12 along." }, listing().likes.entries[1]] } });
     const { state, dropped } = reopen(edited, saved);
-    expect(state.drafts).toEqual({ "steps.0.title": { base: "Rise", text: "Steepness" } });
+    expect(state.drafts).toEqual({ "idea.0.title": { base: "Rise", text: "Steepness" } });
     expect(dropped).toBe(0);
   });
 });
 
 describe("saving", () => {
   it("sends each changed entry once, with all its changed fields, as the source will have them", () => {
-    let state = editField(open(), "steps.0.title", "Steepness ");
-    state = editField(state, "steps.0.text", "Slope is\nrise over run.");
+    let state = editField(open(), "idea.0.title", "Steepness ");
+    state = editField(state, "idea.0.text", "Slope is\nrise over run.");
     state = editField(state, "likes.0.title", "A wheelchair ramp");
     expect(saveOf(state, PAGE)).toEqual({
       page: PAGE,
       edits: [
-        { section: "steps", index: 0, was: listing().steps.entries[0], to: { title: "Steepness", text: "Slope is rise over run." } },
+        { section: "idea", index: 0, was: listing().idea.entries[0], to: { title: "Steepness", text: "Slope is rise over run." } },
         { section: "likes", index: 0, was: listing().likes.entries[0], to: { title: "A wheelchair ramp" } },
       ],
     });
@@ -209,8 +212,8 @@ describe("saving", () => {
     const spaced = editField(open(), "likes.0.title", " A ramp ");
     expect(changed(spaced)).toEqual([]);
     expect(saveOf(spaced, PAGE)).toBeNull();
-    const wrong = editField(editField(open(), "likes.0.title", "A wheelchair ramp"), "steps.0.title", "Slope $m$");
-    expect(problems(wrong).map((p) => [p.info.id, p.problem])).toEqual([["steps.0.title", "Titles are plain text, without $…$."]]);
+    const wrong = editField(editField(open(), "likes.0.title", "A wheelchair ramp"), "idea.0.title", "Slope $m$");
+    expect(problems(wrong).map((p) => [p.info.id, p.problem])).toEqual([["idea.0.title", "Titles are plain text, without $…$."]]);
     expect(saveOf(wrong, PAGE)).toBeNull();
   });
 });
@@ -219,7 +222,7 @@ describe("the fact-check", () => {
   const remark = (field: string, quote: string, fix: string) => ({ field, quote, note: "Wrong.", fix }) as CopyCheck["remarks"][number];
   const check: CopyCheck = {
     summary: "One slip.",
-    remarks: [remark("likes.0.text", "rises 1 for every 12", "climbs 1 for every 12"), remark("steps.0.text", "rise over run", "")],
+    remarks: [remark("likes.0.text", "rises 1 for every 12", "climbs 1 for every 12"), remark("idea.0.text", "rise over run", "")],
   };
 
   it("sends every field it can change, as it stands", () => {
@@ -227,11 +230,11 @@ describe("the fact-check", () => {
     expect(checkOf(state, PAGE)).toEqual({
       page: PAGE,
       fields: [
-        { id: "steps.0.title", text: "Rise" },
-        { id: "steps.0.text", text: listing().steps.entries[0].text },
-        { id: "steps.1.text", text: "Drag $A$." },
+        { id: "idea.0.title", text: "Rise" },
+        { id: "idea.0.text", text: listing().idea.entries[0].text },
         { id: "likes.0.title", text: "A wheelchair ramp" },
         { id: "likes.0.text", text: listing().likes.entries[0].text },
+        { id: "likes.1.text", text: "Drag $A$." },
       ],
     });
   });

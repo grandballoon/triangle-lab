@@ -16,17 +16,21 @@ import type { Topic } from "../uses/topics.ts";
 /** Lessons compose inside this much stage, centred on the origin. */
 export const STAGE = { halfWidth: 8, halfHeight: 5 } as const;
 
-/** One beat of a proof or exploration. Text may hold `$…$` LaTeX. */
-export interface Step {
+/**
+ * The one idea a lesson illustrates, stated whole: what the finished figure
+ * shows, said plainly, not a task or a question for the reader to work
+ * through. Text may hold `$…$` LaTeX.
+ */
+export interface Idea {
   title: string;
-  /** A plain-text line under the title, such as what a step's test proves. */
+  /** A plain-text line under the title, such as what a test proves. */
   subtitle?: string;
   text: string;
 }
 
 /**
  * An everyday activity that works like the lesson's idea, for the "What is
- * this like?" section after the steps: scaffolding that ties the idea to
+ * this like?" section after the idea: scaffolding that ties the idea to
  * something the reader already knows from life. Text may hold `$…$` LaTeX.
  */
 export interface Likeness {
@@ -36,7 +40,7 @@ export interface Likeness {
 
 /**
  * A real-world use of the lesson's idea, for the "What will we use this for?"
- * section after the steps. Text may hold `$…$` LaTeX.
+ * section. Text may hold `$…$` LaTeX.
  */
 export interface Use {
   title: string;
@@ -64,7 +68,7 @@ export interface UseImage {
   alt?: string;
 }
 
-/** What a lesson says around its steps: what its idea is like, and what it is for. */
+/** What a lesson says around its idea: what it is like, and what it is for. */
 export interface Asides {
   likes: Likeness[];
   uses: Use[];
@@ -92,25 +96,32 @@ export interface HandPoints {
 }
 
 export interface Frame {
-  /** Index of the step being shown. */
-  step: number;
-  /**
-   * How much of step `n`'s construction to show: 0 before it, 1 after it, and
-   * easing 0→1 while it is the current step. Use it as an alpha or a lerp
-   * parameter so each step draws itself in.
-   */
-  at(n: number): number;
   /** Seconds since the lesson was loaded, for idle motion. */
   time: number;
   hands: readonly HandPoints[];
 }
 
 export interface LessonView extends Asides {
-  /** At least one step: what to do, then (for a proof) why it is true. */
-  steps: Step[];
+  /**
+   * The idea the figure shows. A function when it depends on a control, as
+   * a lesson naming several parts says what the part picked is.
+   */
+  idea: Idea | (() => Idea);
+  /**
+   * Draw the finished figure: everything the idea needs at once, never held
+   * back for the reader to reach.
+   */
   draw(g: Draw, f: Frame): void;
   readout?(f: Frame): Readout[];
+  /**
+   * The one number or ratio the lesson hinges on, where there is one, shown
+   * large beside the figure (and editable there, as the band's numbers are).
+   */
+  key?(f: Frame): Readout;
 }
+
+/** The idea `view` shows now. */
+export const ideaOf = (view: LessonView): Idea => (typeof view.idea === "function" ? view.idea() : view.idea);
 
 export type LessonBuilder = (s: Scene) => LessonView;
 
@@ -136,7 +147,7 @@ export class Handle implements Vec {
   color?: string;
   constrain?: Constraint;
   hidden: boolean;
-  /** Set false to freeze the point (e.g. once a proof step has fixed it). */
+  /** Set false to freeze the point. */
   enabled = true;
   grabbed = false;
   hover = false;
@@ -213,7 +224,15 @@ export class Slider {
     return step ? clamp(Math.round(raw / step) * step, min, max) : raw;
   }
 
-  private pointFor(v: number): Vec {
+  /** Every value the slider can take: each step's, or a fine sweep of a smooth one. */
+  values(): number[] {
+    const { min, max, step } = this.o;
+    const count = step ? Math.min(2000, Math.round((max - min) / step)) : 400;
+    return Array.from({ length: count + 1 }, (_, i) => (step && count === Math.round((max - min) / step) ? min + i * step : min + ((max - min) * i) / count));
+  }
+
+  /** Where the knob sits for value `v`. */
+  pointFor(v: number): Vec {
     const { min, max } = this.o;
     return lerp(this.a, this.b, (clamp(v, min, max) - min) / (max - min));
   }
@@ -232,15 +251,6 @@ export interface Choice<T extends string = string> {
   label: string;
   options: readonly T[];
   value: T;
-  /** Option n is step n: picking it goes to that step, and each step picks it (Scene `terms`). */
-  followsSteps?: true;
-}
-
-/** The value each choice that follows the steps takes at `step`; a step past its options leaves it be. */
-export function followStep(controls: readonly Control[], step: number): void {
-  for (const c of controls) {
-    if (c.kind === "choice" && c.followsSteps && step < c.options.length) c.value = c.options[step];
-  }
 }
 
 /** A chip that runs something once when pressed. */
@@ -290,17 +300,6 @@ export class Scene {
   choice<T extends string>(label: string, options: readonly T[], value: T = options[0]): Choice<T> {
     const c: Choice<T> = { kind: "choice", label, options, value };
     this.controls.push(c as unknown as Choice);
-    return c;
-  }
-
-  /**
-   * The names a lesson defines, one a step, as a pick-one row: option n is
-   * step n, so picking a name goes to its step and stepping picks its name.
-   * Read `.value` each frame for the term on show.
-   */
-  terms<T extends string>(label: string, options: readonly T[]): Choice<T> {
-    const c = this.choice(label, options);
-    c.followsSteps = true;
     return c;
   }
 

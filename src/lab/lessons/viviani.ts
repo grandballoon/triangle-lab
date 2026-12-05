@@ -1,12 +1,14 @@
 // Viviani's theorem: from any point inside an equilateral triangle, the three
 // perpendicular distances to the sides add up to the altitude. Joining the
 // point to the vertices cuts the triangle into three triangles on bases of
-// length s, and comparing areas gives d₁ + d₂ + d₃ = h. With h = s√3/2 from
-// the 30-60-90 half, the area is s²√3/4.
+// length s, and comparing areas gives d₁ + d₂ + d₃ = h. The finished figure
+// shades the three pieces and stands the three distances end to end beside
+// the altitude. (The equilateral triangle's own altitude and area are the
+// regular-hexagon lesson's business.)
 
 import { C, tint } from "../draw.ts";
-import { centroid, closestOnSegment, cross, dist, fmt, lerp, mid, project, sub, triangleArea, vec, type Vec } from "../geo.ts";
-import { lesson } from "../scene.ts";
+import { centroid, closestOnSegment, cross, dist, fmt, lerp, project, sub, triangleArea, vec, type Vec } from "../geo.ts";
+import { lesson, term } from "../scene.ts";
 import alloyMixTriangleImage from "../../images/alloy-mix-triangle.svg";
 import soilTextureTriangleImage from "../../images/soil-texture-triangle.svg";
 
@@ -54,28 +56,11 @@ export default lesson((s) => {
   }
 
   return {
-    steps: [
-      {
-        title: "Three distances",
-        text: "Drag $P$ anywhere inside the equilateral triangle. Its perpendicular distances to the three sides are stacked end to end on the right, beside the altitude. Each one changes. Does the stack?",
-      },
-      {
-        title: "Cut into three triangles",
-        text: "Join $P$ to the three vertices. The big triangle splits into three smaller ones. Each has a side of the big triangle, of length $s$, as its base, and one of the distances as its height.",
-      },
-      {
-        title: "Compare areas",
-        text: "The three pieces fill the whole triangle, whose area is $\\tfrac12 s h$ for altitude $h$. So $\\tfrac12 s d_1 + \\tfrac12 s d_2 + \\tfrac12 s d_3 = \\tfrac12 s h$.",
-      },
-      {
-        title: "Cancel the common factor",
-        text: "Every term carries the same $\\tfrac12 s$, because all three sides are equal. Divide it out: $d_1 + d_2 + d_3 = h$, wherever $P$ is.",
-      },
-      {
-        title: "The altitude and the area",
-        text: "The altitude cuts the triangle into two 30-60-90 triangles with hypotenuse $s$ and short leg $\\tfrac{s}{2}$, so $h = \\tfrac{\\sqrt3}{2}s$. The area is $\\tfrac12 s h = \\tfrac{\\sqrt3}{4}s^2$.",
-      },
-    ],
+    idea: {
+      title: "Viviani's theorem",
+      text: "From any point $P$ inside an equilateral triangle, the three perpendicular distances to the sides add up to the altitude: $d_1 + d_2 + d_3 = h$, as the stack on the right shows beside $h$. Joining $P$ to the corners cuts the triangle into three shaded pieces, each with a side of length $s$ as its base and one distance as its height. Together they fill the triangle, so $\\tfrac12 s d_1 + \\tfrac12 s d_2 + \\tfrac12 s d_3 = \\tfrac12 s h$, and since every side is the same $s$, it divides out.",
+    },
+
     likes: [
       {
         title: "Cutting a triangular sandwich into three",
@@ -109,34 +94,20 @@ export default lesson((s) => {
       },
     ],
 
-    draw(g, f) {
+    draw(g) {
       const { A, B, K, feet, d, h } = figure();
       const colors = [TO_AB, TO_BC, TO_CA];
       const sides: [Vec, Vec][] = [[A, B], [B, K], [K, A]];
 
       g.polygon([A, B, K], { fill: "rgba(255, 255, 255, 0.05)" });
 
-      if (f.at(1) > 0) {
-        const a = f.at(1);
-        sides.forEach(([u, v], i) => g.polygon([P, u, v], { fill: tint(colors[i], 0.16), stroke: null, alpha: a }));
-        for (const v of [A, B, K]) g.segment(P, v, { color: C.ink, width: 2, dash: [5, 5], alpha: a });
-      }
-      if (f.at(2) > 0) {
-        sides.forEach(([u, v], i) => g.along(u, v, "s", { color: colors[i], offset: -15, alpha: f.at(2) }));
-      }
-      if (f.at(4) > 0) {
-        const a = f.at(4);
-        const foot = mid(A, B);
-        g.segment(K, foot, { color: g.accent, width: 2.5, dash: [8, 6], alpha: a });
-        g.angle(K, foot, B, { color: g.accent, r: 15, width: 2, alpha: a });
-        g.along(foot, K, "h", { color: g.accent, offset: 14, alpha: a });
-        g.along(A, foot, "s/2", { color: g.accent, offset: 15, alpha: a });
-        g.angle(B, A, K, { color: g.accent, r: 30, label: "60°", alpha: a });
-      }
+      sides.forEach(([u, v], i) => g.polygon([P, u, v], { fill: tint(colors[i], 0.16), stroke: null }));
+      for (const v of [A, B, K]) g.segment(P, v, { color: C.ink, width: 2, dash: [5, 5] });
+      sides.forEach(([u, v], i) => g.along(u, v, "s", { color: colors[i], offset: -15 }));
 
       feet.forEach((foot, i) => {
         const [u] = sides[i];
-        g.segment(P, foot, { color: colors[i], width: 3.5 });
+        g.segment(P, foot, { color: colors[i], width: 3.5, term: `d${i + 1}` });
         g.angle(P, foot, u, { color: colors[i], r: 13, width: 2 });
         g.along(P, foot, `d${"₁₂₃"[i]}`, { color: colors[i], offset: 14 });
       });
@@ -151,7 +122,7 @@ export default lesson((s) => {
         g.label(vec(STACK_X, y + length / 2), `d${"₁₂₃"[i]}`, { color: colors[i], dx: -22, size: 14 });
         y += length;
       });
-      g.segment(vec(ALTITUDE_X, BASE_Y), vec(ALTITUDE_X, top), { color: g.accent, width: 9 });
+      g.segment(vec(ALTITUDE_X, BASE_Y), vec(ALTITUDE_X, top), { color: g.accent, width: 9, term: "h" });
       g.label(vec(ALTITUDE_X, BASE_Y + h / 2), "h", { color: g.accent, dx: 20, size: 14 });
 
       g.label(A, "A", { dx: -13, dy: -11 });
@@ -161,15 +132,24 @@ export default lesson((s) => {
 
     readout() {
       const { A, B, K, d, h } = figure();
-      const sum = d[0] + d[1] + d[2];
       const pieces = triangleArea(P, A, B) + triangleArea(P, B, K) + triangleArea(P, K, A);
-      const sv = side.value;
       return [
-        { label: "The three distances", tex: `${fmt(d[0], 2)} + ${fmt(d[1], 2)} + ${fmt(d[2], 2)} = ${fmt(sum, 2)}` },
-        { label: "The altitude", tex: `h = \\tfrac{\\sqrt3}{2}s = \\tfrac{\\sqrt3}{2}(${fmt(sv)}) = ${fmt(h, 2)}`, tone: "good" },
+        {
+          label: "The three distances",
+          tex: `d_1 + d_2 + d_3 = ${term("d1", fmt(d[0], 2))} + ${term("d2", fmt(d[1], 2))} + ${term("d3", fmt(d[2], 2))}`,
+        },
         { label: "Area, as three pieces", tex: `\\tfrac12 s(d_1 + d_2 + d_3) = ${fmt(pieces, 2)}` },
-        { label: "Area, from the side", tex: `\\tfrac{\\sqrt3}{4}s^2 = \\tfrac{\\sqrt3}{4}(${fmt(sv)})^2 = ${fmt((Math.sqrt(3) / 4) * sv * sv, 2)}`, tone: "good" },
+        { label: "Area, as one triangle", tex: `\\tfrac12 sh = ${fmt((side.value * h) / 2, 2)}`, tone: "good" },
       ];
+    },
+
+    key() {
+      const { d, h } = figure();
+      return {
+        label: "The distances stack to the altitude",
+        tex: `d_1 + d_2 + d_3 = h = ${term("h", fmt(h, 2))}`,
+        tone: Math.abs(d[0] + d[1] + d[2] - h) < 1e-6 ? "good" : "warn",
+      };
     },
   };
 });

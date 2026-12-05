@@ -1,8 +1,7 @@
 // The exterior angle theorem. Side AC of a triangle runs on past C; the angle
 // it makes there with CB equals the sum of the two interior angles at A and B.
-// The proof sets the angle sum of the triangle against the straight line at C.
-// A last step extends every side and shows the three exterior angles making
-// one full turn.
+// The finished figure shows why at once: a line through C parallel to AB
+// cuts the exterior angle into a copy of each.
 
 import { C } from "../draw.ts";
 import { add, angleAt, fmt, inBox, normalize, scale, sub, toDeg, type Vec } from "../geo.ts";
@@ -16,7 +15,6 @@ const BETA = C.blue;
 const GAMMA = C.pink;
 const DELTA = C.green;
 const EXTEND = 2.4; // how far AC runs past C
-const EXTEND_ALL = 1.6; // how far each side runs on in the last step
 
 /** A degree value in a formula, linked to the figure's mark for `id`. */
 const deg = (id: string, value: number): string => term(id, `${fmt(value)}^\\circ`);
@@ -46,28 +44,10 @@ export default lesson((s) => {
   });
 
   return {
-    steps: [
-      {
-        title: "An angle on the outside",
-        text: "Drag the corners. Side $AC$ runs on past $C$, making the exterior angle $\\delta$. Compare it with $\\alpha + \\beta$, the two interior angles far from it.",
-      },
-      {
-        title: "Start from the angle sum",
-        text: "The three interior angles of any triangle make $\\alpha + \\beta + \\gamma = 180^\\circ$.",
-      },
-      {
-        title: "A straight line at C",
-        text: "$\\gamma$ and $\\delta$ lie side by side along the line $AD$, so $\\gamma + \\delta = 180^\\circ$ as well.",
-      },
-      {
-        title: "Cancel the shared angle",
-        text: "Both sums are $180^\\circ$, so $\\alpha + \\beta + \\gamma = \\gamma + \\delta$. Remove $\\gamma$: $\\delta = \\alpha + \\beta$. The dashed parallel to $AB$ shows the two pieces sitting inside $\\delta$.",
-      },
-      {
-        title: "All the way round",
-        text: "Extend every side in turn. The exterior angles are $180^\\circ - \\alpha$, $180^\\circ - \\beta$ and $180^\\circ - \\gamma$, which total $540^\\circ - 180^\\circ = 360^\\circ$: one full turn.",
-      },
-    ],
+    idea: {
+      title: "The exterior angle",
+      text: "The three angles of a triangle add up to $180^\\circ$, and so do the two supplementary angles $\\gamma$ and $\\delta$ that make a straight line at $C$. Take $\\gamma$ from both and what is left matches: the exterior angle $\\delta$ is the sum of the two interior angles at the other corners, $\\delta = \\alpha + \\beta$. The dashed line through $C$, parallel to $AB$, shows the copy of $\\alpha$ and the copy of $\\beta$ that fill $\\delta$.",
+    },
 
     likes: [
       {
@@ -113,68 +93,38 @@ export default lesson((s) => {
       },
     ],
 
-    draw(g, f) {
+    draw(g) {
       const D = beyond(A, P, EXTEND);
-      const exploring = f.step === 0;
-      const name = (letter: string): string | boolean => (exploring ? true : letter);
+      // The ray from C parallel to AB cuts δ into a copy of α and a copy of β.
+      const N = add(P, scale(normalize(sub(B, A)), EXTEND));
 
       g.polygon([A, P, B], { fill: "rgba(255, 255, 255, 0.05)" });
       g.segment(P, D, { color: C.dim });
-      if (f.at(2) > 0) g.segment(A, D, { color: g.accent, width: 5, alpha: f.at(2) * (1 - f.at(4)) });
+      g.segment(P, N, { color: C.dim, width: 2, dash: [8, 6] });
+      g.chevrons(A, B, 1, { color: C.dim });
+      g.chevrons(P, N, 1, { color: C.dim });
+      g.angle(D, P, B, { color: DELTA, fill: true, r: 82, label: "δ", term: "delta" });
+      g.angle(D, P, N, { color: ALPHA, fill: true, r: 58, label: "α", term: "alpha" });
+      g.angle(N, P, B, { color: BETA, fill: true, r: 58, label: "β", term: "beta" });
 
-      if (f.at(3) > 0) {
-        // The ray from C parallel to AB cuts δ into a copy of α and a copy of β.
-        const alpha = f.at(3) * (1 - f.at(4));
-        const N = add(P, scale(normalize(sub(B, A)), EXTEND));
-        g.segment(P, N, { color: C.dim, width: 2, dash: [8, 6], alpha });
-        g.chevrons(A, B, 1, { color: C.dim, alpha });
-        g.chevrons(P, N, 1, { color: C.dim, alpha });
-        g.angle(D, P, N, { color: ALPHA, fill: true, r: 66, label: "α", alpha, term: "alpha" });
-        g.angle(N, P, B, { color: BETA, fill: true, r: 66, label: "β", alpha, term: "beta" });
-      }
-
-      if (f.at(4) > 0) {
-        const alpha = f.at(4);
-        const E = beyond(P, B, EXTEND_ALL);
-        const F = beyond(B, A, EXTEND_ALL);
-        g.segment(B, E, { color: C.dim, alpha });
-        g.segment(A, F, { color: C.dim, alpha });
-        g.angle(E, B, A, { color: DELTA, fill: true, r: 46, label: true, alpha, term: "exterior-b" });
-        g.angle(F, A, P, { color: DELTA, fill: true, r: 46, label: true, alpha, term: "exterior-a" });
-      }
-
-      const faded = 1 - 0.6 * f.at(4);
-      g.angle(P, A, B, { color: ALPHA, fill: true, r: 34, label: name("α"), alpha: faded, term: "alpha" });
-      g.angle(A, B, P, { color: BETA, fill: true, r: 34, label: name("β"), alpha: faded, term: "beta" });
-      g.angle(A, P, B, { color: GAMMA, fill: true, r: 34, label: name("γ"), alpha: faded, term: "gamma" });
-      g.angle(D, P, B, { color: DELTA, fill: true, r: 46, label: f.step === 4 ? true : name("δ"), term: "delta" });
+      g.angle(P, A, B, { color: ALPHA, fill: true, r: 34, label: "α", term: "alpha" });
+      g.angle(A, B, P, { color: BETA, fill: true, r: 34, label: "β", term: "beta" });
+      g.angle(A, P, B, { color: GAMMA, fill: true, r: 34, label: "γ", term: "gamma" });
       g.point(D, { label: "D", color: C.dim });
     },
 
-    readout(f) {
+    readout() {
       const { alpha, beta, gamma, delta } = angles();
-
-      if (f.step === 4) {
-        const atA = toDeg(angleAt(beyond(B, A, EXTEND_ALL), A, P));
-        const atB = toDeg(angleAt(beyond(P, B, EXTEND_ALL), B, A));
-        return [
-          { label: "Exterior angle at A", tex: `180^\\circ - ${T.alpha} = ${deg("exterior-a", atA)}` },
-          { label: "Exterior angle at B", tex: `180^\\circ - ${T.beta} = ${deg("exterior-b", atB)}` },
-          { label: "Exterior angle at C", tex: `180^\\circ - ${T.gamma} = ${deg("delta", delta)}` },
-          {
-            label: "Sum of the exterior angles",
-            tex: `${deg("exterior-a", atA)} + ${deg("exterior-b", atB)} + ${deg("delta", delta)} = ${fmt(atA + atB + delta)}^\\circ`,
-            tone: "good",
-          },
-        ];
-      }
-
       return [
         { label: "Remote interior angles", tex: `${T.alpha} + ${T.beta} = ${deg("alpha", alpha)} + ${deg("beta", beta)} = ${fmt(alpha + beta)}^\\circ` },
-        { label: "Exterior angle", tex: `${T.delta} = ${deg("delta", delta)}`, tone: "good" },
         { label: "Angle sum of the triangle", tex: `${T.alpha} + ${T.beta} + ${T.gamma} = ${fmt(alpha + beta + gamma)}^\\circ` },
         { label: "Straight line at C", tex: `${T.gamma} + ${T.delta} = ${deg("gamma", gamma)} + ${deg("delta", delta)} = ${fmt(gamma + delta)}^\\circ` },
       ];
+    },
+
+    key() {
+      const { delta } = angles();
+      return { label: "Exterior angle", tex: `${T.delta} = ${T.alpha} + ${T.beta} = ${deg("delta", delta)}`, tone: "good" };
     },
   };
 });

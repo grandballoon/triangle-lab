@@ -103,8 +103,8 @@ describe("GitHub", () => {
 
   it("writes the commit message, naming what changed", () => {
     const edit = (section: EntryEdit["section"], index: number): EntryEdit => ({ section, index, was: { title: "a", text: "b" }, to: { text: "c" } });
-    expect(commitMessage("slope", [edit("steps", 1), edit("likes", 0)])).toBe("Edit the copy of slope: step 2, likeness 1\n\nMade with the copy editor on staging.\n");
-    expect(commitMessage("angles", [edit("steps", 0), edit("steps", 1), edit("uses", 0), edit("uses", 1)])).toBe(
+    expect(commitMessage("slope", [edit("idea", 0), edit("likes", 0)])).toBe("Edit the copy of slope: the idea, likeness 1\n\nMade with the copy editor on staging.\n");
+    expect(commitMessage("angles", [edit("idea", 0), edit("likes", 1), edit("uses", 0), edit("uses", 1)])).toBe(
       "Edit the copy of angles: 4 entries\n\nMade with the copy editor on staging.\n",
     );
     expect(commitLink({ html_url: "https://github.com/owner/repo/commit/1" })).toBe("https://github.com/owner/repo/commit/1");

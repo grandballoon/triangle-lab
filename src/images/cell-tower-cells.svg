@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360">
+  <rect width="640" height="360" fill="#131a23"/>
+  <rect x="80" y="60" width="240" height="240" fill="#2b3a2f" stroke="#0b0f14" stroke-width="6"/>
+  <rect x="80" y="60" width="120" height="120" fill="#f2c14e" fill-opacity="0.2" stroke="#f2c14e" stroke-width="4" stroke-dasharray="10 8"/>
+  <path d="M200 60 V300 M80 180 H320" stroke="#8fa3b8" stroke-width="3" stroke-dasharray="8 8"/>
+  <path d="M116 104 L164 150" stroke="#f2c14e" stroke-width="5" stroke-linecap="round"/>
+  <g fill="#8fa3b8" stroke="#0b0f14" stroke-width="4" stroke-linejoin="round">
+    <path d="M105 120 L116 88 L127 120 Z"/><circle cx="116" cy="88" r="5"/>
+    <path d="M153 166 L164 134 L175 166 Z"/><circle cx="164" cy="134" r="5"/>
+    <path d="M261 130 L272 98 L283 130 Z"/><circle cx="272" cy="98" r="5"/>
+    <path d="M103 266 L114 234 L125 266 Z"/><circle cx="114" cy="234" r="5"/>
+    <path d="M265 278 L276 246 L287 278 Z"/><circle cx="276" cy="246" r="5"/>
+  </g>
+  <g font-family="system-ui, sans-serif" font-weight="700" text-anchor="middle" font-size="18" fill="#8fa3b8"><text x="140" y="48">1 km</text><text x="260" y="48">1 km</text><text x="200" y="330">2 km</text></g>
+  <g font-family="system-ui, sans-serif" font-weight="700" font-size="30" fill="#f3ead8">
+    <text x="370" y="120">5 masts</text><text x="370" y="166">4 cells</text>
+    <text x="370" y="232" fill="#f2c14e">two within</text><text x="370" y="272" fill="#f2c14e">√2 ≈ 1.41 km</text>
+  </g>
+</svg>

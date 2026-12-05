@@ -1,16 +1,16 @@
-// The centroid: the three medians of a triangle meet at one point, G, which
-// lies two thirds of the way down each median from its corner.
+// The centroid: the three medians of a triangle, drawn whole, meet at one
+// point, G, which lies two thirds of the way down each median from its
+// corner; the key number is that 2 : 1 split.
 
 import { C as COLOR } from "../draw.ts";
 import { centroid, dist, fmt, mid, type Vec } from "../geo.ts";
 import { CAPTION_AT, stageTriangle } from "../kit/triangle-stage.ts";
-import { lesson, type Readout } from "../scene.ts";
+import { lesson, term, type Readout } from "../scene.ts";
 import threePhaseCentroidImage from "../../images/three-phase-centroid.svg";
 import triangleGameCentreImage from "../../images/triangle-game-centre.svg";
 import triangleSignBalanceImage from "../../images/triangle-sign-balance.svg";
 
 export default lesson((s) => {
-  s.terms("Term", ["centroid"]);
   const t = stageTriangle(s);
 
   /** Each corner with the midpoint of the side opposite it. */
@@ -24,12 +24,10 @@ export default lesson((s) => {
   };
 
   return {
-    steps: [
-      {
-        title: "Where the medians meet",
-        text: "Here are all three medians, each from a corner to the midpoint of the opposite side. However you drag the corners, they cross at a single point, the centroid $G$. It sits two thirds of the way down each median from its corner, so each median is cut in the ratio $2 : 1$. $G$ is also the triangle's balance point.",
-      },
-    ],
+    idea: {
+      title: "The centroid",
+      text: "The three medians, each from a corner to the midpoint of the opposite side, cross at a single point, the centroid $G$. It sits two thirds of the way down each median from its corner: the bright part from the corner to $G$ is twice the faint part from $G$ to the midpoint, as $CG$ is twice $GM$, so each median is cut in the ratio $2 : 1$. $G$ is also the triangle's balance point.",
+    },
 
     likes: [
       {
@@ -81,21 +79,34 @@ export default lesson((s) => {
         const [p, q] = i === 0 ? [B, C] : i === 1 ? [C, A] : [A, B];
         g.ticks(p, foot, count, { color: COLOR.dim });
         g.ticks(foot, q, count, { color: COLOR.dim });
-        g.segment(corner, G, { color: hot, width: 3.5 });
-        g.segment(G, foot, { color: hot, width: 3.5, alpha: 0.45 });
+        const fromC = i === 2;
+        g.segment(corner, G, { color: hot, width: 3.5, term: fromC ? "cg" : undefined });
+        g.segment(G, foot, { color: hot, width: 3.5, alpha: 0.45, term: fromC ? "gm" : undefined });
         g.point(foot, { color: COLOR.dim, r: 3.5 });
       });
+      g.label(mid(A, B), "M", { color: COLOR.dim, dy: -18 });
       g.point(G, { color: COLOR.gold, r: 7, label: "G" });
       g.label(CAPTION_AT, "Centroid: where the three medians meet, two thirds of the way down each.", { size: 16 });
     },
 
     readout() {
       const G = centroid([t.A, t.B, t.C]);
-      return medians().map(([name, corner, foot]): Readout => ({
+      // The median from C is the key number.
+      return medians().slice(0, 2).map(([name, corner, foot]): Readout => ({
         label: `Median from ${name}`,
         tex: `${name}G = ${fmt(dist(corner, G), 2)} = 2 \\times ${fmt(dist(G, foot), 2)}`,
         tone: "good",
       }));
+    },
+
+    key() {
+      const G = centroid([t.A, t.B, t.C]);
+      const foot = mid(t.A, t.B);
+      return {
+        label: "Each median is cut 2 : 1",
+        tex: `CG = ${term("cg", fmt(dist(t.C, G), 2))} = 2 \\times ${term("gm", fmt(dist(G, foot), 2))} = 2 \\times GM`,
+        tone: "good",
+      };
     },
   };
 });

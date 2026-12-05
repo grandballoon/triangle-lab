@@ -16,13 +16,13 @@ describe("lessonBrief", () => {
 });
 
 describe("explainParams", () => {
-  it("asks for a verdict to a schema, about the lesson, the step and the explanation in tags", () => {
-    const params = explainParams({ lesson: "medians", step: "Step 2: Find the centroid", text: "They meet." }, described);
+  it("asks for a verdict to a schema, about the lesson, the idea and the explanation in tags", () => {
+    const params = explainParams({ lesson: "medians", idea: "The centroid", text: "They meet." }, described);
     expect(params).toMatchObject({ model: MODEL, fallbacks: "default", betas: ["server-side-fallback-2026-07-01"] });
     expect(params.output_config?.format?.schema).toMatchObject({ required: ["grade", "feedback", "remarks"] });
     const [{ content }] = params.messages;
     expect(content).toBe(
-      `<lesson>\n${lessonBrief("medians", described)}\n</lesson>\n<step>Step 2: Find the centroid</step>\n<explanation>\nThey meet.\n</explanation>`,
+      `<lesson>\n${lessonBrief("medians", described)}\n</lesson>\n<idea>The centroid</idea>\n<explanation>\nThey meet.\n</explanation>`,
     );
   });
 });

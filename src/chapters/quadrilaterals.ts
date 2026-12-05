@@ -5,7 +5,7 @@ export const quadrilaterals: Lesson[] = [
     slug: "quad-angle-sum",
     part: "Fundamentals · One",
     name: "Angles of a Quadrilateral",
-    desc: "Drag four corners, dent the shape, and cut it into two triangles: always 360°.",
+    desc: "Drag four corners, even dent the shape: a diagonal cuts it into two triangles, so the angles always make 360°.",
     accent: "#f472b6",
     icon: `<polygon points="5,25 27,23 23,7 9,10" fill="none" stroke="currentColor"
       stroke-width="2.5" stroke-linejoin="round" />
@@ -17,7 +17,7 @@ export const quadrilaterals: Lesson[] = [
     slug: "trapezoid-median",
     part: "Trapezoids · One",
     name: "The Median of a Trapezoid",
-    desc: "Stretch the bases and watch the median stay at their average, then turn it into area.",
+    desc: "Stretch the bases and watch the median stay at their average.",
     accent: "#38d9a9",
     icon: `<polygon points="4,25 28,25 21,8 11,8" fill="none" stroke="currentColor"
       stroke-width="2.5" stroke-linejoin="round" />
@@ -26,8 +26,20 @@ export const quadrilaterals: Lesson[] = [
     lab: true,
   },
   {
-    slug: "isosceles-trapezoid",
+    slug: "trapezoid-area",
     part: "Trapezoids · Two",
+    name: "Area of a Trapezoid",
+    desc: "Reshape a trapezoid and turn its corners about the median into a rectangle of the same area.",
+    accent: "#4ade80",
+    icon: `<polygon points="4,25 28,25 21,8 11,8" fill="none" stroke="currentColor"
+      stroke-width="2" stroke-linejoin="round" stroke-dasharray="3 3" />
+      <rect x="7.5" y="8" width="17" height="17" fill="currentColor" fill-opacity="0.25"
+        stroke="currentColor" stroke-width="2.5" stroke-linejoin="round" />`,
+    lab: true,
+  },
+  {
+    slug: "isosceles-trapezoid",
+    part: "Trapezoids · Three",
     name: "The Isosceles Trapezoid",
     desc: "Slide the top base until legs, base angles and diagonals all match at once.",
     accent: "#ffd43b",
@@ -53,12 +65,24 @@ export const quadrilaterals: Lesson[] = [
     slug: "parallelogram-area",
     part: "Parallelograms · Two",
     name: "Area of a Parallelogram",
-    desc: "Slide the top side and the area holds still; cut off a corner to make a rectangle.",
+    desc: "Slide the top side and the area holds still: the corner cut off one end squares it into a rectangle.",
     accent: "#fb923c",
     icon: `<polygon points="4,25 20,25 28,8 12,8" fill="currentColor" fill-opacity="0.2"
       stroke="currentColor" stroke-width="2.5" stroke-linejoin="round" />
       <line x1="12" y1="8" x2="12" y2="25" stroke="currentColor" stroke-width="2"
         stroke-dasharray="3 3" />`,
+    lab: true,
+  },
+  {
+    slug: "parallelogram-diagonal-area",
+    part: "Parallelograms · Three",
+    name: "Area From the Diagonals",
+    desc: "Reshape a parallelogram and find its area in its two diagonals and the angle between them.",
+    accent: "#a78bfa",
+    icon: `<polygon points="4,25 20,25 28,8 12,8" fill="none" stroke="currentColor"
+      stroke-width="2.2" stroke-linejoin="round" />
+      <path d="M 4 25 L 28 8 M 20 25 L 12 8" stroke="currentColor" stroke-width="2" />
+      <path d="M 19.3 13.7 A 4 4 0 0 1 17.7 20.1" fill="none" stroke="currentColor" stroke-width="1.5" />`,
     lab: true,
   },
   {
@@ -77,7 +101,7 @@ export const quadrilaterals: Lesson[] = [
     slug: "rectangle-square",
     part: "Rectangles and Squares · One",
     name: "Rectangles and Squares",
-    desc: "Stretch a rectangle into a square, then find the square hiding between its midpoints.",
+    desc: "Stretch a rectangle, even into a square, and its two diagonals stay equal.",
     accent: "#22d3ee",
     icon: `<rect x="6" y="6" width="20" height="20" fill="none" stroke="currentColor"
       stroke-width="2.5" stroke-linejoin="round" />

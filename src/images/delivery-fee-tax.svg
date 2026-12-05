@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360">
+  <rect width="640" height="360" fill="#131a23"/>
+  <g fill="none" stroke="#8fa3b8" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M96 110 H136 M128 102 L136 110 L128 118 M244 110 H284 M276 102 L284 110 L276 118 M354 110 H394 M386 102 L394 110 L386 118 M502 110 H542 M534 102 L542 110 L534 118"/>
+    <path d="M96 260 H136 M128 252 L136 260 L128 268 M244 260 H284 M276 252 L284 260 L276 268 M354 260 H394 M386 252 L394 260 L386 268 M502 260 H542 M534 252 L542 260 L534 268"/>
+  </g>
+  <g fill="#2a3340" stroke="#0b0f14" stroke-width="5" stroke-linejoin="round">
+    <rect x="140" y="76" width="100" height="68" rx="10"/><rect x="398" y="76" width="100" height="68" rx="10"/>
+    <rect x="140" y="226" width="100" height="68" rx="10"/><rect x="398" y="226" width="100" height="68" rx="10"/>
+  </g>
+  <g fill="#f2c14e" fill-opacity="0.15" stroke="#f2c14e" stroke-width="4" stroke-dasharray="10 8">
+    <rect x="140" y="76" width="100" height="68" rx="10"/><rect x="398" y="76" width="100" height="68" rx="10"/>
+  </g>
+  <g font-family="system-ui, sans-serif" font-weight="700" text-anchor="middle">
+    <g font-size="26" fill="#eef4fb"><text x="190" y="119">+ 5</text><text x="448" y="119">× 1.1</text><text x="190" y="269">× 1.1</text><text x="448" y="269">+ 5</text></g>
+    <g font-size="16" fill="#8fa3b8"><text x="190" y="66">fee</text><text x="448" y="66">tax</text><text x="190" y="216">tax</text><text x="448" y="216">fee</text></g>
+    <g font-size="28" fill="#eef4fb"><text x="60" y="120">40</text><text x="319" y="120">45</text><text x="60" y="270">40</text><text x="319" y="270">44</text></g>
+    <text x="590" y="120" font-size="28" fill="#f2c14e">49.50</text>
+    <text x="590" y="270" font-size="28" fill="#8fa3b8">49</text>
+    <text x="320" y="340" font-size="22" fill="#8fa3b8">same two steps, other order, other price</text>
+  </g>
+</svg>

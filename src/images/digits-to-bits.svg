@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360">
+  <rect width="640" height="360" fill="#131a23"/>
+  <g stroke="#0b0f14" stroke-linejoin="round" stroke-linecap="round" stroke-width="6">
+    <rect x="130" y="50" width="380" height="96" rx="14" fill="#2a3340"/>
+    <rect x="150" y="66" width="340" height="64" rx="6" fill="#1c2633"/>
+  </g>
+  <text x="320" y="114" font-family="ui-monospace, monospace" font-weight="700" font-size="44" text-anchor="middle" fill="#f3ead8">123456789</text>
+  <path d="M320 160 V206 M306 192 L320 208 L334 192" fill="none" stroke="#8fa3b8" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+  <g fill="#5a6878" stroke="#0b0f14" stroke-linejoin="round" stroke-linecap="round" stroke-width="3"><rect x="48" y="226" width="17" height="40"/><rect x="65" y="226" width="17" height="40"/><rect x="82" y="226" width="17" height="40"/><rect x="99" y="226" width="17" height="40"/><rect x="116" y="226" width="17" height="40"/><rect x="133" y="226" width="17" height="40"/><rect x="150" y="226" width="17" height="40"/><rect x="167" y="226" width="17" height="40"/><rect x="184" y="226" width="17" height="40"/><rect x="201" y="226" width="17" height="40"/><rect x="218" y="226" width="17" height="40"/><rect x="235" y="226" width="17" height="40"/><rect x="252" y="226" width="17" height="40"/><rect x="269" y="226" width="17" height="40"/><rect x="286" y="226" width="17" height="40"/><rect x="303" y="226" width="17" height="40"/><rect x="320" y="226" width="17" height="40"/><rect x="337" y="226" width="17" height="40"/><rect x="354" y="226" width="17" height="40"/><rect x="371" y="226" width="17" height="40"/><rect x="388" y="226" width="17" height="40"/><rect x="405" y="226" width="17" height="40"/><rect x="422" y="226" width="17" height="40"/><rect x="439" y="226" width="17" height="40"/><rect x="456" y="226" width="17" height="40"/><rect x="473" y="226" width="17" height="40"/><rect x="490" y="226" width="17" height="40"/><rect x="507" y="226" width="17" height="40"/><rect x="524" y="226" width="17" height="40"/><rect x="541" y="226" width="17" height="40"/><rect x="558" y="226" width="17" height="40"/><rect x="575" y="226" width="17" height="40"/></g>
+  <rect x="48" y="226" width="510" height="40" fill="#f2c14e" fill-opacity="0.35"/>
+  <path d="M48 282 V294 H558 V282" fill="none" stroke="#f2c14e" stroke-width="4" stroke-dasharray="10 8" stroke-linejoin="round" stroke-linecap="round"/>
+  <text x="303" y="332" font-family="system-ui, sans-serif" font-weight="700" text-anchor="middle" font-size="30" fill="#f2c14e">30 bits</text>
+</svg>

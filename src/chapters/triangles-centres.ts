@@ -9,7 +9,7 @@ export const trianglesCentres: Lesson[] = [
     slug: "incircle",
     part: "Centres · One",
     name: "The Incircle",
-    desc: "Slide a point along an angle bisector, then watch three bisectors meet at the incenter.",
+    desc: "Reshape a triangle and see its three angle bisectors meet at the centre of its incircle.",
     accent: "#38d9a9",
     icon: `<polygon points="16,5 28,26 4,26" fill="none" stroke="currentColor"
       stroke-width="2.5" stroke-linejoin="round" />
@@ -83,7 +83,7 @@ export const trianglesCentres: Lesson[] = [
     slug: "isosceles-base-angles",
     part: "Congruence · Two",
     name: "Base Angles",
-    desc: "Slide the apex of an isosceles triangle and prove sides and base angles match together.",
+    desc: "Slide the apex of an isosceles triangle: equal sides and equal base angles always come together.",
     accent: "#f472b6",
     icon: `<polygon points="16,5 26,26 6,26" fill="none" stroke="currentColor"
       stroke-width="2.5" stroke-linejoin="round" />
@@ -105,6 +105,20 @@ export const trianglesCentres: Lesson[] = [
     lab: true,
   },
   {
+    slug: "equal-chords",
+    part: "Congruence · Four",
+    name: "Equal Chords, Equal Arcs",
+    desc: "Swing two equal chords round a circle and see them always cut off equal arcs.",
+    accent: "#f59f00",
+    icon: `<circle cx="16" cy="16" r="11.5" fill="none" stroke="currentColor" stroke-width="1.5" opacity="0.6" />
+      <path d="M 5.2 19.9 A 11.5 11.5 0 0 0 19.9 26.8 M 26.8 12.1 A 11.5 11.5 0 0 0 12.1 5.2" fill="none"
+        stroke="currentColor" stroke-width="3" stroke-linecap="round" />
+      <path d="M 5.2 19.9 L 19.9 26.8 M 26.8 12.1 L 12.1 5.2" fill="none" stroke="currentColor"
+        stroke-width="2" stroke-linecap="round" />
+      <circle cx="16" cy="16" r="1.8" fill="currentColor" />`,
+    lab: true,
+  },
+  {
     slug: "similarity-tests",
     part: "Similarity · One",
     name: "Three Tests for Similarity",
@@ -120,7 +134,7 @@ export const trianglesCentres: Lesson[] = [
     slug: "triangle-tests",
     part: "Matching · Three",
     name: "Every Test, One Triangle",
-    desc: "Shape one triangle and scroll through every congruence and similarity test, working or not.",
+    desc: "Shape one triangle and pick any congruence or similarity test, working or not.",
     accent: "#38d9a9",
     icon: `<polygon points="4,26 14,26 7,13" fill="none" stroke="currentColor"
       stroke-width="2.5" stroke-linejoin="round" />

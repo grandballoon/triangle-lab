@@ -1,10 +1,11 @@
 // Sets and membership. A rule picks out some of the numbers 1 to N: those
 // are the elements of a set S. The lesson writes S three ways — by
 // membership (x ∈ S), by listing its elements, and by set-builder notation —
-// and ends with the empty set and the size |S|.
+// all at once beside the numbers, with its size |S|. A rule nothing meets
+// gives the empty set.
 
 import { C, tint } from "../draw.ts";
-import { lesson, type Readout } from "../scene.ts";
+import { lesson, term } from "../scene.ts";
 import { divisors, isPrime } from "../kit/integers.ts";
 import musicScaleSetImage from "../../images/music-scale-pitch-set.svg";
 import shopFilterSetImage from "../../images/shop-filter-set-builder.svg";
@@ -48,26 +49,12 @@ export default lesson((s) => {
   };
 
   return {
-    steps: [
-      {
-        title: "A set and its elements",
-        text: "A set is a collection of distinct objects, called its elements. Here the objects are the whole numbers from 1 to $N$, and a rule picks some of them out to make a set $S$. We write $x \\in S$ when $x$ is an element of $S$ and $x \\notin S$ when it is not. With $S$ the even numbers up to 20, $6 \\in S$ and $7 \\notin S$. Every object is either in a set or not; there is no halfway.",
-      },
-      {
-        title: "Listing the elements",
-        text: "A small set can be written by listing its elements between braces: $S = \\{2, 4, 6, \\ldots, 20\\}$. A set is only its elements, so order and repeats do not matter: $\\{1, 2, 3\\}$, $\\{3, 1, 2\\}$ and $\\{1, 1, 2, 3\\}$ are the same set. Two sets are equal when they have exactly the same elements.",
-      },
-      {
-        title: "Set-builder notation",
-        text: "A rule can stand in for the list. $S = \\{x \\in U \\mid x \\text{ is even}\\}$ is read 'the set of $x$ in $U$ such that $x$ is even'. Before the bar is where $x$ comes from, here the universe $U = \\{1, 2, \\ldots, N\\}$; after it is the condition $x$ must meet. Change $N$ and the list changes, but the rule stays the same.",
-      },
-      {
-        title: "Size, and the empty set",
-        text: "The number of elements of a finite set is its size $|S|$: the 10 even numbers up to 20 give $|S| = 10$. A rule that nothing meets still makes a set, the empty set $\\emptyset = \\{\\}$, with $|\\emptyset| = 0$. No whole number has $x^2 = 2$, so $\\{x \\in U \\mid x^2 = 2\\} = \\emptyset$ for every $N$.",
-      },
-    ],
+    idea: {
+      title: "A set and its elements",
+      text: "A set is a collection of distinct objects, its elements: here a rule picks some of the numbers in $U = \\{1, 2, \\ldots, N\\}$, the gold ones, to make a set $S$, and $x \\in S$ says that $x$ is one of them, $x \\notin S$ that it is not. The same set can be written by listing its elements in braces, where order and repeats do not matter, or by set-builder notation, $\\{x \\in U \\mid \\text{condition}\\}$, read 'the set of $x$ in $U$ such that' the condition holds. Its size $|S|$ counts its elements, and a rule that nothing meets, such as $x^2 = 2$, still makes a set: the empty set $\\emptyset$, with $|\\emptyset| = 0$.",
+    },
 
-    draw(g, f) {
+    draw(g) {
       const N = size.value;
       const inS = members();
       const pass = TEST[rule.value];
@@ -80,7 +67,7 @@ export default lesson((s) => {
           { x: -1.0, y: 3.8 },
           { x: -7.7, y: 3.8 },
         ],
-        { color: C.dim, width: 1.5 },
+        { color: C.dim, width: 1.5, term: "universe" },
       );
       g.label({ x: -7.4, y: 3.4 }, "U", { color: C.dim, size: 16, bold: true, align: "left" });
       for (let x = 1; x <= N; x++) {
@@ -88,12 +75,12 @@ export default lesson((s) => {
         const row = Math.floor((x - 1) / 6);
         const at = { x: -6.95 + col * 1.05, y: 2.75 - row * 1.15 };
         const yes = pass(x);
-        g.circle(at, 0.42, { color: yes ? GOLD : C.faint, fill: yes ? tint(GOLD, 0.22) : undefined, width: yes ? 2 : 1 });
+        g.circle(at, 0.42, { color: yes ? GOLD : C.faint, fill: yes ? tint(GOLD, 0.22) : undefined, width: yes ? 2 : 1, term: yes ? "members" : undefined });
         g.label(at, String(x), { color: yes ? GOLD : C.dim, size: 15, bold: true });
       }
 
-      const line = (row: number, text: string, color: string, size = 17, alpha = 1): void => {
-        g.label({ x: -0.2, y: 3.4 - row * 0.95 }, text, { color, size, bold: true, align: "left", alpha });
+      const line = (row: number, text: string, color: string, size = 17): void => {
+        g.label({ x: -0.2, y: 3.4 - row * 0.95 }, text, { color, size, bold: true, align: "left" });
       };
       const [plain] = SAYS[rule.value];
       // A member to show, and the first non-member after it (7 after 6 for the even numbers).
@@ -101,40 +88,28 @@ export default lesson((s) => {
       const numbers = Array.from({ length: N }, (_, i) => i + 1);
       const outside = numbers.find((x) => !pass(x) && x > (member ?? 0)) ?? numbers.find((x) => !pass(x));
 
-      if (f.step === 0) {
-        line(0, "S = the numbers in U", C.ink, 17);
-        line(0.7, `where ${plain}`, C.ink, 17);
-        if (member !== undefined) line(2, `${member} ∈ S`, GOLD, 22, f.at(0));
-        if (outside !== undefined) line(3, `${outside} ∉ S`, C.dim, 22, f.at(0));
-        return;
-      }
-      if (f.step === 1) {
-        line(0, `S = ${roster(inS, 8, "…")}`, GOLD, 17);
-        line(1.3, "{1, 2, 3} = {3, 1, 2}", C.ink, 17, f.at(1));
-        line(2.1, "= {1, 1, 2, 3}", C.ink, 17, f.at(1));
-        line(3.1, "order and repeats don't matter", C.dim, 14, f.at(1));
-        return;
-      }
-      if (f.step === 2) {
-        line(0, `S = {x ∈ U | ${plain}}`, GOLD, 18);
-        line(1.1, "the set of x in U", C.dim, 15, f.at(2));
-        line(1.8, `such that ${plain}`, C.dim, 15, f.at(2));
-        line(3, `= ${roster(inS, 8, "…")}`, C.ink, 16, f.at(2));
-        return;
-      }
-      line(0, `|U| = ${N}`, C.ink, 18);
-      line(1, `|S| = ${inS.length}`, GOLD, 22);
-      if (inS.length === 0) line(2.2, "S = ∅, the empty set", GOLD, 18, f.at(3));
+      line(0, `S = {x ∈ U | ${plain}}`, GOLD, 18);
+      line(1, `= ${roster(inS, 8, "…")}`, C.ink, 16);
+      const facts = [member !== undefined ? `${member} ∈ S` : "", outside !== undefined ? `${outside} ∉ S` : ""].filter(Boolean).join("    ");
+      line(2.2, facts, C.ink, 20);
+      g.label({ x: -0.2, y: 3.4 - 3.4 * 0.95 }, inS.length === 0 ? "|S| = 0: S = ∅, the empty set" : `|S| = ${inS.length}`, {
+        color: GOLD,
+        size: 18,
+        bold: true,
+        align: "left",
+        term: "members",
+      });
     },
 
-    readout(f) {
+    readout() {
       const inS = members();
       const [, tex] = SAYS[rule.value];
       const list = inS.length === 0 ? "\\emptyset" : `\\{${inS.slice(0, 10).join(", ")}${inS.length > 10 ? ", \\ldots" : ""}\\}`;
-      const rows: Readout[] = [{ label: "Rule", tex: `S = \\{x \\in U \\mid ${tex}\\}` }];
-      if (f.step >= 1) rows.push({ label: "Listed", tex: `S = ${list}`, tone: "good" });
-      if (f.step >= 3) rows.push({ label: "Size", tex: `|S| = ${inS.length}`, tone: inS.length === 0 ? "warn" : "good" });
-      return rows;
+      return [
+        { label: "Rule", tex: `S = \\{x \\in ${term("universe", "U")} \\mid ${tex}\\}` },
+        { label: "Listed", tex: `S = ${list}` },
+        { label: "Size", tex: `|S| = ${term("members", `${inS.length}`)}` },
+      ];
     },
 
     likes: [

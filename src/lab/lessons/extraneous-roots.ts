@@ -2,7 +2,8 @@
 // the quadratic that results. But the squared equation is just as true where
 // −√(x + p) = x + q: squaring has let in the lower half of the sideways
 // parabola y² = x + p, and any root found there does not solve the original.
-// Every root must be put back to be checked.
+// Every root must be put back to be checked. The finished figure draws both
+// halves of the parabola and marks each root as genuine or extraneous.
 
 import { C } from "../draw.ts";
 import { fmt, type Vec } from "../geo.ts";
@@ -28,30 +29,16 @@ export default lesson((s) => {
   };
 
   return {
-    steps: [
-      {
-        title: "A root and a line",
-        text: "Solve $\\sqrt{x + p} = x + q$. The left side is the curve, the right side the line, and a solution is an $x$ where they meet. Move the sliders and count the meetings.",
-      },
-      {
-        title: "Square both sides",
-        text: "To be rid of the root, square: $x + p = (x + q)^2$, which rearranges to the quadratic $x^2 + (2q - 1)x + q^2 - p = 0$. Solve it by factoring or the formula.",
-      },
-      {
-        title: "Squaring lets in the mirror image",
-        text: "The squared equation cannot tell $\\sqrt{x + p}$ from $-\\sqrt{x + p}$, so its solutions are where the line meets the whole sideways parabola, lower half included. A root found on the lower half is extraneous: it solves the squared equation but not the original.",
-      },
-      {
-        title: "Always check",
-        text: "So put every root back into the original equation and keep only those that work; $\\sqrt{\\ }$ means the positive root. The same care applies when you multiply through by an expression in $x$: a root that makes it zero must be thrown out.",
-      },
-    ],
+    idea: {
+      title: "Extraneous roots",
+      text: "A solution of $\\sqrt{x + p} = x + q$ is an $x$ where the cyan curve meets the orange line. Squaring both sides gives the quadratic $x + p = (x + q)^2$, which cannot tell $\\sqrt{x + p}$ from $-\\sqrt{x + p}$: its roots are where the line meets the whole sideways parabola, the dashed lower half included. A root on the lower half, crossed out in red, is extraneous: it solves the squared equation but not the original, so every root is put back and checked.",
+    },
 
-    draw(g, f) {
+    draw(g) {
       const [P, Q] = [p.value, q.value];
       plane(g);
       plot(g, PLANE, (x) => Math.sqrt(x + P), { color: CURVE, from: -P });
-      if (f.at(2) > 0) plot(g, PLANE, (x) => -Math.sqrt(x + P), { color: CURVE, dash: [8, 6], width: 2, alpha: f.at(2), from: -P });
+      plot(g, PLANE, (x) => -Math.sqrt(x + P), { color: CURVE, dash: [8, 6], width: 2, from: -P });
       g.line({ x: 0, y: Q }, { x: 1, y: 1 + Q }, { color: LINE });
       g.point({ x: -P, y: 0 }, { color: CURVE, r: 5 });
 
@@ -60,33 +47,24 @@ export default lesson((s) => {
         if (genuine) {
           g.point(at, { color: GOOD, r: 8 });
           g.label(at, `x = ${fmt(x, 3)}`.replace("-", "−"), { color: GOOD, size: 14, bold: true, dx: 14, dy: 16, align: "left" });
-        } else if (f.at(2) > 0) {
-          g.circle(at, g.px(9), { color: BAD, width: 3, alpha: f.at(2) });
-          g.segment({ x: at.x - g.px(6), y: at.y - g.px(6) }, { x: at.x + g.px(6), y: at.y + g.px(6) }, { color: BAD, width: 3, alpha: f.at(2) });
-          g.label(at, `x = ${fmt(x, 3)}: extraneous`.replace("-", "−"), { color: BAD, size: 14, dx: 16, dy: -16, align: "left", alpha: f.at(2) });
+        } else {
+          g.circle(at, g.px(9), { color: BAD, width: 3 });
+          g.segment({ x: at.x - g.px(6), y: at.y - g.px(6) }, { x: at.x + g.px(6), y: at.y + g.px(6) }, { color: BAD, width: 3 });
+          g.label(at, `x = ${fmt(x, 3)}: extraneous`.replace("-", "−"), { color: BAD, size: 14, dx: 16, dy: -16, align: "left" });
         }
       }
       g.label({ x: -7.7, y: 4.5 }, `√(x + ${P}) = x ${Q < 0 ? "−" : "+"} ${fmt(Math.abs(Q))}`, { color: C.ink, size: 20, bold: true, align: "left" });
     },
 
-    readout(f) {
+    readout() {
       const [P, Q] = [p.value, q.value];
       const found = candidates();
       const rows: Readout[] = [
-        { label: "Equation", tex: `\\sqrt{x + ${P}} = x ${Q < 0 ? "-" : "+"} ${fmt(Math.abs(Q))}` },
+        { label: "Squared", tex: `x + ${P} = (x ${Q < 0 ? "-" : "+"} ${fmt(Math.abs(Q))})^2` },
+        { label: "As a quadratic", tex: `${texQuadratic(1, 2 * Q - 1, Q * Q - P)} = 0` },
       ];
-      if (f.step === 0) {
-        rows.push({ label: "Meetings", tex: String(found.filter((r) => r.genuine).length) });
-        return rows;
-      }
-      rows.push({ label: "Squared", tex: `x + ${P} = (x ${Q < 0 ? "-" : "+"} ${fmt(Math.abs(Q))})^2` });
-      rows.push({ label: "As a quadratic", tex: `${texQuadratic(1, 2 * Q - 1, Q * Q - P)} = 0` });
       if (found.length === 0) {
         rows.push({ label: "Roots", tex: "\\text{none real}", tone: "dim" });
-        return rows;
-      }
-      if (f.step === 1) {
-        rows.push({ label: "Roots", tex: `x = ${found.map((r) => fmt(r.x, 3)).join(",\\ ")}` });
         return rows;
       }
       for (const { x, genuine } of found) {

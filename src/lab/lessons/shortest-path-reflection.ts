@@ -1,11 +1,13 @@
 // The shortest path from A to a line and on to B, with A and B on the same
 // side. Reflecting B in the line turns every such path into a path from A to
 // the mirror image B′ of the same length, and the shortest of those is the
-// straight segment — which meets the line at equal angles.
+// straight segment — which meets the line at equal angles. The finished figure
+// shows the reflection, the straight segment AB′ and the shortest path through
+// P*, beside the reader's own path through P for comparison.
 
 import { C } from "../draw.ts";
 import { angleAt, dist, fmt, inBox, lineLine, onSegment, project, reflect, toDeg, vec } from "../geo.ts";
-import { lesson } from "../scene.ts";
+import { lesson, term } from "../scene.ts";
 import mirrorHalfHeightImage from "../../images/mirror-half-height.svg";
 import poolBankShotImage from "../../images/pool-bank-shot.svg";
 
@@ -16,7 +18,6 @@ const EAST = vec(7.6, LINE_Y);
 const above = inBox(-7, 7, LINE_Y + 0.6, LINE_Y + 3.8);
 
 const EQUAL_DEG = 0.5;
-const INCOMING = C.gold;
 const OUTGOING = C.blue;
 const BEST = C.green;
 
@@ -31,28 +32,11 @@ export default lesson((s) => {
   s.button("Jump to the best point", () => P.set(best()));
 
   return {
-    steps: [
-      {
-        title: "Touch the line on the way",
-        text: "Travel from $A$ to the line, then on to $B$. Drag $P$ along the line and watch $AP + PB$. Where is it smallest, and what happens to the two angles there?",
-      },
-      {
-        title: "Mirror B in the line",
-        text: "Reflect $B$ in the line to get $B'$. The line is the perpendicular bisector of $BB'$, so every point on it is equally far from both: $PB = PB'$ wherever $P$ is.",
-      },
-      {
-        title: "Same length, new path",
-        text: "So $AP + PB = AP + PB'$: each trip to $B$ is as long as a trip to $B'$. By the triangle inequality $AP + PB' \\ge AB'$, with equality only when $P$ lies on segment $AB'$.",
-      },
-      {
-        title: "The best point",
-        text: "$A$ and $B'$ are on opposite sides of the line, so segment $AB'$ crosses it at one point $P^*$. That is the best place to touch, and the shortest trip has length $AB'$.",
-      },
-      {
-        title: "Equal angles",
-        text: "At $P^*$ the angle $AP^*$ makes with the line equals its vertical angle below, and reflection copies that angle onto the one $P^*B$ makes. The shortest path arrives and leaves at equal angles, like light off a mirror.",
-      },
-    ],
+    idea: {
+      title: "The shortest detour",
+      text: "The line is the perpendicular bisector of $BB'$, so every point $P$ on it is equally far from $B$ and its mirror image $B'$, and each trip $AP + PB$ is as long as $AP + PB'$. By the triangle inequality that is at least $AB'$, with equality only where segment $AB'$ crosses the line, at $P^*$. So the shortest trip from $A$ to the line and on to $B$ touches at $P^*$, has length $AB'$, and arrives and leaves at equal angles, like light off a mirror: the green angles match.",
+    },
+
     likes: [
       {
         title: "Fetching water on the way to a friend's",
@@ -86,48 +70,32 @@ export default lesson((s) => {
       },
     ],
 
-    draw(g, f) {
+    draw(g) {
       const Bi = image();
       const best_ = best();
       const foot = project(B, WEST, EAST);
-      const in_ = toDeg(angleAt(A, P, WEST));
-      const out = toDeg(angleAt(B, P, EAST));
-      const equal = Math.abs(in_ - out) < EQUAL_DEG;
 
       g.segment(WEST, EAST, { color: C.ink, width: 4 });
 
-      if (f.at(1) > 0) {
-        const alpha = f.at(1);
-        g.segment(B, Bi, { color: C.dim, width: 2, dash: [5, 5], alpha });
-        g.angle(B, foot, EAST, { color: C.dim, r: 16, width: 2, alpha });
-        g.ticks(B, foot, 2, { color: C.dim, alpha });
-        g.ticks(foot, Bi, 2, { color: C.dim, alpha });
-        g.segment(P, Bi, { color: OUTGOING, width: 2.5, dash: [8, 6], alpha });
-        g.ticks(P, B, 1, { color: OUTGOING, alpha });
-        g.ticks(P, Bi, 1, { color: OUTGOING, alpha });
-        g.point(Bi, { label: "B′", color: OUTGOING, alpha });
-      }
-      if (f.at(2) > 0) {
-        g.segment(A, Bi, { color: BEST, width: 2.5, dash: [3, 5], alpha: f.at(2) });
-      }
-      if (f.at(4) > 0) {
-        const alpha = f.at(4);
-        g.path([A, best_, B], { color: BEST, width: 2.5, alpha });
-        g.angle(A, best_, WEST, { color: BEST, fill: true, r: 40, arcs: 2, alpha });
-        g.angle(Bi, best_, EAST, { color: BEST, fill: true, r: 40, arcs: 2, alpha });
-        g.angle(B, best_, EAST, { color: BEST, fill: true, r: 40, arcs: 2, alpha });
-      }
-      if (f.at(3) > 0) {
-        g.point(best_, { color: BEST, r: 6, alpha: f.at(3) });
-        g.label(best_, "P*", { color: BEST, dx: -14, dy: -16, alpha: f.at(3) });
-      }
+      g.segment(B, Bi, { color: C.dim, width: 2, dash: [5, 5] });
+      g.angle(B, foot, EAST, { color: C.dim, r: 16, width: 2 });
+      g.ticks(B, foot, 2, { color: C.dim });
+      g.ticks(foot, Bi, 2, { color: C.dim });
+      g.segment(P, Bi, { color: OUTGOING, width: 2.5, dash: [8, 6] });
+      g.ticks(P, B, 1, { color: OUTGOING });
+      g.ticks(P, Bi, 1, { color: OUTGOING });
+      g.point(Bi, { label: "B′", color: OUTGOING });
 
-      g.segment(A, P, { color: g.accent });
-      g.segment(P, B, { color: g.accent });
-      if (f.step < 4) {
-        g.angle(A, P, WEST, { color: equal ? BEST : INCOMING, fill: true, r: 30, label: true });
-        g.angle(B, P, EAST, { color: equal ? BEST : OUTGOING, fill: true, r: 30, label: true });
-      }
+      g.segment(best_, Bi, { color: BEST, width: 2.5, dash: [3, 5] });
+      g.path([A, best_, B], { color: BEST, width: 2.5, term: "best" });
+      g.angle(A, best_, WEST, { color: BEST, fill: true, r: 40, arcs: 2, label: true });
+      g.angle(Bi, best_, EAST, { color: BEST, fill: true, r: 40, arcs: 2 });
+      g.angle(B, best_, EAST, { color: BEST, fill: true, r: 40, arcs: 2, label: true });
+      g.point(best_, { color: BEST, r: 6 });
+      g.label(best_, "P*", { color: BEST, dx: -14, dy: -16 });
+
+      g.segment(A, P, { color: g.accent, term: "yours" });
+      g.segment(P, B, { color: g.accent, term: "yours" });
     },
 
     readout() {
@@ -136,23 +104,27 @@ export default lesson((s) => {
       const pb = dist(P, B);
       const shortest = dist(A, Bi);
       const extra = ap + pb - shortest;
-      const in_ = toDeg(angleAt(A, P, WEST));
-      const out = toDeg(angleAt(B, P, EAST));
+      const star = best();
+      const in_ = toDeg(angleAt(A, star, WEST));
+      const out = toDeg(angleAt(B, star, EAST));
       return [
-        { label: "Your path", tex: `AP + PB = ${fmt(ap, 2)} + ${fmt(pb, 2)} = ${fmt(ap + pb, 2)}` },
+        { label: "The path through $P$", tex: `AP + PB = ${fmt(ap, 2)} + ${fmt(pb, 2)} = ${term("yours", fmt(ap + pb, 2))}` },
         { label: "Reflection keeps length", tex: `PB = ${fmt(pb, 2)},\\quad PB' = ${fmt(dist(P, Bi), 2)}`, tone: "good" },
-        { label: "Straight to the image", tex: `AB' = ${fmt(shortest, 2)}` },
         {
           label: "Extra distance",
           tex: `AP + PB - AB' = ${fmt(extra, 2)}`,
           tone: extra < 0.005 ? "good" : "plain",
         },
         {
-          label: "Angles with the line",
+          label: "Angles with the line at $P^*$",
           tex: `${fmt(in_)}^\\circ \\text{ in},\\quad ${fmt(out)}^\\circ \\text{ out}`,
           tone: Math.abs(in_ - out) < EQUAL_DEG ? "good" : "plain",
         },
       ];
+    },
+
+    key() {
+      return { label: "The shortest trip", tex: `AP^* + P^*B = AB' = ${term("best", fmt(dist(A, image()), 2))}` };
     },
   };
 });

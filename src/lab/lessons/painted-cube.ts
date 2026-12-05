@@ -1,7 +1,7 @@
-// An n × n × n cube is painted on the outside and sawn into unit blocks. How
-// many blocks carry three, two, one or no painted faces? The blocks are sorted
-// by where they sit — corner, edge, face, inside — and the four counts fill
-// the cube exactly.
+// An n × n × n cube is painted on the outside and sawn into unit blocks,
+// which can be pulled apart. The blocks carrying three, two, one or no
+// painted faces are the corners, edges, faces and inside, each picked out by
+// a chip, and the four counts fill the cube exactly.
 
 import { C, tint } from "../draw.ts";
 import { lesson, type Readout } from "../scene.ts";
@@ -54,20 +54,10 @@ export default lesson((s) => {
   const highlight = s.choice("Show blocks with", CLASSES);
 
   return {
-    steps: [
-      {
-        title: "Paint it, then cut it",
-        text: "A cube of edge $n$ is painted all over and sawn into $n^3$ unit blocks. Choose $n$, pull the blocks apart, and use the chips to pick out the blocks with 3, 2, 1 or 0 painted faces. Can you predict each count?",
-      },
-      {
-        title: "Corners, edges, faces",
-        text: "Three painted faces: only the $8$ corners. Two: blocks along an edge but not at its ends, $n - 2$ on each of $12$ edges. One: blocks inside a face, an $(n-2) \\times (n-2)$ square on each of $6$ faces.",
-      },
-      {
-        title: "Peel off the shell",
-        text: "Strip away every block that touches the outside and a smaller cube of edge $n - 2$ is left, with no paint at all: $(n-2)^3$ blocks. Together the four counts must account for all $n^3$ blocks.",
-      },
-    ],
+    idea: {
+      title: "Counting the painted faces",
+      text: "A cube of edge $n$ is painted all over and sawn into $n^3$ unit blocks, and where a block sits decides how much paint it carries. The $8$ corners have three painted faces; the $n - 2$ blocks along each of the $12$ edges have two; the $(n-2) \\times (n-2)$ square inside each of the $6$ faces has one; and the cube of edge $n - 2$ left inside has none. Together the four counts fill the cube: $8 + 12(n-2) + 6(n-2)^2 + (n-2)^3 = n^3$.",
+    },
     likes: [
       {
         title: "A Rubik's cube",

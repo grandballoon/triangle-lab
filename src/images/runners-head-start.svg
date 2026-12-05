@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360">
+  <rect width="640" height="360" fill="#131a23"/>
+  <rect y="160" width="640" height="130" fill="#b5523b"/>
+  <path d="M0 160 H640 M0 225 H640 M0 290 H640" stroke="#f3ead8" stroke-width="4"/>
+  <path d="M180 80 V290 M430 80 V225" stroke="#f2c14e" stroke-width="3" stroke-dasharray="8 8"/>
+  <path d="M430 172 l8 -40 M436 140 l-18 12 M436 140 l18 14 l8 -10 M430 172 l-18 20 l-12 -6 M430 172 l16 22 l-4 22" fill="none" stroke="#0b0f14" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M430 172 l8 -40 M436 140 l-18 12 M436 140 l18 14 l8 -10 M430 172 l-18 20 l-12 -6 M430 172 l16 22 l-4 22" fill="none" stroke="#5fb0e8" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="442" cy="118" r="12" fill="#5fb0e8" stroke="#0b0f14" stroke-width="5"/>
+  <path d="M180 237 l8 -40 M186 205 l-18 12 M186 205 l18 14 l8 -10 M180 237 l-18 20 l-12 -6 M180 237 l16 22 l-4 22" fill="none" stroke="#0b0f14" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M180 237 l8 -40 M186 205 l-18 12 M186 205 l18 14 l8 -10 M180 237 l-18 20 l-12 -6 M180 237 l16 22 l-4 22" fill="none" stroke="#7cc47f" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="192" cy="183" r="12" fill="#7cc47f" stroke="#0b0f14" stroke-width="5"/>
+  <path d="M180 80 H430" stroke="#f2c14e" stroke-width="5" stroke-linecap="round"/>
+  <path d="M180 70 V90 M430 70 V90" stroke="#f2c14e" stroke-width="5" stroke-linecap="round"/>
+  <text x="305" y="62" font-family="system-ui, sans-serif" font-weight="700" font-size="28" text-anchor="middle" fill="#f2c14e">50 m, always</text>
+  <g stroke="#8fa3b8" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="M200 322 H270 M258 312 L270 322 L258 332 M450 322 H520 M508 312 L520 322 L508 332"/></g>
+  <g font-family="system-ui, sans-serif" font-weight="700" font-size="20" fill="#8fa3b8"><text x="284" y="329">4 m/s</text><text x="534" y="329">4 m/s</text></g>
+</svg>

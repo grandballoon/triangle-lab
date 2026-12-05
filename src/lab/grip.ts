@@ -49,8 +49,9 @@ export function drawGrip(ctx: CanvasRenderingContext2D, g: Draw, h: Handle): voi
   if (h.label) g.label(h, h.label, { color, dx: 18, dy: 18, bold: true });
 }
 
-/** A slider's track, filled up to its knob, and its label and value. */
+/** A slider's track, filled up to its knob, and its label and value; nothing for a frozen one, which has no say in the figure. */
 export function drawSlider(g: Draw, s: Slider): void {
+  if (!s.knob.enabled) return;
   const color = g.accent;
   const active = s.knob.grabbed || s.knob.hover;
   g.segment(s.a, s.b, { color: C.faint, width: 6 });

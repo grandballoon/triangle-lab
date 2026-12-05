@@ -71,11 +71,18 @@ export function plane(g: Draw, o: { every?: number } = {}): void {
   g.label({ x: 0, y: ymax }, "imaginary", { color: C.dim, size: 13, dx: 10, dy: -14, align: "left" });
 }
 
-/** An arrow from the origin (or `from`) to z, with z's value written at its tip. */
-export function vector(g: Draw, z: Cx, o: { color: string; from?: Cx; label?: string; alpha?: number; dash?: number[] }): void {
+/**
+ * An arrow from the origin (or `from`) to z, with z's value written at its
+ * tip. `term` names the formula term the arrow shows.
+ */
+export function vector(
+  g: Draw,
+  z: Cx,
+  o: { color: string; from?: Cx; label?: string; alpha?: number; dash?: number[]; term?: string },
+): void {
   const from = o.from ?? cx(0, 0);
   const tip = plus(from, z);
-  if (size(z) > 1e-9) g.arrow(from, tip, { color: o.color, width: 3, alpha: o.alpha, dash: o.dash });
+  if (size(z) > 1e-9) g.arrow(from, tip, { color: o.color, width: 3, alpha: o.alpha, dash: o.dash, term: o.term });
   if (o.label !== undefined) {
     // Keep the label on the stage even when the arrow runs off it, and write
     // it towards the middle when the tip is near a side.

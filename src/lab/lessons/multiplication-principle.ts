@@ -1,11 +1,11 @@
-// The multiplication principle. Choices made in stages, where each first
-// choice leaves the same number of second choices, multiply: a tree of
-// shirts and trousers ends in a × b leaves, the cells of an a by b grid.
-// Each further stage multiplies again; a choice of one thing or another adds.
+// The multiplication principle. Choices made in stages, where each choice
+// leaves the same number of options at the next stage, multiply: the finished
+// figure is a tree of shirts, trousers and hats ending in a × b × c leaves,
+// one for each outfit.
 
-import { C, tint } from "../draw.ts";
+import { C } from "../draw.ts";
 import type { Vec } from "../geo.ts";
-import { lesson, type Readout } from "../scene.ts";
+import { lesson, term } from "../scene.ts";
 import licencePlateCountImage from "../../images/licence-plate-count.svg";
 import dialLockCombinationsImage from "../../images/dial-lock-combinations.svg";
 
@@ -25,139 +25,56 @@ export default lesson((s) => {
   const c = s.slider({ label: "hats", at: { x: 0, y: -4.3 }, width: 2.8, min: 1, max: 3, value: 2, step: 1 });
 
   return {
-    steps: [
-      {
-        title: "A tree of choices",
-        text: "An outfit is chosen in stages: first a shirt, then trousers. Each of the $a$ shirts branches into the same $b$ pairs of trousers, so the tree ends in $a \\times b$ leaves, one for each outfit. With 3 shirts and 2 pairs of trousers there are $3 \\times 2 = 6$ outfits.",
-      },
-      {
-        title: "A grid of pairs",
-        text: "Put the shirts down the side and the trousers along the top, and each outfit is one cell of an $a$ by $b$ grid. When every first choice leaves the same number of second choices, the counts multiply. This is the multiplication principle.",
-      },
-      {
-        title: "More stages",
-        text: "Add a hat and every leaf of the tree sprouts $c$ new branches, so there are $a \\times b \\times c$ outfits: 3 shirts, 2 pairs of trousers and 2 hats make 12. However many stages there are, multiply the number of options at each, as long as that number does not depend on the earlier choices.",
-      },
-      {
-        title: "And multiplies, or adds",
-        text: "Picking a shirt and a pair of trousers multiplies, $a \\times b$. Picking one garment, a shirt or a pair of trousers, adds, $a + b$, since each pick is one or the other and never both. From 4 starters and 5 mains there are $4 \\times 5 = 20$ two-course meals, but only $4 + 5 = 9$ single dishes.",
-      },
-    ],
-
-    draw(g, f) {
-      const [A, B, H] = [a.value, b.value, c.value];
-
-      if (f.step === 0 || f.step === 2) {
-        // Leaves spread evenly down the stage; each parent sits at the middle of its children.
-        const counts = f.step === 0 ? [A, B] : [A, B, H];
-        const colors = [SHIRT, TROUSERS, HAT];
-        const names = ["shirt", "trousers", "hat"];
-        const leaves = counts.reduce((p, q) => p * q, 1);
-        const gap = (TOP - BOTTOM) / leaves;
-        let level: Vec[] = Array.from({ length: leaves }, (_, i) => ({ x: LEVEL_X[counts.length], y: TOP - gap * (i + 0.5) }));
-        const levels: Vec[][] = [level];
-        for (let d = counts.length - 1; d >= 0; d--) {
-          const k = counts[d];
-          level = Array.from({ length: level.length / k }, (_, i) => {
-            const kids = level.slice(i * k, i * k + k);
-            return { x: LEVEL_X[d], y: kids.reduce((t, p) => t + p.y, 0) / k };
-          });
-          levels.unshift(level);
-        }
-        for (let d = 0; d < counts.length; d++) {
-          const k = counts[d];
-          const fresh = f.step === 2 && d === 2 ? f.at(2) : 1;
-          levels[d].forEach((p, i) => {
-            for (let j = 0; j < k; j++) g.segment(p, levels[d + 1][i * k + j], { color: colors[d], width: 2, alpha: fresh });
-          });
-          g.label({ x: LEVEL_X[d + 1], y: 4.4 }, names[d], { color: colors[d], size: 14, bold: true, alpha: fresh });
-        }
-        levels.forEach((pts, d) => {
-          const r = d === 0 ? 6 : Math.max(2.5, Math.min(6, gap * 14));
-          const color = d === 0 ? C.ink : colors[d - 1];
-          for (const p of pts) g.point(p, { color: d === counts.length ? GOLD : color, r });
-        });
-        const product = counts.join(" × ");
-        g.label({ x: LEVEL_X[counts.length] + 1.2, y: 0.6 }, `${product} =`, { color: C.ink, size: 18, bold: true, align: "left" });
-        g.label({ x: LEVEL_X[counts.length] + 1.2, y: -0.3 }, `${leaves} outfits`, { color: GOLD, size: 20, bold: true, align: "left" });
-        return;
-      }
-
-      if (f.step === 1) {
-        const size = Math.min(1.25, 5.6 / Math.max(A, B));
-        const x0 = -2 - (B * size) / 2;
-        const y0 = 2.9;
-        for (let j = 0; j < B; j++) {
-          g.point({ x: x0 + (j + 0.5) * size, y: y0 + 0.55 }, { color: TROUSERS, r: 6 });
-          g.label({ x: x0 + (j + 0.5) * size, y: y0 + 0.55 }, `${j + 1}`, { color: TROUSERS, size: 13, bold: true, dy: 14 });
-        }
-        for (let i = 0; i < A; i++) {
-          g.point({ x: x0 - 0.55, y: y0 - (i + 0.5) * size }, { color: SHIRT, r: 6 });
-          g.label({ x: x0 - 0.55, y: y0 - (i + 0.5) * size }, `${i + 1}`, { color: SHIRT, size: 13, bold: true, dx: -16 });
-        }
-        for (let i = 0; i < A; i++) {
-          for (let j = 0; j < B; j++) {
-            const n = i * B + j;
-            const show = Math.min(1, Math.max(0, f.at(1) * A * B - n + 1));
-            const p = { x: x0 + j * size, y: y0 - i * size };
-            g.polygon([p, { x: p.x + size, y: p.y }, { x: p.x + size, y: p.y - size }, { x: p.x, y: p.y - size }], {
-              color: GOLD,
-              fill: tint(GOLD, 0.14),
-              width: 2,
-              alpha: show,
-            });
-            g.label({ x: p.x + size / 2, y: p.y - size / 2 }, `${i + 1}, ${j + 1}`, { color: C.ink, size: 13, bold: true, alpha: show });
-          }
-        }
-        g.label({ x: x0 + (B * size) / 2, y: y0 + 1.25 }, "trousers", { color: TROUSERS, size: 14, bold: true });
-        g.label({ x: x0 - 1.2, y: y0 - (A * size) / 2 }, "shirts", { color: SHIRT, size: 14, bold: true, align: "right" });
-        g.label({ x: 4.2, y: 0.6 }, `${A} rows × ${B} columns`, { color: C.ink, size: 17, bold: true });
-        g.label({ x: 4.2, y: -0.3 }, `= ${A * B} outfits`, { color: GOLD, size: 20, bold: true });
-        return;
-      }
-
-      // And against or: a grid of pairs beside a single row of garments.
-      const size = Math.min(0.8, 4.4 / Math.max(A, B));
-      const x0 = -6.6;
-      const y0 = 2.6;
-      for (let i = 0; i < A; i++) {
-        for (let j = 0; j < B; j++) {
-          const p = { x: x0 + j * size, y: y0 - i * size };
-          g.polygon([p, { x: p.x + size, y: p.y }, { x: p.x + size, y: p.y - size }, { x: p.x, y: p.y - size }], {
-            color: GOLD,
-            fill: tint(GOLD, 0.14),
-            width: 2,
-          });
-          g.point({ x: p.x + size * 0.35, y: p.y - size / 2 }, { color: SHIRT, r: 4 });
-          g.point({ x: p.x + size * 0.65, y: p.y - size / 2 }, { color: TROUSERS, r: 4 });
-        }
-      }
-      g.label({ x: x0 + (B * size) / 2, y: y0 + 0.6 }, "a shirt and trousers", { color: C.ink, size: 14, bold: true });
-      g.label({ x: x0 + (B * size) / 2, y: y0 - A * size - 0.6 }, `${A} × ${B} = ${A * B}`, { color: GOLD, size: 20, bold: true });
-
-      const items = A + B;
-      const step = Math.min(0.8, 6.4 / items);
-      const left = 2.6 - ((items - 1) * step) / 2;
-      for (let i = 0; i < items; i++) {
-        const color = i < A ? SHIRT : TROUSERS;
-        g.point({ x: left + i * step, y: 1.4 }, { color, r: 8, alpha: f.at(3) });
-      }
-      g.label({ x: 2.6, y: 2.6 }, "a shirt or trousers", { color: C.ink, size: 14, bold: true, alpha: f.at(3) });
-      g.label({ x: 2.6, y: 0.2 }, `${A} + ${B} = ${items}`, { color: GOLD, size: 20, bold: true, alpha: f.at(3) });
+    idea: {
+      title: "The multiplication principle",
+      text: "An outfit is chosen in stages: a shirt, then trousers, then a hat. Each of the $a$ shirts branches into the same $b$ pairs of trousers, and each of those into the same $c$ hats, so the tree ends in $a \\times b \\times c$ gold leaves, one for each outfit. When every choice leaves the same number of options at the next stage, the counts at each stage multiply.",
     },
 
-    readout(f) {
-      const [A, B, H] = [a.value, b.value, c.value];
-      const rows: Readout[] = [];
-      if (f.step === 2) {
-        rows.push({ label: "Outfits", tex: `a \\times b \\times c = ${A} \\times ${B} \\times ${H} = ${A * B * H}`, tone: "good" });
-      } else if (f.step === 3) {
-        rows.push({ label: "And", tex: `a \\times b = ${A * B}`, tone: "good" });
-        rows.push({ label: "Or", tex: `a + b = ${A + B}` });
-      } else {
-        rows.push({ label: "Outfits", tex: `a \\times b = ${A} \\times ${B} = ${A * B}`, tone: "good" });
+    draw(g) {
+      const counts = [a.value, b.value, c.value];
+      const colors = [SHIRT, TROUSERS, HAT];
+      const names = ["shirts", "trousers", "hats"];
+      const terms = ["shirts", "trousers", "hats"];
+
+      // Leaves spread evenly down the stage; each parent sits at the middle of its children.
+      const leaves = counts.reduce((p, q) => p * q, 1);
+      const gap = (TOP - BOTTOM) / leaves;
+      let level: Vec[] = Array.from({ length: leaves }, (_, i) => ({ x: LEVEL_X[counts.length], y: TOP - gap * (i + 0.5) }));
+      const levels: Vec[][] = [level];
+      for (let d = counts.length - 1; d >= 0; d--) {
+        const k = counts[d];
+        level = Array.from({ length: level.length / k }, (_, i) => {
+          const kids = level.slice(i * k, i * k + k);
+          return { x: LEVEL_X[d], y: kids.reduce((t, p) => t + p.y, 0) / k };
+        });
+        levels.unshift(level);
       }
-      return rows;
+      for (let d = 0; d < counts.length; d++) {
+        const k = counts[d];
+        levels[d].forEach((p, i) => {
+          for (let j = 0; j < k; j++) g.segment(p, levels[d + 1][i * k + j], { color: colors[d], width: 2 });
+        });
+        g.label({ x: LEVEL_X[d + 1], y: 4.4 }, `${counts[d]} ${names[d]}`, { color: colors[d], size: 14, bold: true, term: terms[d] });
+      }
+      levels.forEach((pts, d) => {
+        const r = d === 0 ? 6 : Math.max(2.5, Math.min(6, gap * 14));
+        if (d === 0) {
+          g.point(pts[0], { color: C.ink, r });
+          return;
+        }
+        const leaf = d === counts.length;
+        for (const p of pts) g.point(p, { color: leaf ? GOLD : colors[d - 1], r, term: leaf ? "outfits" : undefined });
+      });
+      g.label({ x: LEVEL_X[counts.length] + 1.2, y: 0.6 }, `${counts.join(" × ")} =`, { color: C.ink, size: 18, bold: true, align: "left" });
+      g.label({ x: LEVEL_X[counts.length] + 1.2, y: -0.3 }, `${leaves} outfits`, { color: GOLD, size: 20, bold: true, align: "left", term: "outfits" });
+    },
+
+    key() {
+      const [A, B, H] = [a.value, b.value, c.value];
+      return {
+        label: "Outfits",
+        tex: `a \\times b \\times c = ${term("shirts", `${A}`)} \\times ${term("trousers", `${B}`)} \\times ${term("hats", `${H}`)} = ${term("outfits", `${A * B * H}`)}`,
+      };
     },
 
     likes: [

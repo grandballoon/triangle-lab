@@ -22,6 +22,8 @@ export interface TileOptions {
   size?: number;
   /** Strike the tile through, as a factor cancelled. */
   struck?: boolean;
+  /** The lesson term the tile shows (scene.ts `term`). */
+  term?: string;
 }
 
 /** One factor, drawn as a square card with its value written on it. */
@@ -36,7 +38,7 @@ export function tile(g: Draw, center: Vec, text: string, o: TileOptions = {}): v
       { x: center.x + half, y: center.y + half },
       { x: center.x - half, y: center.y + half },
     ],
-    { color, fill: tint(color, 0.18), width: 2, alpha },
+    { color, fill: tint(color, 0.18), width: 2, alpha, term: o.term },
   );
   g.label(center, text, { color: C.ink, size: 16, bold: true, alpha });
   if (o.struck) {
@@ -55,10 +57,16 @@ export function row(count: number, x: number, y: number, gap = 1): Vec[] {
 }
 
 /** A bracket under (or over, with `up`) a run from `a` to `b`, with a label at its middle. */
-export function bracket(g: Draw, a: Vec, b: Vec, text: string, o: { color?: string; alpha?: number; up?: boolean } = {}): void {
+export function bracket(
+  g: Draw,
+  a: Vec,
+  b: Vec,
+  text: string,
+  o: { color?: string; alpha?: number; up?: boolean; /** The lesson term the bracket shows (scene.ts `term`). */ term?: string } = {},
+): void {
   const color = o.color ?? C.gold;
   const lip = o.up ? 0.18 : -0.18;
-  const style = { color, width: 2, alpha: o.alpha };
+  const style = { color, width: 2, alpha: o.alpha, term: o.term };
   g.path(
     [
       { x: a.x, y: a.y - lip },
@@ -68,5 +76,5 @@ export function bracket(g: Draw, a: Vec, b: Vec, text: string, o: { color?: stri
     ],
     style,
   );
-  g.label({ x: (a.x + b.x) / 2, y: a.y }, text, { color, size: 15, bold: true, dy: o.up ? 14 : -20, alpha: o.alpha });
+  g.label({ x: (a.x + b.x) / 2, y: a.y }, text, { color, size: 15, bold: true, dy: o.up ? 14 : -20, alpha: o.alpha, term: o.term });
 }

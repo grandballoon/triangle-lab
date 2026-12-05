@@ -65,8 +65,20 @@ export const power: Lesson[] = [
     lab: true,
   },
   {
-    slug: "tangential-quadrilateral",
+    slug: "right-triangle-inradius",
     part: "Tangent Lengths · Two",
+    name: "The Inradius of a Right Triangle",
+    desc: "Swing the right-angle corner round its semicircle; the incircle always leaves a square in the corner.",
+    accent: "#f472b6",
+    icon: `<polygon points="4,27 28,27 4,7" fill="none" stroke="currentColor"
+        stroke-width="2.5" stroke-linejoin="round" />
+      <circle cx="10.5" cy="20.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2" />
+      <rect x="4" y="20.5" width="6.5" height="6.5" fill="currentColor" fill-opacity="0.45" />`,
+    lab: true,
+  },
+  {
+    slug: "tangential-quadrilateral",
+    part: "Tangent Lengths · Three",
     name: "Four Sides Round a Circle",
     desc: "Slide four tangent points and compare the sums of opposite sides.",
     accent: "#fb923c",

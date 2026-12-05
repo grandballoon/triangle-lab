@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360">
+  <rect width="640" height="360" fill="#131a23"/>
+  <rect x="62" y="168" width="413" height="64" fill="#f2c14e" fill-opacity="0.2" stroke="#f2c14e" stroke-width="4" stroke-dasharray="10 8" stroke-linejoin="round"/>
+  <path d="M53.2 200 H576.8" stroke="#0b0f14" stroke-width="10" stroke-linecap="round"/>
+  <path d="M53.2 200 H576.8" stroke="#8fa3b8" stroke-width="4" stroke-linecap="round"/>
+  <path d="M62 192 V208 M84 192 V208 M106 192 V208 M128 192 V208 M150 186 V214 M172 192 V208 M194 192 V208 M216 192 V208 M238 192 V208 M260 186 V214 M282 192 V208 M304 192 V208 M326 192 V208 M348 192 V208 M370 186 V214 M392 192 V208 M414 192 V208 M436 192 V208 M458 192 V208 M480 186 V214 M502 192 V208 M524 192 V208 M546 192 V208 M568 192 V208" stroke="#8fa3b8" stroke-width="3"/>
+  <g font-family="system-ui, sans-serif" font-weight="700" font-size="20" text-anchor="middle" fill="#8fa3b8"><text x="62" y="252">1</text><text x="150" y="252">5</text><text x="260" y="252">10</text><text x="370" y="252">15</text><text x="480" y="252">20</text></g>
+  <path d="M414 180 Q480 110 546 180" fill="none" stroke="#f2c14e" stroke-width="4" stroke-dasharray="10 8" stroke-linecap="round"/>
+  <g stroke="#0b0f14" stroke-width="5"><circle cx="414" cy="200" r="16" fill="#f2c14e"/><circle cx="546" cy="200" r="16" fill="#8fa3b8"/></g>
+  <g font-family="system-ui, sans-serif" font-weight="700" font-size="26" text-anchor="middle"><text x="414" y="150" fill="#f2c14e">17</text><text x="546" y="150" fill="#8fa3b8">23</text></g>
+  <text x="475.02183853227416" y="290" font-family="system-ui, sans-serif" font-weight="700" font-size="24" text-anchor="middle" fill="#f2c14e">√391 ≈ 19.8</text>
+  <text x="320" y="76" font-family="system-ui, sans-serif" font-weight="700" font-size="44" text-anchor="middle" fill="#f3ead8">391 = <tspan fill="#f2c14e">17</tspan> × 23</text>
+</svg>

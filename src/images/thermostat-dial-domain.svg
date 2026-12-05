@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360">
+  <rect width="640" height="360" fill="#131a23"/>
+  <path d="M324 190 H380" stroke="#5a6878" stroke-width="8" stroke-linecap="round"/>
+  <g stroke="#0b0f14" stroke-width="6" stroke-linejoin="round" stroke-linecap="round">
+    <circle cx="200" cy="190" r="124" fill="#8fa3b8"/>
+    <circle cx="200" cy="190" r="100" fill="#f3ead8"/>
+    <rect x="380" y="70" width="140" height="220" rx="14" fill="#8fa3b8"/>
+    <rect x="410" y="180" width="80" height="76" rx="8" fill="#0b0f14"/>
+    <path d="M450 246 c-22 0 -26 -22 -12 -40 c2 12 8 14 10 8 c-2 -12 4 -22 14 -28 c-4 14 14 22 10 40 c-2 12 -10 20 -22 20 Z" fill="#f2a03a" stroke-width="3"/>
+  </g>
+  <path d="M140.6 249.4 A84 84 0 1 1 259.4 249.4" fill="none" stroke="#5a6878" stroke-width="10" stroke-linecap="round"/>
+  <path d="M122.4 157.9 A84 84 0 0 1 277.6 157.9" fill="none" stroke="#f2c14e" stroke-width="12" stroke-linecap="round"/>
+  <g stroke="#0b0f14" stroke-width="5" stroke-linecap="round"><circle cx="200" cy="190" r="30" fill="#b07a45"/><path d="M200 190 V128"/></g>
+  <g font-family="system-ui, sans-serif" font-weight="700" text-anchor="middle">
+    <text x="146" y="182" font-size="20" fill="#0b0f14">10°</text>
+    <text x="254" y="182" font-size="20" fill="#0b0f14">30°</text>
+    <text x="200" y="346" font-size="24" fill="#f2c14e">domain 10–30 °C</text>
+    <text x="578" y="64" font-size="20" fill="#8fa3b8">full</text>
+    <text x="578" y="312" font-size="20" fill="#8fa3b8">off</text>
+    <text x="578" y="346" font-size="24" fill="#f2c14e">range</text>
+  </g>
+  <rect x="562" y="80" width="32" height="210" rx="8" fill="#f2c14e" fill-opacity="0.2" stroke="#f2c14e" stroke-width="4" stroke-dasharray="10 8"/>
+</svg>

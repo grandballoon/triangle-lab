@@ -1,7 +1,9 @@
 // Relations as arrow diagrams. A relation on a set says which ordered pairs
 // are related; draw an arrow for each. Reflexive means a loop at every point,
 // symmetric means every arrow has its return, and transitive means every
-// two-arrow path has a one-arrow shortcut.
+// two-arrow path has a one-arrow shortcut. The finished figure marks in red
+// whatever breaks each property: missing loops, one-way arrows, and the
+// missing shortcut of a gold two-arrow path.
 
 import { C } from "../draw.ts";
 import { add, normalize, scale, sub, type Vec } from "../geo.ts";
@@ -46,29 +48,15 @@ export default lesson((s) => {
   const rel = s.choice<RelationName>("a ∼ b when", Object.keys(RELATIONS) as RelationName[], "divides");
 
   return {
-    steps: [
-      {
-        title: "A relation is a set of arrows",
-        text: "A relation on a set says, for each ordered pair $(a, b)$, whether $a$ is related to $b$, written $a \\sim b$. Draw an arrow from $a$ to $b$ when it is, and a loop at $a$ when $a \\sim a$. For divides on $\\{1, 2, 3, 4, 5, 6\\}$, 1 points to every number, 2 to 4 and 6, 3 to 6, and every number loops to itself.",
-      },
-      {
-        title: "Reflexive",
-        text: "A relation is reflexive when $a \\sim a$ for every $a$: a loop at every point. Divides is reflexive, since $a = 1 \\cdot a$; less than is not, since no number is less than itself. Missing loops show in red.",
-      },
-      {
-        title: "Symmetric",
-        text: "A relation is symmetric when $a \\sim b$ always brings $b \\sim a$: every arrow comes with one going back. Having the same parity is symmetric; divides is not, since 2 divides 4 but 4 does not divide 2. One-way arrows show in red.",
-      },
-      {
-        title: "Transitive",
-        text: "A relation is transitive when $a \\sim b$ and $b \\sim c$ always give $a \\sim c$: every path of two arrows has a one-arrow shortcut. Divides and less than are transitive. Differing by 1 is not: $1 \\sim 2$ and $2 \\sim 3$, but 1 and 3 differ by 2. A missing shortcut shows dashed.",
-      },
-    ],
+    idea: {
+      title: "A relation as arrows",
+      text: "A relation says, for each ordered pair $(a, b)$, whether $a \\sim b$; draw an arrow from $a$ to $b$ when it is, and a loop at $a$ when $a \\sim a$. Three properties read straight off the picture. Reflexive is a loop at every point, symmetric is a return for every arrow, and transitive is a one-arrow shortcut for every path of two. In red are the dashed loops that are missing, the arrows with no return, and the dashed shortcut missing from the gold path.",
+    },
 
-    draw(g, f) {
+    draw(g) {
       const { holds, says } = RELATIONS[rel.value];
       const { notReflexive, oneWay, broken } = properties(holds);
-      const bad = f.step === 3 ? broken[0] : undefined;
+      const bad = broken[0];
       const onPath = (a: number, b: number): boolean => !!bad && ((a === bad[0] && b === bad[1]) || (a === bad[1] && b === bad[2]));
 
       const loopCentre = (k: number): Vec => add(at(k), scale(normalize(sub(at(k), CENTRE)), 0.55));
@@ -81,24 +69,20 @@ export default lesson((s) => {
           const d = normalize(sub(at(b), at(a)));
           const from = add(at(a), scale(d, 0.32));
           const to = add(at(b), scale(d, -0.32));
-          const back = holds(b, a);
-          let color: string = ARROW;
-          if (f.step === 2) color = back ? GOOD : BAD;
-          if (onPath(a, b)) color = PATH;
+          const color = onPath(a, b) ? PATH : holds(b, a) ? ARROW : BAD;
           // A two-way pair overlaps into one line with a head at each end.
-          g.arrow(from, to, { color, width: onPath(a, b) ? 3.5 : 2.5, alpha: f.step === 3 && bad && !onPath(a, b) ? 0.35 : 1 });
+          g.arrow(from, to, { color, width: onPath(a, b) ? 3.5 : 2.5 });
         }
       }
       for (const k of SET) {
-        if (holds(k, k)) loop(k, f.step === 1 ? GOOD : onPath(k, k) ? PATH : ARROW);
-        else if (f.step === 1) loop(k, BAD, [4, 4], 2);
+        if (holds(k, k)) loop(k, onPath(k, k) ? PATH : ARROW);
+        else loop(k, BAD, [4, 4], 2);
       }
       if (bad) {
         const [a, , c] = bad;
-        if (a === c) loop(a, BAD, [4, 4], 2.5);
-        else {
+        if (a !== c) {
           const d = normalize(sub(at(c), at(a)));
-          g.arrow(add(at(a), scale(d, 0.32)), add(at(c), scale(d, -0.32)), { color: BAD, width: 2.5, dash: [6, 5], alpha: f.at(3) });
+          g.arrow(add(at(a), scale(d, 0.32)), add(at(c), scale(d, -0.32)), { color: BAD, width: 2.5, dash: [6, 5] });
         }
       }
       for (const k of SET) {
@@ -107,34 +91,18 @@ export default lesson((s) => {
         g.label(out, String(k), { color: C.ink, size: 18, bold: true });
       }
 
-      const note = (row: number, text: string, color: string, alpha = 1, size = 17): void => {
-        g.label({ x: 0.8, y: 3 - row * 0.85 }, text, { color, size, bold: true, align: "left", alpha });
+      const note = (row: number, text: string, color: string, size = 16): void => {
+        g.label({ x: 0.8, y: 3 - row * 0.8 }, text, { color, size, bold: true, align: "left" });
       };
-      note(0, `a ∼ b when ${says}`, C.ink);
-      if (f.step === 0) {
-        const count = SET.reduce((n, a) => n + SET.filter((b) => holds(a, b)).length, 0);
-        note(1, `${count} of 36 ordered pairs are related`, C.dim, f.at(0), 15);
-        note(2, "an arrow a → b for each, a loop for a ∼ a", C.dim, f.at(0), 14);
-      } else if (f.step === 1) {
-        const ok = notReflexive.length === 0;
-        note(1, ok ? "a loop at every point" : `no loop at ${notReflexive.join(", ")}`, ok ? GOOD : BAD, f.at(1));
-        note(2, ok ? "reflexive" : "not reflexive", ok ? GOOD : BAD, f.at(1), 20);
-      } else if (f.step === 2) {
-        const ok = oneWay.length === 0;
-        note(1, ok ? "every arrow has its return" : `${oneWay[0][0]} → ${oneWay[0][1]} but not ${oneWay[0][1]} → ${oneWay[0][0]}`, ok ? GOOD : BAD, f.at(2));
-        note(2, ok ? "symmetric" : "not symmetric", ok ? GOOD : BAD, f.at(2), 20);
-      } else {
-        if (bad) {
-          const [x, y, z] = bad;
-          note(1, `${x} ∼ ${y} and ${y} ∼ ${z}`, PATH, f.at(3));
-          note(2, `but not ${x} ∼ ${z}`, BAD, f.at(3));
-          note(3, "not transitive", BAD, f.at(3), 20);
-        } else {
-          note(1, "every two-arrow path", GOOD, f.at(3));
-          note(2, "has its shortcut", GOOD, f.at(3));
-          note(3, "transitive", GOOD, f.at(3), 20);
-        }
-      }
+      note(0, `a ∼ b when ${says}`, C.ink, 17);
+      const reflexive = notReflexive.length === 0;
+      note(1.2, reflexive ? "reflexive" : "not reflexive", reflexive ? GOOD : BAD, 18);
+      note(2, reflexive ? "a loop at every point" : `no loop at ${notReflexive.join(", ")}`, C.dim, 14);
+      const symmetric = oneWay.length === 0;
+      note(3.2, symmetric ? "symmetric" : "not symmetric", symmetric ? GOOD : BAD, 18);
+      note(4, symmetric ? "every arrow has its return" : `${oneWay[0][0]} → ${oneWay[0][1]}, no way back`, C.dim, 14);
+      note(5.2, bad ? "not transitive" : "transitive", bad ? BAD : GOOD, 18);
+      note(6, bad ? `${bad[0]} ∼ ${bad[1]} ∼ ${bad[2]}, but not ${bad[0]} ∼ ${bad[2]}` : "every path has its shortcut", C.dim, 14);
     },
 
     readout() {

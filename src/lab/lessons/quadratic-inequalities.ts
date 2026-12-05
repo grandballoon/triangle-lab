@@ -1,9 +1,9 @@
 // Quadratic inequalities. Whether x² + bx + c is positive or negative at x
 // is whether the parabola is above or below the axis there, and it can only
 // change sides at a root. An upward parabola is negative strictly between
-// its two roots and positive outside them; a sign chart of the factors gives
-// the same answer without a graph; and with no real roots the expression
-// keeps one sign for every x.
+// its two roots and positive outside them, and with no real roots the
+// expression keeps one sign for every x. The finished figure colours the
+// curve by its sign and shades the solutions of the inequality picked.
 
 import { C } from "../draw.ts";
 import { fmt } from "../geo.ts";
@@ -59,83 +59,39 @@ export default lesson((s) => {
   const k = s.slider({ label: "k =", at: { x: 1.6, y: -4.3 }, width: 3.6, min: -4, max: 4, value: -4, step: 0.25, format: (v) => num(v, 2) });
 
   return {
-    steps: [
-      {
-        title: "Above the axis or below",
-        text: "The parabola $y = (x - h)^2 + k$ starts as $y = x^2 - 2x - 3$. Where it is above the $x$-axis the expression is positive; where it is below, negative. So solving $x^2 - 2x - 3 < 0$ means finding the $x$ where the curve is under the axis, and it can only cross from one side to the other at a root.",
-      },
-      {
-        title: "Between the roots",
-        text: "$x^2 - 2x - 3 = (x + 1)(x - 3)$ has roots $-1$ and $3$. An upward parabola dips below the axis only between its roots, so $x^2 - 2x - 3 < 0$ exactly when $-1 < x < 3$, and $x^2 - 2x - 3 > 0$ when $x < -1$ or $x > 3$. With $\\le$ or $\\ge$ the roots themselves are kept. Switch the sign to see each.",
-      },
-      {
-        title: "A sign chart",
-        text: "The same answer without a graph: a product of two factors is negative when exactly one of them is. Left of $-1$, both $x + 1$ and $x - 3$ are negative; between the roots only $x - 3$ is; right of $3$, neither is. So the signs of $(x + 1)(x - 3)$ run $+, -, +$.",
-      },
-      {
-        title: "No roots, one sign",
-        text: "Raise the vertex with $k$. When the parabola misses the axis it stays on one side, so $x^2 - 2x + 5 = (x - 1)^2 + 4$ is positive for every $x$: $x^2 - 2x + 5 > 0$ always holds and $x^2 - 2x + 5 < 0$ never does. At $k = 0$ it only touches the axis, and $(x - 1)^2 \\le 0$ holds at $x = 1$ alone.",
-      },
-    ],
+    idea: {
+      title: "The sign of a quadratic",
+      text: "Where the parabola $y = (x - h)^2 + k$ is above the axis, drawn green, the expression is positive; where it is below, drawn red, negative. It can only change sides at a root, so an upward parabola is negative strictly between its two roots and positive outside them, and the gold runs on the axis are the $x$ that solve the inequality picked, with the roots kept for $\\le$ and $\\ge$. When it misses the axis it keeps one sign for every $x$: $(x - 1)^2 + 4 > 0$ always holds.",
+    },
 
-    draw(g, f) {
+    draw(g) {
       const [H, K, S] = [h.value, k.value, sign.value];
       const fn = (x: number): number => (x - H) ** 2 + K;
       const roots = K < 0 ? [H - Math.sqrt(-K), H + Math.sqrt(-K)] : K === 0 ? [H] : [];
-      const chart = f.step === 2;
-      const curve = chart ? 0.25 : 1;
 
       numberLine(g, AXIS, { every: 1 });
       // The curve, green above the axis and red below.
       if (K < 0) {
-        plot(g, GRAPH, fn, { color: ABOVE, width: 3, alpha: curve, to: roots[0] });
-        plot(g, GRAPH, fn, { color: BELOW, width: 3, alpha: curve, from: roots[0], to: roots[1] });
-        plot(g, GRAPH, fn, { color: ABOVE, width: 3, alpha: curve, from: roots[1] });
-      } else plot(g, GRAPH, fn, { color: ABOVE, width: 3, alpha: curve });
-      g.point(onStage(GRAPH, { x: H, y: K }), { color: C.ink, r: 4, alpha: curve });
+        plot(g, GRAPH, fn, { color: ABOVE, width: 3, to: roots[0] });
+        plot(g, GRAPH, fn, { color: BELOW, width: 3, from: roots[0], to: roots[1] });
+        plot(g, GRAPH, fn, { color: ABOVE, width: 3, from: roots[1] });
+      } else plot(g, GRAPH, fn, { color: ABOVE, width: 3 });
+      g.point(onStage(GRAPH, { x: H, y: K }), { color: C.ink, r: 4 });
 
-      if (f.step >= 1) {
-        const t = f.step === 1 ? f.at(1) : 1;
-        for (const run of solutions(H, K, S)) {
-          if (run.lo === run.hi) {
-            endpoint(g, AXIS, run.lo, true, GOLD, t);
-            continue;
-          }
-          shade(g, AXIS, run.lo, run.hi, GOLD, t);
-          if (Number.isFinite(run.lo)) endpoint(g, AXIS, run.lo, run.closed, GOLD, t);
-          if (Number.isFinite(run.hi)) endpoint(g, AXIS, run.hi, run.closed, GOLD, t);
+      for (const run of solutions(H, K, S)) {
+        if (run.lo === run.hi) {
+          endpoint(g, AXIS, run.lo, true, GOLD);
+          continue;
         }
-        g.label({ x: -7.6, y: 4.4 }, `(x − ${num(H)})² + ${num(K, 2)} ${S}`.replace("− −", "+ ").replace("+ −", "− "), { color: C.ink, size: 18, bold: true, align: "left" });
+        shade(g, AXIS, run.lo, run.hi, GOLD);
+        if (Number.isFinite(run.lo)) endpoint(g, AXIS, run.lo, run.closed, GOLD);
+        if (Number.isFinite(run.hi)) endpoint(g, AXIS, run.hi, run.closed, GOLD);
       }
+      g.label({ x: -7.6, y: 4.4 }, `(x − ${num(H)})² + ${num(K, 2)} ${S}`.replace("− −", "+ ").replace("+ −", "− "), { color: C.ink, size: 18, bold: true, align: "left" });
       for (const r of roots) g.label({ x: r, y: AXIS.y }, num(r, 2), { color: C.ink, size: 13, bold: true, dy: 16 });
-
-      if (chart) {
-        // Rows of signs: each factor, then their product.
-        const t = f.at(2);
-        const edges = [-7.4, ...roots, 7.4];
-        const rows: { name: string; at: (x: number) => number }[] =
-          roots.length === 2
-            ? [
-                { name: `x − ${num(roots[0], 2)}`.replace("− −", "+ "), at: (x) => x - roots[0] },
-                { name: `x − ${num(roots[1], 2)}`.replace("− −", "+ "), at: (x) => x - roots[1] },
-                { name: "product", at: fn },
-              ]
-            : [{ name: roots.length ? `(x − ${num(H)})²`.replace("− −", "+ ") : "(x − h)² + k", at: fn }];
-        rows.forEach((row, i) => {
-          const y = 3.6 - i * 0.9;
-          g.label({ x: -7.6, y }, row.name, { color: i === rows.length - 1 ? GOLD : C.ink, size: 14, bold: true, align: "left", alpha: t });
-          for (let j = 0; j + 1 < edges.length; j++) {
-            const mid = (Math.max(edges[j], -4.2) + edges[j + 1]) / 2;
-            if (edges[j + 1] <= -4.2) continue;
-            const v = row.at((edges[j] + edges[j + 1]) / 2);
-            g.label({ x: mid, y }, v > 0 ? "+" : "−", { color: v > 0 ? ABOVE : BELOW, size: 22, bold: true, alpha: t });
-          }
-        });
-        for (const r of roots) g.segment({ x: r, y: AXIS.y }, { x: r, y: 4.1 }, { color: C.dim, width: 1, dash: [4, 4], alpha: t });
-      }
     },
 
-    readout(f) {
+    readout() {
       const [H, K, S] = [h.value, k.value, sign.value];
       const rows: Readout[] = [
         { label: "Vertex form", tex: `y = ${texShiftSquared("x", H)}${K === 0 ? "" : K > 0 ? ` + ${fmt(K, 2)}` : ` - ${fmt(-K, 2)}`}` },
@@ -148,7 +104,7 @@ export default lesson((s) => {
       } else {
         rows.push({ label: K === 0 ? "One double root" : "No real roots", tex: K === 0 ? `x = ${fmt(H)}` : `y \\ge ${fmt(K, 2)} > 0`, tone: "dim" });
       }
-      if (f.step >= 1) rows.push({ label: `Solution of y ${S}`, tex: texSet(H, K, S), tone: "good" });
+      rows.push({ label: `Solution of y ${S}`, tex: texSet(H, K, S), tone: "good" });
       return rows;
     },
 

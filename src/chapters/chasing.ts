@@ -5,7 +5,7 @@ export const chasing: Lesson[] = [
     slug: "chase-isosceles-chain",
     part: "Angle Chasing · One",
     name: "A Chain of Equal Links",
-    desc: "Open a zigzag of four equal segments until its triangle turns isosceles, then chase the angle.",
+    desc: "Open a zigzag of four equal segments and see its angles climb b, 2b, 3b to settle at 180° ÷ 7.",
     accent: "#ffd43b",
     icon: `<polyline points="3,16 29,9" fill="none" stroke="currentColor" stroke-width="2"
       stroke-linecap="round" />
@@ -19,7 +19,7 @@ export const chasing: Lesson[] = [
     slug: "chase-square-triangle",
     part: "Angle Chasing · Two",
     name: "Square Meets Triangle",
-    desc: "Turn a square carrying an equilateral triangle and chase the angles of the sliver between them.",
+    desc: "Turn a square carrying an equilateral triangle and see the sliver between them hold at 45°.",
     accent: "#60a5fa",
     icon: `<rect x="8" y="3" width="16" height="16" fill="none" stroke="currentColor"
       stroke-width="2.5" stroke-linejoin="round" />

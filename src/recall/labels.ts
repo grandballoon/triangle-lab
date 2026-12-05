@@ -13,9 +13,13 @@ export function lessonName(slug: string): string {
   return lessons.find((l) => l.slug === slug)?.name ?? slug;
 }
 
-/** "Step 2: Find the centroid", or "Step 2" for a step with no title kept. */
-export function stepLabel(place: Place): string {
-  return place.stepTitle ? `Step ${place.step + 1}: ${place.stepTitle}` : `Step ${place.step + 1}`;
+/**
+ * What the lesson showed when a question was asked: the title of its idea,
+ * as kept with the question ("The centroid"), or the lesson's name for one
+ * kept without.
+ */
+export function ideaLabel(place: Place): string {
+  return place.stepTitle || lessonName(place.lesson);
 }
 
 /** "Triangles · Medians", for a heading over a lesson's cards. */
@@ -25,15 +29,15 @@ export function lessonLabel(slug: string): string {
   return chapter ? `${chapter.title} · ${lessonName(slug)}` : lessonName(slug);
 }
 
-/** "Triangles · Medians · Step 2: Find the centroid": where a question was asked. */
+/** "Triangles · Medians · The centroid": where a question was asked. */
 export function placeLabel(place: Place): string {
-  return `${lessonLabel(place.lesson)} · ${stepLabel(place)}`;
+  return `${lessonLabel(place.lesson)} · ${ideaLabel(place)}`;
 }
 
-/** Where to check an answer: the lesson, opened at the step it was asked. */
+/** Where to check an answer: the lesson it was asked in. */
 export function sourceHref(place: Place): string | null {
   const lesson = lessons.find((l) => l.slug === place.lesson);
-  return lesson ? hrefOf(lesson, place.step) : null;
+  return lesson ? hrefOf(lesson) : null;
 }
 
 /** "26 Oct 2026, 14:05": when an answer was given, in the reader's locale. */

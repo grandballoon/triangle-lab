@@ -1,12 +1,11 @@
 // Subsets. A ⊆ S when every element of A is in S. Choosing a subset of an
 // n-element set is n yes-or-no choices, one per element, so there are 2ⁿ of
-// them: the leaves of a doubling tree, or the n-digit strings of 0s and 1s.
-// Sorted by size, they come in the counts 1, n, …, n, 1.
+// them. The finished figure is the doubling tree, each leaf named by its
+// subset and by its n-digit string of 0s and 1s, the subsets of size k in gold.
 
-import { C, tint } from "../draw.ts";
-import { polar, type Vec } from "../geo.ts";
+import { C } from "../draw.ts";
 import { sup } from "../kit/powers.ts";
-import { lesson, type Readout } from "../scene.ts";
+import { lesson, term } from "../scene.ts";
 import pizzaToppingSubsetsImage from "../../images/pizza-topping-subsets.svg";
 import lightSwitchSettingsImage from "../../images/light-switch-settings.svg";
 
@@ -16,7 +15,6 @@ const LETTERS = ["a", "b", "c", "d"] as const;
 
 /** Subset number `bits` of the first n letters: bit i set means the i-th letter is in. */
 const members = (bits: number, n: number): string[] => LETTERS.slice(0, n).filter((_, i) => (bits >> (n - 1 - i)) & 1);
-const braces = (xs: readonly string[]): string => (xs.length ? `{${xs.join(", ")}}` : "∅");
 const binary = (bits: number, n: number): string => bits.toString(2).padStart(n, "0");
 
 function choose(n: number, k: number): number {
@@ -34,131 +32,61 @@ export default lesson((s) => {
   };
 
   return {
-    steps: [
-      {
-        title: "Subsets",
-        text: "$A$ is a subset of $S$, written $A \\subseteq S$, when every element of $A$ is also in $S$: $\\{a, b\\} \\subseteq \\{a, b, c\\}$. The empty set is a subset of every set, since it has no element to fail, and every set is a subset of itself. A proper subset, $A \\subset S$, is a subset other than $S$ itself.",
-      },
-      {
-        title: "A yes or no for each element",
-        text: "To choose a subset of $S = \\{a, b, c\\}$, go through the elements and decide for each: in or out? Every decision doubles the number of ways, so the tree ends in $2 \\times 2 \\times 2 = 8$ branches. A set with $n$ elements has $2^n$ subsets, from $\\emptyset$ to $S$ itself.",
-      },
-      {
-        title: "Strings of 0s and 1s",
-        text: "Write 1 for in and 0 for out, one digit per element. Then each subset is an $n$-digit string and each string is a subset: with $S = \\{a, b, c\\}$, $101$ is $\\{a, c\\}$, $000$ is $\\emptyset$ and $111$ is $S$. There are $2^n$ such strings, the same count again.",
-      },
-      {
-        title: "Counting by size",
-        text: "The subsets of a 3-element set come 1 of size 0, 3 of size 1, 3 of size 2 and 1 of size 3, and $1 + 3 + 3 + 1 = 8 = 2^3$. For 4 elements the counts are $1, 4, 6, 4, 1$, adding to 16. Leaving out $S$ itself, a set with $n$ elements has $2^n - 1$ proper subsets.",
-      },
-    ],
+    idea: {
+      title: "Counting subsets",
+      text: "$A$ is a subset of $S$, written $A \\subseteq S$, when every element of $A$ is also in $S$, so choosing a subset of $S = \\{a, b, c\\}$ is deciding, for each element, in or out. Each decision doubles the branches of the tree, so a set with $n$ elements has $2^n$ subsets, from $\\emptyset$ to $S$ itself. Writing 1 for in and 0 for out turns each leaf into an $n$-digit string, like $101$ for $\\{a, c\\}$, and the subsets of size $k$, in gold, number $\\binom{n}{k}$.",
+    },
 
-    draw(g, f) {
+    draw(g) {
       // The slider can reach past n; bring it back so it shows the k drawn.
       if (pickK.value > size.value) pickK.value = size.value;
       const [n, k] = nk();
       const all = Array.from({ length: 1 << n }, (_, b) => b);
       const sizeOf = (b: number): number => members(b, n).length;
-      const S = braces(LETTERS.slice(0, n));
 
-      if (f.step === 0) {
-        const centre: Vec = { x: -4.2, y: 0.5 };
-        g.circle(centre, 2.9, { color: C.ink, fill: tint(C.ink, 0.04), width: 2 });
-        g.label({ x: -6.6, y: 3.3 }, "S", { color: C.ink, size: 20, bold: true });
-        const spots = LETTERS.slice(0, n).map((_, i) => (n === 1 ? centre : polar(centre, 1.5, Math.PI / 2 + Math.PI / 4 - (i * 2 * Math.PI) / n)));
-        if (k > 0) {
-          const inA = spots.slice(0, k);
-          const mid = { x: inA.reduce((t, p) => t + p.x, 0) / k, y: inA.reduce((t, p) => t + p.y, 0) / k };
-          const r = Math.max(...inA.map((p) => Math.hypot(p.x - mid.x, p.y - mid.y))) + 0.6;
-          g.circle(mid, r, { color: GOLD, fill: tint(GOLD, 0.15), width: 2.5, dash: [8, 5], alpha: f.at(0) });
+      // A tree: level i decides the i-th letter, no to the left, yes to the right.
+      const top = 3.7;
+      const gap = 5.0 / n;
+      const leafX = (j: number): number => -7.2 + ((j + 0.5) * 14.4) / (1 << n);
+      const nodeX = (level: number, j: number): number => {
+        const span = 1 << (n - level);
+        return (leafX(j * span) + leafX(j * span + span - 1)) / 2;
+      };
+      for (let level = 0; level < n; level++) {
+        const y = top - level * gap;
+        for (let j = 0; j < 1 << level; j++) {
+          const from = { x: nodeX(level, j), y };
+          const no = { x: nodeX(level + 1, 2 * j), y: y - gap };
+          const yes = { x: nodeX(level + 1, 2 * j + 1), y: y - gap };
+          g.segment(from, no, { color: C.dim, width: 1.5, dash: [4, 4] });
+          g.segment(from, yes, { color: YES, width: 2 });
+          g.point(from, { color: C.ink, r: 3.5 });
+          if (level < 3 || n < 4) g.label({ x: (from.x + yes.x) / 2, y: y - gap / 2 }, LETTERS[level], { color: YES, size: 13, bold: true, dx: 9 });
         }
-        spots.forEach((p, i) => {
-          const lit = i < k;
-          g.point(p, { color: lit ? GOLD : C.ink, r: 6 });
-          g.label(p, LETTERS[i], { color: lit ? GOLD : C.ink, size: 18, bold: true, dy: 16 });
-        });
-        const A = braces(LETTERS.slice(0, k));
-        const line = (row: number, text: string, color: string, size = 18): void => {
-          g.label({ x: 0.6, y: 3.2 - row * 0.95 }, text, { color, size, bold: true, align: "left" });
-        };
-        line(0, `S = ${S}`, C.ink);
-        line(1, `A = ${A} ⊆ S`, GOLD);
-        line(2, k < n ? "A ≠ S, so A ⊂ S: proper" : "A = S: not proper", C.dim, 15);
-        line(3.2, "∅ ⊆ S and S ⊆ S, always", C.dim, 15);
-        return;
       }
-
-      if (f.step === 1) {
-        // A tree: level i decides the i-th letter, no to the left, yes to the right.
-        const top = 3.7;
-        const gap = 5.6 / n;
-        const leafX = (j: number): number => -7.2 + ((j + 0.5) * 14.4) / (1 << n);
-        const nodeX = (level: number, j: number): number => {
-          const span = 1 << (n - level);
-          return (leafX(j * span) + leafX(j * span + span - 1)) / 2;
-        };
-        const reveal = f.at(1);
-        for (let level = 0; level < n; level++) {
-          const y = top - level * gap;
-          const alpha = Math.min(1, Math.max(0, reveal * n - level + 0.3));
-          for (let j = 0; j < 1 << level; j++) {
-            const from = { x: nodeX(level, j), y };
-            const no = { x: nodeX(level + 1, 2 * j), y: y - gap };
-            const yes = { x: nodeX(level + 1, 2 * j + 1), y: y - gap };
-            g.segment(from, no, { color: C.dim, width: 1.5, dash: [4, 4], alpha });
-            g.segment(from, yes, { color: YES, width: 2, alpha });
-            g.point(from, { color: C.ink, r: 3.5 });
-            if (level < 3 || n < 4) g.label({ x: (from.x + yes.x) / 2, y: y - gap / 2 }, LETTERS[level], { color: YES, size: 13, bold: true, dx: 9, alpha });
-          }
-        }
-        all.forEach((b) => {
-          const lit = sizeOf(b) === k;
-          const p = { x: leafX(b), y: top - n * gap };
-          const name = members(b, n).join("") || "∅";
-          g.point(p, { color: lit ? GOLD : C.ink, r: 4 });
-          g.label(p, name, { color: lit ? GOLD : C.ink, size: n === 4 ? 12 : 15, bold: true, dy: -16 });
-        });
-        g.label({ x: 7.6, y: 4.3 }, `${1 << n} = 2${sup(n)} subsets`, { color: GOLD, size: 17, bold: true, align: "right" });
-        return;
-      }
-
-      if (f.step === 2) {
-        const rows = all.length > 8 ? 8 : all.length;
-        all.forEach((b) => {
-          const col = Math.floor(b / rows);
-          const row = b % rows;
-          const lit = sizeOf(b) === k;
-          const y = 3.6 - row * 0.78;
-          const x = -6.6 + col * 7.4;
-          g.label({ x, y }, binary(b, n), { color: lit ? GOLD : C.ink, size: 18, bold: true, align: "left" });
-          g.label({ x: x + 0.45 * n + 0.6, y }, `→  ${braces(members(b, n))}`, { color: lit ? GOLD : C.dim, size: 16, bold: true, align: "left", alpha: f.at(2) });
-        });
-        return;
-      }
-
-      // Columns by size.
-      const width = 15 / (n + 1);
-      const counts: number[] = [];
-      for (let c = 0; c <= n; c++) {
-        const x = -7.5 + (c + 0.5) * width;
-        const lit = c === k;
-        const group = all.filter((b) => sizeOf(b) === c);
-        counts.push(group.length);
-        g.label({ x, y: 4.1 }, `size ${c}`, { color: lit ? GOLD : C.dim, size: 14, bold: true });
-        group.forEach((b, i) => {
-          g.label({ x, y: 3.3 - i * 0.65 }, braces(members(b, n)), { color: lit ? GOLD : C.ink, size: n === 4 ? 13 : 15, bold: true });
-        });
-        g.label({ x, y: -1.0 }, String(group.length), { color: lit ? GOLD : C.ink, size: 22, bold: true, alpha: f.at(3) });
-      }
-      g.label({ x: 0, y: -2.2 }, `${counts.join(" + ")} = ${1 << n} = 2${sup(n)}`, { color: GOLD, size: 20, bold: true, alpha: f.at(3) });
+      all.forEach((b) => {
+        const lit = sizeOf(b) === k;
+        const p = { x: leafX(b), y: top - n * gap };
+        const name = members(b, n).join("") || "∅";
+        g.point(p, { color: lit ? GOLD : C.ink, r: 4, term: "subsets" });
+        g.label(p, name, { color: lit ? GOLD : C.ink, size: n === 4 ? 12 : 15, bold: true, dy: -16 });
+        g.label(p, binary(b, n), { color: lit ? GOLD : C.dim, size: n === 4 ? 10 : 13, bold: true, dy: -34 });
+      });
+      g.label({ x: 7.6, y: 4.3 }, `${1 << n} = 2${sup(n)} subsets`, { color: GOLD, size: 17, bold: true, align: "right", term: "subsets" });
     },
 
-    readout(f) {
+    readout() {
       const [n, k] = nk();
-      const rows: Readout[] = [{ label: "All subsets", tex: `2^{${n}} = ${1 << n}`, tone: "good" }];
-      rows.push({ label: `Size ${k}`, tex: `${choose(n, k)} \\text{ subsets}` });
-      if (f.step >= 3) rows.push({ label: "Proper", tex: `2^{${n}} - 1 = ${(1 << n) - 1}` });
-      return rows;
+      const bySize = Array.from({ length: n + 1 }, (_, c) => choose(n, c));
+      return [
+        { label: `Size ${k}`, tex: `\\binom{${n}}{${k}} = ${choose(n, k)} \\text{ subsets}` },
+        { label: "By size", tex: `${bySize.join(" + ")} = ${1 << n}`, tone: "dim" },
+      ];
+    },
+
+    key() {
+      const [n] = nk();
+      return { label: "Subsets", tex: `2^{${n}} = ${term("subsets", `${1 << n}`)}`, tone: "good" };
     },
 
     likes: [

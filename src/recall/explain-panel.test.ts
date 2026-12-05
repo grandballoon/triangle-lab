@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 //
 // The Explain tab on a lesson page, against a DOM stand-in: an explanation is
-// sent with the lesson and step on show, Claude's remarks land on its words,
+// sent with the lesson and idea on show, Claude's remarks land on its words,
 // keys typed there never reach the lesson, and each lesson keeps its own in
 // the recall deck, which syncs it.
 
@@ -43,7 +43,7 @@ function mount() {
 
 beforeEach(() => {
   localStorage.clear();
-  place = { lesson: "medians", step: 1, stepTitle: "Find the centroid" };
+  place = { lesson: "medians", step: 0, stepTitle: "The centroid" };
   canCheck = true;
   asked = [];
 });
@@ -54,13 +54,13 @@ describe("the Explain tab", () => {
     expect(pane.querySelector(".explain-ask")!.textContent).toBe("Explain Medians in your own words.");
   });
 
-  it("sends the explanation with the lesson and step, and marks Claude's remarks on its words", async () => {
+  it("sends the explanation with the lesson and idea, and marks Claude's remarks on its words", async () => {
     const { check, type, field } = mount();
     expect(check.disabled).toBe(true);
     type("The medians meet at the incentre.");
     expect(check.disabled).toBe(false);
     check.click();
-    expect(asked).toEqual([{ lesson: "medians", step: "Step 2: Find the centroid", text: "The medians meet at the incentre." }]);
+    expect(asked).toEqual([{ lesson: "medians", idea: "The centroid", text: "The medians meet at the incentre." }]);
     expect(pane.querySelector(".explain-overall")!.textContent).toContain("Reading your explanation…");
     expect(check.disabled).toBe(true);
 

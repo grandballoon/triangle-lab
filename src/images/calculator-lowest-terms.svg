@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360">
+  <rect width="640" height="360" fill="#131a23"/>
+  <rect x="200" y="30" width="240" height="310" rx="24" fill="#2a3340" stroke="#0b0f14" stroke-width="6"/>
+  <rect x="224" y="56" width="192" height="84" rx="8" fill="#9fc29a" stroke="#0b0f14" stroke-width="4"/>
+  <g fill="#8fa3b8" stroke="#0b0f14" stroke-width="4"><rect x="224" y="164" width="40" height="34" rx="6"/><rect x="274.7" y="164" width="40" height="34" rx="6"/><rect x="325.3" y="164" width="40" height="34" rx="6"/><rect x="376" y="164" width="40" height="34" rx="6"/><rect x="224" y="206" width="40" height="34" rx="6"/><rect x="274.7" y="206" width="40" height="34" rx="6"/><rect x="325.3" y="206" width="40" height="34" rx="6"/><rect x="376" y="206" width="40" height="34" rx="6"/><rect x="224" y="248" width="40" height="34" rx="6"/><rect x="274.7" y="248" width="40" height="34" rx="6"/><rect x="325.3" y="248" width="40" height="34" rx="6"/><rect x="376" y="248" width="40" height="34" rx="6"/><rect x="224" y="290" width="40" height="34" rx="6"/><rect x="274.7" y="290" width="40" height="34" rx="6"/><rect x="325.3" y="290" width="40" height="34" rx="6"/><rect x="376" y="290" width="40" height="34" rx="6"/></g>
+  <g font-family="system-ui, sans-serif" font-weight="700" text-anchor="end" fill="#131a23">
+    <text x="404" y="84" font-size="22">1071/462</text><text x="404" y="126" font-size="36">51/22</text>
+  </g>
+  <path d="M452 78 Q500 100 452 122" fill="none" stroke="#f2c14e" stroke-width="4" stroke-linecap="round"/>
+  <path d="M446 124 L462 126 L456 112 Z" fill="#f2c14e" stroke="#f2c14e" stroke-width="3" stroke-linejoin="round"/>
+  <text x="496" y="110" font-family="system-ui, sans-serif" font-weight="700" font-size="28" fill="#f2c14e">÷21</text>
+</svg>

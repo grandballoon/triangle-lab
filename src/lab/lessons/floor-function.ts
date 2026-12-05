@@ -1,112 +1,98 @@
 // The floor function. ⌊x⌋ is the greatest integer not more than x: round
 // down, which for negative numbers means away from zero. Its graph is a
 // staircase whose every step is closed at its left end and open at its
-// right, since ⌊x⌋ = n exactly when n ≤ x < n + 1. The ceiling ⌈x⌉ rounds
-// up, and the fractional part {x} = x − ⌊x⌋ is what rounding down throws
-// away, a sawtooth between 0 and 1.
+// right, since ⌊x⌋ = n exactly when n ≤ x < n + 1. The ceiling ⌈x⌉, picked
+// instead, rounds up: its steps are open on the left and closed on the right.
+// (What rounding down throws away is The Fractional Part.)
 
 import { C } from "../draw.ts";
 import { fmt } from "../geo.ts";
 import { axes } from "../kit/algebra.ts";
 import { num } from "../kit/coordinates.ts";
 import { at, curve, endDot, GRAPH, shown, WINDOW } from "../kit/functions.ts";
-import { lesson, type Readout } from "../scene.ts";
+import { lesson, term, type Readout } from "../scene.ts";
 import parkingStartedHourImage from "../../images/parking-started-hour.svg";
 import leapYearFloorCountImage from "../../images/leap-year-floor-count.svg";
 
 const GOLD = C.gold;
 const CEIL = C.violet;
-const FRAC = C.cyan;
+
+const ROUNDS = ["down: floor", "up: ceiling"] as const;
 
 /** Round to a tenth, so the slider's decimals sit exactly on whole numbers. */
 const tidy = (x: number): number => Math.round(x * 10) / 10;
 
 export default lesson((s) => {
+  const round = s.choice("Round", ROUNDS, "down: floor");
   const xs = s.slider({ label: "x =", at: { x: -7.6, y: -4.3 }, width: 3.6, min: -3, max: 3.5, value: 2.7, step: 0.1, format: (v) => num(v) });
+  const down = (): boolean => round.value === "down: floor";
+  /** The rounded value of x. */
+  const rounded = (): number => {
+    const x = tidy(xs.value);
+    return (down() ? Math.floor(x) : Math.ceil(x)) + 0;
+  };
 
   return {
-    steps: [
-      {
-        title: "Round down",
-        text: "The floor $\\lfloor x \\rfloor$ is the greatest integer that is not more than $x$. For a positive number it drops the decimals: $\\lfloor 2.7 \\rfloor = 2$. For a negative one it still rounds down the number line, away from zero: $\\lfloor -2.7 \\rfloor = -3$, not $-2$. An integer is its own floor: $\\lfloor 5 \\rfloor = 5$.",
-      },
-      {
-        title: "A staircase",
-        text: "$\\lfloor x \\rfloor = n$ exactly when $n \\le x < n + 1$, so the graph is flat on each interval and jumps up 1 at each integer. Every step is closed at its left end (filled dot) and open at its right (open dot): $\\lfloor 2 \\rfloor = 2$, but $\\lfloor 1.99 \\rfloor = 1$. So solving $\\lfloor x \\rfloor = 3$ gives a whole interval, $3 \\le x < 4$.",
-      },
-      {
-        title: "The ceiling",
-        text: "The ceiling $\\lceil x \\rceil$ is the least integer that is not less than $x$: round up, so $\\lceil 2.2 \\rceil = 3$ and $\\lceil -2.7 \\rceil = -2$. Its steps are open on the left and closed on the right. Rounding $-x$ down and changing the sign rounds $x$ up: $\\lceil x \\rceil = -\\lfloor -x \\rfloor$.",
-      },
-      {
-        title: "The fractional part",
-        text: "What rounding down throws away is the fractional part $\\{x\\} = x - \\lfloor x \\rfloor$, so $x = \\lfloor x \\rfloor + \\{x\\}$ with $0 \\le \\{x\\} < 1$. It climbs from 0 towards 1 and drops back at each integer, a sawtooth: $\\{2.7\\} = 0.7$ but $\\{-2.7\\} = -2.7 - (-3) = 0.3$. Adding an integer $n$ leaves it alone, so $\\lfloor x + n \\rfloor = \\lfloor x \\rfloor + n$.",
-      },
-    ],
+    idea: () =>
+      down()
+        ? {
+            title: "Round down",
+            text: "The floor $\\lfloor x \\rfloor$ is the greatest integer that is not more than $x$. For a positive number it drops the decimals, $\\lfloor 2.7 \\rfloor = 2$, but for a negative one it still rounds down the number line, away from zero: $\\lfloor -2.7 \\rfloor = -3$. Since $\\lfloor x \\rfloor = n$ exactly when $n \\le x < n + 1$, the graph is a staircase, each stair closed at its left end (filled dot) and open at its right (open dot), never above the dashed line $y = x$.",
+          }
+        : {
+            title: "Round up",
+            text: "The ceiling $\\lceil x \\rceil$ is the least integer that is not less than $x$: round up, so $\\lceil 2.2 \\rceil = 3$ and $\\lceil -2.7 \\rceil = -2$. Its staircase never dips below the dashed line $y = x$, and each stair is open on the left and closed on the right. Rounding $-x$ down and changing the sign rounds $x$ up: $\\lceil x \\rceil = -\\lfloor -x \\rfloor$.",
+          },
 
-    draw(g, f) {
+    draw(g) {
       axes(g, GRAPH, { xName: "x", yName: "y" });
       const x = tidy(xs.value);
-      const n = Math.floor(x);
+      const n = rounded();
+      const color = down() ? g.accent : CEIL;
 
-      // Faint guide y = x, which the floor never rises above.
+      // Faint guide y = x, which the floor never rises above and the ceiling never falls below.
       curve(g, (t) => t, { color: C.dim, width: 1.5, dash: [6, 6] });
 
-      const floorAlpha = f.step === 3 ? 0.45 : 1;
       for (let k = Math.floor(WINDOW.xmin); k <= Math.ceil(WINDOW.xmax); k++) {
-        if (!shown(0, k)) continue;
+        // The step over k < x < k + 1 is at height k (floor) or k + 1 (ceiling).
+        const h = down() ? k : k + 1;
+        if (!shown(0, h)) continue;
         const [x0, x1] = [Math.max(k, WINDOW.xmin), Math.min(k + 1, WINDOW.xmax)];
         if (x1 <= x0) continue;
-        g.segment(at(x0, k), at(x1, k), { color: g.accent, width: 3.5, alpha: floorAlpha });
-        if (f.step >= 1) {
-          endDot(g, k, k, true, g.accent, floorAlpha);
-          endDot(g, k + 1, k, false, g.accent, floorAlpha);
-        }
-        if (f.step === 2 && shown(0, k + 1)) {
-          g.segment(at(x0, k + 1), at(x1, k + 1), { color: CEIL, width: 2.5, dash: [8, 5] });
-          endDot(g, k, k + 1, false, CEIL);
-          endDot(g, k + 1, k + 1, true, CEIL);
-        }
+        g.segment(at(x0, h), at(x1, h), { color, width: 3.5 });
+        endDot(g, k, h, down(), color);
+        endDot(g, k + 1, h, !down(), color);
       }
-      if (f.step === 3) curve(g, (t) => t - Math.floor(t), { color: FRAC, width: 3, jump: 0.5 });
 
-      // The probe: x on the axis, and what each function makes of it.
+      // The probe: x on the axis, and what rounding makes of it.
       g.point(at(x, 0), { color: GOLD, r: 6 });
       g.label(at(x, 0), num(x), { color: GOLD, size: 14, bold: true, dy: 18 });
-      if (f.step === 3) {
-        const fr = tidy(x - n);
-        g.segment(at(x, 0), at(x, fr), { color: FRAC, width: 2, dash: [4, 4] });
-        g.point(at(x, fr), { color: FRAC, r: 7 });
-        g.label(at(x, fr), `{${num(x)}} = ${num(fr)}`, { color: FRAC, size: 14, bold: true, dx: 12, dy: 16, align: "left" });
-        return;
-      }
       if (shown(x, n)) {
         g.segment(at(x, 0), at(x, n), { color: GOLD, width: 2, dash: [4, 4] });
-        g.point(at(x, n), { color: GOLD, r: 7 });
-        g.label(at(x, n), `⌊${num(x)}⌋ = ${num(n)}`, { color: GOLD, size: 14, bold: true, dx: 12, dy: n >= 0 ? 16 : -16, align: "left" });
-      }
-      if (f.step === 2) {
-        const up = Math.ceil(x);
-        if (shown(x, up)) {
-          g.point(at(x, up), { color: CEIL, r: 7 });
-          g.label(at(x, up), `⌈${num(x)}⌉ = ${num(up)}`, { color: CEIL, size: 14, bold: true, dx: -12, dy: 16, align: "right" });
-        }
+        g.point(at(x, n), { color: GOLD, r: 7, term: "rounded" });
+        const name = down() ? `⌊${num(x)}⌋` : `⌈${num(x)}⌉`;
+        g.label(at(x, n), `${name} = ${num(n)}`, { color: GOLD, size: 14, bold: true, dx: 12, dy: n >= 0 ? 16 : -16, align: "left" });
       }
     },
 
-    readout(f) {
+    readout() {
       const x = tidy(xs.value);
-      const n = Math.floor(x);
-      const rows: Readout[] = [{ label: "Floor", tex: `\\lfloor ${fmt(x)} \\rfloor = ${n}`, tone: "good" }];
-      if (f.step === 1) rows.push({ label: "Its step", tex: `${n} \\le x < ${n + 1}` });
-      if (f.step === 2) {
-        rows.push({ label: "Ceiling", tex: `\\lceil ${fmt(x)} \\rceil = ${Math.ceil(x)}` });
-        rows.push({ label: "Check", tex: `-\\lfloor ${fmt(-x)} \\rfloor = -(${Math.floor(-x)}) = ${-Math.floor(-x) + 0}` });
-      }
-      if (f.step === 3) {
-        rows.push({ label: "Fractional part", tex: `\\{${fmt(x)}\\} = ${fmt(x)} - ${n < 0 ? `(${n})` : n} = ${fmt(tidy(x - n))}` });
-      }
+      const n = rounded();
+      const rows: Readout[] = down()
+        ? [{ label: "Its step", tex: `${n} \\le x < ${n + 1}` }]
+        : [
+            { label: "Its step", tex: `${n - 1} < x \\le ${n}` },
+            { label: "From the floor", tex: `-\\lfloor ${fmt(-x)} \\rfloor = -(${Math.floor(-x)}) = ${-Math.floor(-x) + 0}` },
+          ];
       return rows;
+    },
+
+    key() {
+      const x = fmt(tidy(xs.value));
+      const value = term("rounded", String(rounded()));
+      return down()
+        ? { label: "Rounded down", tex: `\\lfloor ${x} \\rfloor = ${value}` }
+        : { label: "Rounded up", tex: `\\lceil ${x} \\rceil = ${value}` };
     },
 
     likes: [

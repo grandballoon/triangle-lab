@@ -1,43 +1,31 @@
-// What the recall UI says about a card, and the links that open a lesson at
-// the step a question was asked.
+// What the recall UI says about a card, and the links that open the lesson a
+// question was asked in.
 
 import { describe, expect, it } from "vitest";
-import { hrefOf, lessons, stepOfHash } from "../lessons.ts";
+import { hrefOf, lessons } from "../lessons.ts";
 import { DAY_MS, newCard, type Card } from "./deck.ts";
-import { byLesson, gradeHint, lessonLabel, questionHtml, sourceHref, stepLabel, whenLabel } from "./labels.ts";
+import { byLesson, gradeHint, ideaLabel, lessonLabel, questionHtml, sourceHref, whenLabel } from "./labels.ts";
 
 const HOUR = 60 * 60 * 1000;
 const T0 = 1_800_000_000_000;
 const at = (lesson: string, step = 0, id = `${lesson}-${step}`, created = T0): Card =>
   newCard(id, "Why?", { lesson, step, stepTitle: "" }, created)!;
 
-describe("step links", () => {
-  const lab = lessons.find((l) => l.lab)!;
-  const standalone = lessons.find((l) => !l.lab)!;
-
-  it("open a lesson at a step, counted from 1 in the link", () => {
-    expect(hrefOf(standalone, 2)).toBe(`${standalone.slug}.html#step-3`);
-    expect(hrefOf(lab, 0)).toBe(`lab.html?lesson=${lab.slug}#step-1`);
+describe("lesson links", () => {
+  it("open the lesson a question was asked in", () => {
+    const lab = lessons.find((l) => l.lab)!;
+    const standalone = lessons.find((l) => !l.lab)!;
+    expect(hrefOf(standalone)).toBe(`${standalone.slug}.html`);
     expect(hrefOf(lab)).toBe(`lab.html?lesson=${lab.slug}`);
-  });
-
-  it("are read back to the step they name", () => {
-    expect(stepOfHash("#step-3")).toBe(2);
-    for (const hash of ["", "#", "#step-0", "#step-", "#step-2x", "#steps-2", "#step--1"]) {
-      expect(stepOfHash(hash)).toBeNull();
-    }
-  });
-
-  it("lead from a card to its lesson and step", () => {
-    expect(sourceHref({ lesson: "medians", step: 1, stepTitle: "" })).toBe("lab.html?lesson=medians#step-2");
-    expect(sourceHref({ lesson: "gone", step: 1, stepTitle: "" })).toBeNull();
+    expect(sourceHref({ lesson: "medians", step: 0, stepTitle: "" })).toBe("lab.html?lesson=medians");
+    expect(sourceHref({ lesson: "gone", step: 0, stepTitle: "" })).toBeNull();
   });
 });
 
 describe("labels", () => {
-  it("name the step, with its title when one was kept", () => {
-    expect(stepLabel({ lesson: "medians", step: 1, stepTitle: "Find the centroid" })).toBe("Step 2: Find the centroid");
-    expect(stepLabel({ lesson: "medians", step: 1, stepTitle: "" })).toBe("Step 2");
+  it("name the idea on show, or the lesson for a question kept without one", () => {
+    expect(ideaLabel({ lesson: "medians", step: 0, stepTitle: "The centroid" })).toBe("The centroid");
+    expect(ideaLabel({ lesson: "medians", step: 0, stepTitle: "" })).toBe("Medians");
   });
 
   it("name the lesson with its chapter, or by slug once it has left the course", () => {

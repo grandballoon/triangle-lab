@@ -10,7 +10,7 @@
 
 import { FIELDS, SECTIONS, type Field, type Section } from "./wire.ts";
 
-/** A field of the copy, named as `steps.2.text`. */
+/** A field of the copy, named as `uses.2.text`. */
 export type FieldId = `${Section}.${number}.${Field}`;
 
 export const fieldId = (section: Section, index: number, field: Field): FieldId => `${section}.${index}.${field}`;

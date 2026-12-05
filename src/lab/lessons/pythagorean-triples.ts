@@ -1,12 +1,13 @@
 // Pythagorean triples: right triangles whose three sides are all whole
 // numbers. The legs snap to a lattice; the triangle lights up when the
-// hypotenuse comes out whole, and a scaled copy shows that multiplying a
-// triple by any factor gives sides that still satisfy a² + b² = c².
+// hypotenuse comes out whole, and a dashed scaled copy beside it shows that
+// multiplying a triple by any factor gives sides that still satisfy
+// a² + b² = c².
 
 import { C, tint } from "../draw.ts";
 import { clamp, fmt, lerp, type Vec } from "../geo.ts";
 import { agree, holds } from "../kit/triangles-centres.ts";
-import { lesson } from "../scene.ts";
+import { lesson, term } from "../scene.ts";
 import oldTv43Image from "../../images/old-tv-4-3.svg";
 import sportsPitchCornerImage from "../../images/sports-pitch-corner.svg";
 
@@ -82,20 +83,10 @@ export default lesson((s) => {
   };
 
   return {
-    steps: [
-      {
-        title: "Whole-number right triangles",
-        text: "Drag the ends of the legs; they snap to whole numbers. Usually $c = \\sqrt{a^2 + b^2}$ is not whole. Hunt for legs where it is, such as $3$ and $4$: the triangle lights up for every Pythagorean triple.",
-      },
-      {
-        title: "Triples worth knowing",
-        text: "Tap “Next triple” to visit $(3, 4, 5)$ and $(5, 12, 13)$, then zoom out for $(8, 15, 17)$ and $(7, 24, 25)$. Check one yourself: $5^2 + 12^2 = 25 + 144 = 169 = 13^2$.",
-      },
-      {
-        title: "Scale a triple",
-        text: "Move the slider to multiply every side by $n$. Because $(na)^2 + (nb)^2 = n^2(a^2 + b^2) = n^2c^2 = (nc)^2$, the scaled sides still form a right triangle, whether $n$ is whole or not.",
-      },
-    ],
+    idea: {
+      title: "Pythagorean triples",
+      text: "A Pythagorean triple is three whole numbers with $a^2 + b^2 = c^2$: a right triangle whose sides are all whole. Most whole legs give a hypotenuse $c = \\sqrt{a^2 + b^2}$ that is not whole; the triangle turns green for the few that do, such as $(3, 4, 5)$, $(5, 12, 13)$, $(8, 15, 17)$ and $(7, 24, 25)$. Multiplying every side by $n$ keeps $(na)^2 + (nb)^2 = n^2c^2 = (nc)^2$, so the dashed copy is still a right triangle, and whole multiples of a triple, like $(6, 8, 10)$, are triples too.",
+    },
 
     likes: [
       {
@@ -158,7 +149,7 @@ export default lesson((s) => {
       g.polygon([ORIGIN, endOfA, endOfB], { fill: tint(whole ? C.green : g.accent, whole ? 0.32 : 0.12), stroke: null });
       g.segment(ORIGIN, endOfA, { color: C.gold });
       g.segment(ORIGIN, endOfB, { color: C.cyan });
-      g.segment(endOfA, endOfB, { color, width: whole ? 4 : 3 });
+      g.segment(endOfA, endOfB, { color, width: whole ? 4 : 3, term: "c" });
       g.angle(endOfA, ORIGIN, endOfB, { r: Math.min(14, unit * g.view.scale * 0.6), width: 2 });
       g.along(ORIGIN, endOfA, `a = ${a}`, { color: C.gold, offset: -16 });
       g.along(ORIGIN, endOfB, `b = ${b}`, { color: C.cyan, offset: 26 });
@@ -184,8 +175,8 @@ export default lesson((s) => {
       return [
         { label: "Legs", tex: `a^2 + b^2 = ${a * a} + ${b * b} = ${squared}` },
         {
-          label: "Hypotenuse",
-          tex: whole ? `c = \\sqrt{${squared}} = ${fmt(c)}` : `c = \\sqrt{${squared}} \\approx ${fmt(c, 2)}`,
+          label: "Whole or not",
+          tex: whole ? `c = ${fmt(c)}` : `c \\approx ${fmt(c, 2)}`,
           tone: whole ? "good" : "plain",
         },
         {
@@ -204,6 +195,12 @@ export default lesson((s) => {
           tone: holds(agree(scaledLegs, scaledHypotenuse)),
         },
       ];
+    },
+
+    key() {
+      settle();
+      const { squared, whole } = hypotenuse();
+      return { label: "Hypotenuse", tex: `c = \\sqrt{${term("c", String(squared))}}`, tone: whole ? "good" : "plain" };
     },
   };
 });

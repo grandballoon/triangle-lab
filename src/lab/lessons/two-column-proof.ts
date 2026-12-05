@@ -1,14 +1,13 @@
-// Writing a proof. The vertical angles theorem is set out the way a proof is
+// Writing a proof. The vertical angles theorem set out the way a proof is
 // written: what is given, what is to be proved, then numbered statements each
-// with a reason. The formula panel is the proof itself, built up a line per
-// step, with the reason as each line's label; the figure lights the angles and
-// the straight line each statement is about. The last step adds the measured
-// angles and says why they are a check, not a reason.
+// with a reason. The formula panel is the whole proof, with the reason as
+// each line's label, above the measured angles, a check on one figure rather
+// than a reason. The figure names the angles and lights the two given lines.
 
 import { C } from "../draw.ts";
 import { angleAt, angleOf, fmt, onCircle, sub, toDeg, vec } from "../geo.ts";
 import { onCircleClearOf } from "../kit/circles.ts";
-import { lesson, type Readout } from "../scene.ts";
+import { lesson } from "../scene.ts";
 import beamCalculationSheetImage from "../../images/beam-calculation-sheet.svg";
 import proofAssistantCheckImage from "../../images/proof-assistant-check.svg";
 
@@ -47,28 +46,10 @@ export default lesson((s) => {
   };
 
   return {
-    steps: [
-      {
-        title: "Given, and what to prove",
-        text: "A proof starts by writing down what we are told and what we must show. Given: $AC$ and $BD$ are straight lines crossing at $O$. Prove: $\\angle AOB = \\angle COD$. Drag $A$ or $B$: the proof has to work for every crossing, not just the one drawn.",
-      },
-      {
-        title: "A statement and its reason",
-        text: "The proof is a list of statements, each with a reason beside it. A reason must be a given, a definition, or a result already proved. Statement 1: $\\angle AOB + \\angle BOC = 180^\\circ$, because $AOC$ is a straight line and angles that fill one side of a line add to $180^\\circ$.",
-      },
-      {
-        title: "Use the other given",
-        text: "Statement 2: $\\angle BOC + \\angle COD = 180^\\circ$, for the same reason, now on the straight line $BOD$. Each given gets used, and each statement says which one it rests on.",
-      },
-      {
-        title: "Chain to the goal",
-        text: "Statement 3: $\\angle AOB + \\angle BOC = \\angle BOC + \\angle COD$, since both sides equal $180^\\circ$ by statements 1 and 2. Statement 4: $\\angle AOB = \\angle COD$, by taking $\\angle BOC$ from both sides. The last statement is the goal, so the proof is finished.",
-      },
-      {
-        title: "Measuring is not a reason",
-        text: "The measured angles agree, but a protractor checks one figure, and only as finely as it can be read. The four reasons hold for every pair of crossing lines at once. That is why each line needs a reason, and why “it looks equal” is never one.",
-      },
-    ],
+    idea: {
+      title: "A statement and a reason",
+      text: "A proof starts from what is given, here that $AC$ and $BD$ are straight lines crossing at $O$, and ends at what was to be proved, $\\angle AOB = \\angle COD$. In between, each statement stands beside its reason, and a reason must be a given, a definition, or a result already proved: lines 1 and 2 rest on the two straight lines, line 3 on lines 1 and 2, and line 4 on line 3. The measured angles agree too, but a protractor checks only the one figure drawn, and only as finely as it can be read; the reasons hold for every pair of crossing lines at once.",
+    },
 
     likes: [
       {
@@ -104,52 +85,39 @@ export default lesson((s) => {
       },
     ],
 
-    draw(g, f) {
+    draw(g) {
       const { Cp, D } = figure();
-      const exploring = f.step === 0;
-      const measured = f.step === 0 || f.step === 4;
-      const show = (n: number): number => (exploring ? 1 : f.at(n));
 
       g.line(A, Cp, { color: C.ink });
       g.line(B, D, { color: C.ink });
       // Statement 1 is about line AOC, statement 2 about line BOD.
-      if (f.step === 1 || f.step === 3) g.segment(A, Cp, { color: LINE_AC, width: 5, alpha: f.step === 1 ? f.at(1) : 0.5 });
-      if (f.step === 2 || f.step === 3) g.segment(B, D, { color: LINE_BD, width: 5, alpha: f.step === 2 ? f.at(2) : 0.5 });
+      g.segment(A, Cp, { color: LINE_AC, width: 5, alpha: 0.5 });
+      g.segment(B, D, { color: LINE_BD, width: 5, alpha: 0.5 });
 
-      const label = (text: string): string | boolean => (measured ? true : text);
-      g.angle(A, O, B, { color: GOAL, fill: true, r: 44, arcs: 2, label: label("∠AOB"), alpha: f.step === 2 ? 0.35 : 1 });
-      g.angle(B, O, Cp, { color: MIDDLE, fill: true, r: 40, label: label("∠BOC"), alpha: show(1) });
-      g.angle(Cp, O, D, { color: GOAL, fill: true, r: 44, arcs: 2, label: label("∠COD"), alpha: f.step === 1 ? 0.35 : 1 });
+      g.angle(A, O, B, { color: GOAL, fill: true, r: 44, arcs: 2, label: "∠AOB" });
+      g.angle(B, O, Cp, { color: MIDDLE, fill: true, r: 40, label: "∠BOC" });
+      g.angle(Cp, O, D, { color: GOAL, fill: true, r: 44, arcs: 2, label: "∠COD" });
 
       g.point(Cp, { label: "C", color: LINE_AC });
       g.point(D, { label: "D", color: LINE_BD });
       g.point(O, { label: "O" });
     },
 
-    readout(f) {
+    readout() {
       const { aob, boc, cod } = figure();
-      const rows: Readout[] = [
+      return [
         { label: "Given", tex: "AC \\text{ and } BD \\text{ are straight lines crossing at } O" },
         { label: "Prove", tex: "\\angle AOB = \\angle COD" },
-      ];
-      if (f.step >= 1) {
-        rows.push({ label: "Reason: AOC is a straight line (given)", tex: "1.\\;\\; \\angle AOB + \\angle BOC = 180^\\circ" });
-      }
-      if (f.step >= 2) {
-        rows.push({ label: "Reason: BOD is a straight line (given)", tex: "2.\\;\\; \\angle BOC + \\angle COD = 180^\\circ" });
-      }
-      if (f.step >= 3) {
-        rows.push({ label: "Reason: both equal 180° (1 and 2)", tex: "3.\\;\\; \\angle AOB + \\angle BOC = \\angle BOC + \\angle COD" });
-        rows.push({ label: "Reason: take ∠BOC from both sides of 3", tex: "4.\\;\\; \\angle AOB = \\angle COD \\quad \\blacksquare", tone: "good" });
-      }
-      if (f.step === 0 || f.step === 4) {
-        rows.push({
+        { label: "Reason: AOC is a straight line (given)", tex: "1.\\;\\; \\angle AOB + \\angle BOC = 180^\\circ" },
+        { label: "Reason: BOD is a straight line (given)", tex: "2.\\;\\; \\angle BOC + \\angle COD = 180^\\circ" },
+        { label: "Reason: both equal 180° (1 and 2)", tex: "3.\\;\\; \\angle AOB + \\angle BOC = \\angle BOC + \\angle COD" },
+        { label: "Reason: take ∠BOC from both sides of 3", tex: "4.\\;\\; \\angle AOB = \\angle COD \\quad \\blacksquare", tone: "good" },
+        {
           label: "A check on this figure, not a reason",
           tex: `\\angle AOB = ${fmt(aob)}^\\circ,\\;\\; \\angle BOC = ${fmt(boc)}^\\circ,\\;\\; \\angle COD = ${fmt(cod)}^\\circ`,
           tone: "dim",
-        });
-      }
-      return rows;
+        },
+      ];
     },
   };
 });
