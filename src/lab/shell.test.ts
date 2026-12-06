@@ -776,6 +776,7 @@ describe("page chrome", () => {
 
 describe("every lab lesson, in the shell", () => {
   const modules = import.meta.glob<{ default: LessonBuilder }>("./lessons/*.ts", { eager: true });
+  const sources = import.meta.glob<string>("./lessons/*.ts", { eager: true, query: "?raw", import: "default" });
   const labLessons = lessons.filter((l) => l.lab);
 
   // A term is underlined as linked only when the figure shows it, so pointing
@@ -795,6 +796,34 @@ describe("every lab lesson, in the shell", () => {
       t.dispatchEvent(pointer("pointermove", { x: 0, y: 0 }));
       tick();
       if (t.isConnected && t.classList.contains("term-linked") && leaders() === 0) dead.push(t.dataset.term ?? "");
+    }
+    document.documentElement.dispatchEvent(new PointerEvent("pointerleave"));
+    expect(dead).toEqual([]);
+  });
+
+  // Arc names (⌢BD) are features like angles and sides: a lesson that names an
+  // arc draws it, so pointing at the name must light it. The two secants'
+  // lesson once coloured its far and near arcs while their names led nowhere.
+  const arcLessons = labLessons.filter((l) => /\\frown|\\overparen|arcTex/.test(sources[`./lessons/${l.slug}.ts`] ?? ""));
+
+  it("has lessons that name arcs", () => {
+    expect(arcLessons.map((l) => l.slug)).toContain("secants-angle");
+  });
+
+  it.each(arcLessons.map((l) => [l.slug] as const))("%s leads from each arc it names to that arc", (slug) => {
+    const el = page();
+    const shell = new Shell(el, () => []);
+    shell.load({ eyebrow: "", title: slug, accent: "#38d9a9" }, (s) => modules[`./lessons/${slug}.ts`].default(s));
+    tick();
+    tick();
+    const leaders = () => [...el.leader.querySelectorAll("line")].filter((l) => l.style.display !== "none");
+    const arcs = [el.body, el.readouts, el.key].flatMap((host) => [...host.querySelectorAll<HTMLElement>("[data-term^='arc:']")]);
+    expect(arcs.length).toBeGreaterThan(0);
+    const dead: string[] = [];
+    for (const t of arcs) {
+      t.dispatchEvent(pointer("pointermove", { x: 0, y: 0 }));
+      tick();
+      if (!t.classList.contains("term-linked") || leaders().length === 0) dead.push(t.dataset.term ?? "");
     }
     document.documentElement.dispatchEvent(new PointerEvent("pointerleave"));
     expect(dead).toEqual([]);

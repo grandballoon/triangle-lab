@@ -64,6 +64,34 @@ describe("resolveTerm", () => {
     expect(found.y).toBeCloseTo(middle.y);
   });
 
+  it("finds an arc named by its ends, the minor one where both are drawn", () => {
+    const g = new Draw(ctx, VIEW, "#38d9a9");
+    g.arc(A, 2, 0, Math.PI / 2);
+    g.arc(A, 2, Math.PI / 2, 2 * Math.PI);
+    g.segment({ x: 2, y: 0 }, { x: 0, y: 2 });
+    g.point({ x: 2, y: 0 }, { label: "P" });
+    g.point({ x: 0, y: 2 }, { label: "Q" });
+    g.point({ x: -2, y: 0 }, { label: "X" });
+    const minor = { kind: "arc", center: screen(A), r: 100, from: 0, sweep: Math.PI / 2 };
+    const major = { kind: "arc", center: screen(A), r: 100, from: Math.PI / 2, sweep: 1.5 * Math.PI };
+    // The chord PQ is drawn too, but an arc's name means the arc.
+    expect(shapes("arc:P.Q", g.figure)).toEqual([minor]);
+    expect(shapes("arc:Q.P", g.figure)).toEqual([minor]);
+    expect(shapes("arc:P.X.Q", g.figure)).toEqual([major]);
+    expect(shapes("arc:P.Q.X", g.figure)).toEqual([]);
+  });
+
+  it("finds an arc drawn clockwise through its middle point", () => {
+    const g = new Draw(ctx, VIEW, "#38d9a9");
+    g.arc(A, 2, Math.PI / 2, -Math.PI);
+    g.point({ x: 0, y: 2 }, { label: "P" });
+    g.point({ x: -2, y: 0 }, { label: "Q" });
+    g.point({ x: 2, y: 0 }, { label: "X" });
+    g.point({ x: -Math.SQRT2, y: Math.SQRT2 }, { label: "Y" });
+    expect(shapes("arc:P.X.Q", g.figure)).toHaveLength(1);
+    expect(shapes("arc:P.Y.Q", g.figure)).toEqual([]);
+  });
+
   it("finds an angle's mark by its vertex and the points its sides pass", () => {
     const g = triangle();
     expect(ends("ang:B.A.C", g.figure)).toHaveLength(1);

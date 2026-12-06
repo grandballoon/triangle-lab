@@ -111,7 +111,7 @@ The triangle-parts lessons (perimeter, semiperimeter, medians, centroid, bisecto
 | `lab/arrange.ts` | Writes a layout onto the page. |
 | `lab/sheet.ts` | How the grip on a phone's idea column sizes it: drags, taps and keys to heights. Pure. |
 | `lab/sheet-grip.ts` | The grip itself, and the height the reader chose. |
-| `lab/link.ts` | Finds the names, angles, variables and numbers in a formula or the idea's text and marks them as terms. Pure. |
+| `lab/link.ts` | Finds the names, angles, arcs, variables and numbers in a formula or the idea's text and marks them as terms. Pure. |
 | `lab/figure.ts` | What a frame's figure showed, and the lookup from a found term to what it lights. Pure. |
 | `lab/highlight.ts` | What a hovered term lights on the figure, one shape per kind of feature, and where leaders end. Pure. |
 | `lab/highlight-paint.ts` | Paints those highlights over the figure, each kind its own way. |
@@ -135,9 +135,9 @@ Other mentions of the same feature, in the idea and the formula band alike and h
 There are two ways a piece becomes such a term.
 
 **Found terms** need nothing from the lesson.
-Before typesetting, `link.ts` marks every point name (`A`, `A'`, `O_1`), segment (`AB`), angle (`\angle PED`), triangle or polygon (`\triangle ABC`), area (`[ABC]`), variable (`a`, `\alpha`) and value (`5.2`, `37^\circ`) with an id saying what it is, such as `seg:A.B` or `num:37`.
+Before typesetting, `link.ts` marks every point name (`A`, `A'`, `O_1`), segment (`AB`), angle (`\angle PED`), arc (`\overset{\frown}{BD}`, `\overparen{ABC}`), triangle or polygon (`\triangle ABC`), area (`[ABC]`), variable (`a`, `\alpha`) and value (`5.2`, `37^\circ`) with an id saying what it is, such as `seg:A.B` or `num:37`.
 As `Draw` draws, it notes every visible line, arc, angle mark, filled shape and label in a figure index, in screen pixels (`figure.ts`).
-A found term is looked up in that index after the frame is drawn: points by their name labels, segments by a drawn line or arc through both named points, angles by a mark at the named vertex whose sides pass the other two points or by the corner two drawn sides make, shapes and areas by their corners, and variables and values by the labels that print them.
+A found term is looked up in that index after the frame is drawn: points by their name labels, segments by a drawn line or arc through both named points, arcs by a drawn arc between the named ends (the minor one where both are drawn, or the one through a named middle point), angles by a mark at the named vertex whose sides pass the other two points or by the corner two drawn sides make, shapes and areas by their corners, and variables and values by the labels that print them.
 The id says the kind of feature, and the index supplies its shape: a point exactly halfway along a drawn segment lights as that segment's midpoint, and a label lights the mark it was drawn for (an angle's measure its wedge, a side's length the side), or its own box when it was drawn alone.
 The grid and axes are left out of the index, and a number printed to fewer places still matches (37.4 and 37°), except small whole numbers, which are as often counts as measures.
 
@@ -641,7 +641,7 @@ The workflow builds but does not test: edited copy leaves its lesson's syllabus 
 - `LessonView`, `Idea`, `Use`, `Readout`, `Frame` (`src/lab/scene.ts`): what a lab lesson returns and what it is given each frame.
 - `Handle`, `Slider`, `Toggle`, `Choice`, `Button` (`src/lab/scene.ts`): the things a learner can touch.
 - `View` (`src/lab/draw.ts`): the mapping from stage coordinates to the canvas.
-- `TermRef` (`src/lab/link.ts`): what a found term refers to — a point, segment, angle, polygon, area, symbol or number.
+- `TermRef` (`src/lab/link.ts`): what a found term refers to — a point, segment, angle, arc, polygon, area, symbol or number.
 - `Highlight`, `Shape`, `Feature` (`src/lab/highlight.ts`): what a hovered term lights, by the kind of feature it names, and where its leader meets it.
 - `FigureIndex` (`src/lab/figure.ts`): the lines, arcs, angle marks, shapes and labels one frame drew, in screen pixels.
 - `Hold` (`src/lab/hold.ts`): whether the formula band is live, held through a drag, or settling after one.

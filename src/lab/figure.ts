@@ -7,7 +7,9 @@
 // (A, A′, O₁) marks the point it is anchored to, and a point halfway along a
 // drawn segment is lit as that segment's midpoint. A segment AB is shown by
 // any drawn line both A and B lie on, or failing that by an arc from A to B
-// (the same two letters name an arc); an angle by a mark at its vertex whose
+// (the same two letters name an arc); an arc ⌢AB by a drawn arc from A to B,
+// the shorter one where both are drawn, and ⌢AXB by one from A to B through
+// X; an angle by a mark at its vertex whose
 // sides run through its points, or by the corner its two drawn sides make; a
 // polygon, and its area, by a filled shape on its corners or by all its sides
 // drawn; and a symbol or a number by any label that prints it, which lights
@@ -98,6 +100,8 @@ export function resolve(ref: TermRef, figure: FigureIndex): Highlight[] {
         .map(([p, q]): Highlight => ({ anchor: mid(p, q), shape: { kind: "segment", a: p, b: q } }));
       return lines.length > 0 ? lines : ends.flatMap(([p, q]) => arcsBetween(figure, p, q));
     }
+    case "arc":
+      return namedArcs(figure, ref.names, at);
     case "angle":
       return ref.names.length === 1 ? cornerAngles(figure, at(ref.names[0])) : namedAngles(figure, ref.names, at);
     case "polygon":
@@ -165,6 +169,34 @@ function arcsBetween(figure: FigureIndex, p: Vec, q: Vec): Highlight[] {
     .filter(({ ends: [s, t] }) => (near(s, p) && near(t, q)) || (near(s, q) && near(t, p)))
     .map((arc) => ({ anchor: arc.screen, shape: arc.shape }));
 }
+
+/**
+ * ⌢AB: the drawn arcs from A to B, the minor ones when there are both, as two
+ * letters name the minor arc. ⌢AXB: those that pass through X on the way.
+ */
+function namedArcs(figure: FigureIndex, names: string[], at: (name: string) => Vec[]): Highlight[] {
+  const ends = pairs(at(names[0]), at(names[names.length - 1]));
+  const arcs = ends.flatMap(([p, q]) => arcsBetween(figure, p, q));
+  if (names.length === 3) {
+    const through = at(names[1]);
+    return arcs.filter((h) => h.shape.kind === "arc" && through.some((x) => passesThrough(h.shape as ArcShape, x)));
+  }
+  const minor = arcs.filter((h) => h.shape.kind === "arc" && Math.abs(h.shape.sweep) <= Math.PI + 1e-9);
+  return minor.length > 0 ? minor : arcs;
+}
+
+type ArcShape = Extract<Shape, { kind: "arc" }>;
+
+/** Whether screen point `x` lies on `arc`, strictly between its ends. */
+function passesThrough(arc: ArcShape, x: Vec): boolean {
+  if (Math.abs(distance(arc.center, x) - arc.r) > ON_PX) return false;
+  // Arcs turn as on the stage, y up; the screen's y runs down.
+  const t = Math.atan2(arc.center.y - x.y, x.x - arc.center.x);
+  const along = (((arc.sweep >= 0 ? t - arc.from : arc.from - t) % TAU) + TAU) % TAU;
+  return along > 0 && along < Math.abs(arc.sweep);
+}
+
+const TAU = 2 * Math.PI;
 
 const angleMark = (m: FigureAngle): Highlight => ({ anchor: m.screen, shape: m.shape });
 
