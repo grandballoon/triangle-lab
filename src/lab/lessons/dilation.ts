@@ -1,11 +1,13 @@
 // A dilation with centre O and factor k sends A to the point A′ on line OA
 // with OA′ = |k|·OA — on A's side of O when k > 0, on the far side when
-// k < 0. The steps prove, by SAS similarity of triangles OAB and OA′B′, that
-// a segment's image is parallel to it and |k| times as long, which is why
-// the image is similar to the original and its area is multiplied by k².
+// k < 0. The finished figure shades triangles OAB and OA′B′ and marks the
+// angles that make them SAS-similar, so a segment's image is parallel to it
+// and |k| times as long, which is why the image is similar to the original.
+// The key number is that ratio. (Area growing by k² is the areas chapter's
+// area-scaling lesson.)
 
 import { C, tint } from "../draw.ts";
-import { angleAt, dist, fmt, inBox, lerp, polygonArea, toDeg, vec, type Vec } from "../geo.ts";
+import { angleAt, dist, fmt, inBox, lerp, toDeg, vec, type Vec } from "../geo.ts";
 import {
   drawFigure,
   drawImage,
@@ -15,7 +17,7 @@ import {
   testTriangle,
   type Triple,
 } from "../kit/transformations.ts";
-import { lesson, type Readout } from "../scene.ts";
+import { lesson, term } from "../scene.ts";
 import mapScaleDilationImage from "../../images/map-scale-dilation.svg";
 import moonCoversSunImage from "../../images/moon-covers-sun.svg";
 import photocopierA4A3Image from "../../images/photocopier-a4-a3.svg";
@@ -48,28 +50,10 @@ export default lesson((s) => {
   const original = (): Triple => [A, B, K];
 
   return {
-    steps: [
-      {
-        title: "Grow and shrink from a point",
-        text: "Slide $k$ and drag the centre $O$ or the triangle. The image is a scale copy. Notice the lines joining matching corners: wherever you put things, they all pass through $O$.",
-      },
-      {
-        title: "What the factor means",
-        text: "$A'$ sits on line $OA$ with $OA' = |k| \\cdot OA$, on the same side of $O$ as $A$ when $k > 0$ and on the opposite side when $k < 0$. The same rule places $B'$ and $C'$.",
-      },
-      {
-        title: "Two similar triangles",
-        text: "Compare $\\triangle OAB$ with $\\triangle OA'B'$. They have the same angle at $O$ — shared, or vertical when $k < 0$ — and the sides around it are in the same ratio $|k|$. By SAS similarity, $\\triangle OAB \\sim \\triangle OA'B'$.",
-      },
-      {
-        title: "Parallel, and k times as long",
-        text: "So the third sides are in that ratio too: $A'B' = |k| \\cdot AB$. And the matching angles $\\angle OAB = \\angle OA'B'$ are equal angles on the line $OA$, which forces $A'B' \\parallel AB$.",
-      },
-      {
-        title: "Same shape, area times k squared",
-        text: "Every side is multiplied by $|k|$ and stays parallel to itself, so every angle is kept: the image is similar to the original. Base and height both scale by $|k|$, so the area scales by $k^2$.",
-      },
-    ],
+    idea: {
+      title: "Growing from a centre",
+      text: "A dilation with centre $O$ and factor $k$ sends each point $A$ along line $OA$ to $A'$ with $OA' = |k| \\cdot OA$, on $A$'s side of $O$ when $k > 0$ and beyond $O$ when $k < 0$, so the lines joining matching corners all pass through $O$. The shaded triangles $OAB$ and $OA'B'$ share the gold angle at $O$ (vertical angles when $k < 0$), with the sides around it in the ratio $|k|$, so they are similar by SAS. Their third sides are in that ratio too, $A'B' = |k| \\cdot AB$, and the equal pink angles make $A'B'$ parallel to $AB$, as the chevrons mark. Every side scales by $|k|$ and keeps its direction, so the image is similar to the original.",
+    },
     likes: [
       {
         title: "Making shadow puppets",
@@ -123,86 +107,65 @@ export default lesson((s) => {
       },
     ],
 
-    draw(g, f) {
+    draw(g) {
       const src = original();
       const img = mapTriple(src, scaleFromO);
 
-      if (f.at(2) > 0) {
-        g.polygon([O, A, B], { fill: tint(ORIGINAL, 0.2), stroke: null, alpha: f.at(2) });
-        g.polygon([O, img[0], img[1]], { fill: tint(IMAGE, 0.2), stroke: null, alpha: f.at(2) });
-      }
+      g.polygon([O, A, B], { fill: tint(ORIGINAL, 0.2), stroke: null });
+      g.polygon([O, img[0], img[1]], { fill: tint(IMAGE, 0.2), stroke: null });
 
       for (const p of src) g.line(O, p, { color: C.faint, width: 1.5 });
       drawFigure(g, src, ORIGINAL);
       drawImage(g, img);
 
-      if (f.at(1) > 0) {
-        const alpha = f.at(1);
-        g.segment(O, img[0], { color: IMAGE, width: 3, alpha });
-        g.segment(O, A, { color: ORIGINAL, width: 3, alpha });
-        if (f.step === 1) {
-          g.along(O, A, `OA = ${fmt(dist(O, A), 2)}`, { color: ORIGINAL, offset: 16, alpha });
-          g.along(O, img[0], `OA′ = ${fmt(dist(O, img[0]), 2)}`, { color: IMAGE, offset: -16, alpha });
-        }
+      for (const i of [0, 1]) {
+        g.segment(O, img[i], { color: IMAGE, width: 3 });
+        g.segment(O, src[i], { color: ORIGINAL, width: 3 });
       }
-      if (f.at(2) > 0) {
-        const alpha = f.at(2);
-        g.segment(O, img[1], { color: IMAGE, width: 3, alpha });
-        g.segment(O, B, { color: ORIGINAL, width: 3, alpha });
-        g.angle(A, O, B, { color: AT_CENTRE, fill: true, r: 30, alpha });
-        if (factor() < 0) g.angle(img[0], O, img[1], { color: AT_CENTRE, fill: true, r: 30, alpha });
-      }
-      if (f.at(3) > 0) {
-        const alpha = f.at(3);
-        g.angle(O, A, B, { color: AT_VERTEX, fill: true, arcs: 2, r: 22, alpha });
-        g.angle(O, img[0], img[1], { color: AT_VERTEX, fill: true, arcs: 2, r: 22, alpha });
-        g.chevrons(A, B, 1, { alpha });
-        // The image side points the other way when k is negative.
-        const [from, to] = factor() > 0 ? [img[0], img[1]] : [img[1], img[0]];
-        g.chevrons(from, to, 1, { alpha });
+      g.angle(A, O, B, { color: AT_CENTRE, fill: true, r: 30 });
+      if (factor() < 0) g.angle(img[0], O, img[1], { color: AT_CENTRE, fill: true, r: 30 });
+      g.angle(O, A, B, { color: AT_VERTEX, fill: true, arcs: 2, r: 22 });
+      g.angle(O, img[0], img[1], { color: AT_VERTEX, fill: true, arcs: 2, r: 22 });
+      g.chevrons(A, B, 1);
+      // The image side points the other way when k is negative.
+      const [from, to] = factor() > 0 ? [img[0], img[1]] : [img[1], img[0]];
+      g.chevrons(from, to, 1);
+      const side = dist(A, B);
+      if (side > 1e-9) {
+        g.along(img[0], img[1], `× ${fmt(dist(img[0], img[1]) / side, 2)}`, { color: IMAGE, offset: -18, term: "ratio" });
       }
     },
 
-    readout(f) {
-      const k = factor();
+    readout() {
       const src = original();
       const img = mapTriple(src, scaleFromO);
-      const size = fmt(Math.abs(k), 2);
       // A vertex dragged onto O has no ratio to show: it is the one fixed point.
       const quotient = (name: string, top: number, bottom: number): string =>
         bottom < 1e-9
           ? `${name} = 0`
           : `\\frac{${name}}{${name.replace(/'/g, "")}} = \\frac{${fmt(top, 2)}}{${fmt(bottom, 2)}} = ${fmt(top / bottom, 2)}`;
-
-      const rows: Readout[] = [
-        { label: "Factor", tex: `k = ${fmt(k, 2)}` },
+      const deg = (p: Vec, v: Vec, q: Vec): string => `${fmt(toDeg(angleAt(p, v, q)), 0)}^\\circ`;
+      return [
+        { label: "Factor", tex: `k = ${fmt(factor(), 2)}` },
         { label: "Distances from the centre", tex: quotient("OA'", dist(O, img[0]), dist(O, A)), tone: "good" },
         { tex: quotient("OB'", dist(O, img[1]), dist(O, B)), tone: "good" },
-      ];
-      if (f.step >= 3) {
-        const deg = (p: Vec, v: Vec, q: Vec): string => `${fmt(toDeg(angleAt(p, v, q)), 0)}^\\circ`;
-        rows.push(
-          {
-            label: `A side and its image: $|k| = ${size}$`,
-            tex: quotient("A'B'", dist(img[0], img[1]), dist(A, B)),
-            tone: "good",
-          },
-          {
-            label: "Matching angles",
-            tex: `\\angle OAB = ${deg(O, A, B)}, \\quad \\angle OA'B' = ${deg(O, img[0], img[1])}`,
-            tone: "good",
-          },
-        );
-      }
-      if (f.step >= 4) {
-        const ratio = polygonArea(img) / polygonArea(src);
-        rows.push({
-          label: "Ratio of the areas",
-          tex: `${fmt(ratio, 2)} = ${k < 0 ? `(${fmt(k, 2)})` : fmt(k, 2)}^2 = k^2`,
+        {
+          label: "Matching angles",
+          tex: `\\angle OAB = ${deg(O, A, B)}, \\quad \\angle OA'B' = ${deg(O, img[0], img[1])}`,
           tone: "good",
-        });
-      }
-      return rows;
+        },
+      ];
+    },
+
+    key() {
+      const img = mapTriple(original(), scaleFromO);
+      const top = dist(img[0], img[1]);
+      const bottom = dist(A, B);
+      return {
+        label: "A side and its image",
+        tex: `\\frac{A'B'}{AB} = \\frac{${fmt(top, 2)}}{${fmt(bottom, 2)}} = |k| = ${term("ratio", fmt(top / bottom, 2))}`,
+        tone: "good",
+      };
     },
   };
 });

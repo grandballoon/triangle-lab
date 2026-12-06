@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360">
+  <rect width="640" height="360" fill="#131a23"/>
+  <rect y="292" width="640" height="68" fill="#1d3a52"/>
+  <path d="M0 300 Q40 290 80 300 T160 300 T240 300 T320 300 T400 300 T480 300 T560 300 T640 300" fill="none" stroke="#3d6a8c" stroke-width="5" stroke-linecap="round"/>
+  <g stroke="#0b0f14" stroke-width="6" stroke-linejoin="round">
+    <rect x="176" y="34" width="12" height="240" rx="3" fill="#d9a066"/>
+    <path d="M60 266 H380 L346 314 H94 Z" fill="#b07a45"/>
+  </g>
+  <path d="M188 40 V262" stroke="#8fa3b8" stroke-width="3"/>
+  <g stroke="#0b0f14" stroke-width="5" stroke-linejoin="round">
+    <path d="M188 44 L272 61 L188 78 Z" fill="#e8655f"/>
+    <rect x="188" y="88" width="62" height="34" fill="#4f8fd6"/><rect x="207" y="98" width="24" height="14" fill="#f3ead8" stroke="none"/>
+    <path d="M188 132 L272 149 L188 166 Z" fill="#e8655f"/>
+    <rect x="188" y="176" width="62" height="34" fill="#f2c14e"/><path d="M188 210 L250 176" stroke-width="10"/>
+    <path d="M188 220 L272 237 L188 254 Z" fill="#e8655f"/>
+  </g>
+  <path d="M180 38 L290 61 L180 84 Z" fill="#f2c14e" fill-opacity="0.2" stroke="#f2c14e" stroke-width="4" stroke-dasharray="10 8" stroke-linejoin="round"/>
+  <path d="M180 126 L290 149 L180 172 Z" fill="#f2c14e" fill-opacity="0.2" stroke="#f2c14e" stroke-width="4" stroke-dasharray="10 8" stroke-linejoin="round"/>
+  <path d="M180 214 L290 237 L180 260 Z" fill="#f2c14e" fill-opacity="0.2" stroke="#f2c14e" stroke-width="4" stroke-dasharray="10 8" stroke-linejoin="round"/>
+  <text x="470" y="160" font-family="system-ui, sans-serif" font-weight="700" font-size="44" text-anchor="middle" fill="#f3ead8">5! ÷ <tspan fill="#f2c14e">3!</tspan></text>
+  <text x="470" y="222" font-family="system-ui, sans-serif" font-weight="700" font-size="44" text-anchor="middle" fill="#f3ead8">= 20</text>
+</svg>

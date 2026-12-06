@@ -8,7 +8,7 @@
 
 import { capturePointer, releasePointer } from "../pointer.ts";
 import { Draw, toStage, type View } from "./draw.ts";
-import { sub, type Vec } from "./geo.ts";
+import { lerp, sub, type Vec } from "./geo.ts";
 import { Arranger } from "./arrange.ts";
 import { FormulaBand } from "./formulas.ts";
 import { paintHighlights } from "./highlight-paint.ts";
@@ -16,13 +16,16 @@ import { distinctShapes, leaderEnds } from "./highlight.ts";
 import { drawGrips, pickRadius } from "./grip.ts";
 import { liveHold, present, type Hold } from "./hold.ts";
 import { layoutChrome, stageView } from "./layout.ts";
+import { IdeaColumn } from "./idea.ts";
 import { linkTex, sameFeatureAs, termAliases } from "./link.ts";
+import { numberMovable, solveNumber } from "./figure-numbers.ts";
+import { NumberEditor, type NumberPlace } from "./number-edit.ts";
+import { markSlots } from "./numbers.ts";
 import { SheetGrip } from "./sheet-grip.ts";
 import { SpriteCache } from "./sprites.ts";
-import { StepList } from "./steps.ts";
 import { TermFocus } from "./terms.ts";
 import {
-  followStep,
+  ideaOf,
   Scene,
   type Frame,
   type Handle,
@@ -31,7 +34,11 @@ import {
   type LessonView,
 } from "./scene.ts";
 
-const STEP_FADE_SECONDS = 0.7;
+/** How long the figure takes to move to a number the reader typed. */
+const RETARGET_SECONDS = 0.45;
+
+/** Formula text as the panels typeset it: its terms found, then each number marked by its place. */
+const prepare = (tex: string): string => markSlots(linkTex(tex));
 
 
 export interface ShellElements {
@@ -41,10 +48,12 @@ export interface ShellElements {
   controls: HTMLElement;
   formulas: HTMLElement;
   readouts: HTMLElement;
-  /** The step column, which the layout places. */
+  /** The lesson's key number, beside the figure. */
+  key: HTMLElement;
+  /** The idea column, which the layout places. */
   column: HTMLElement;
-  /** The scrolling list the steps are built in. */
-  steps: HTMLElement;
+  /** The scrolling part of the column the idea is built in. */
+  body: HTMLElement;
   /** Click-through layer for the lines from a formula term to the figure. */
   leader: SVGSVGElement;
 }
@@ -67,22 +76,33 @@ interface Loaded {
   build: LessonBuilder;
   scene: Scene;
   view: LessonView;
-  step: number;
-  stepShownAt: number;
   loadedAt: number;
+}
+
+/** The handles moving to where a typed number put them. */
+interface Tween {
+  handles: Handle[];
+  from: Vec[];
+  to: Vec[];
+  startedAt: number;
 }
 
 export class Shell {
   private readonly ctx: CanvasRenderingContext2D;
-  private readonly stepList: StepList;
+  private readonly column: IdeaColumn;
   private readonly band: FormulaBand;
+  private readonly keyPanel: FormulaBand;
+  private readonly editor: NumberEditor;
   private readonly terms: TermFocus;
   private readonly arranger: Arranger;
-  /** The grip that sizes the steps on a phone. */
+  /** The grip that sizes the idea column on a phone. */
   private readonly grip: SheetGrip;
   private readonly sprites = new SpriteCache();
   private readonly drags = new Map<number, Drag>();
   private current: Loaded | null = null;
+  private tween: Tween | null = null;
+  /** The frame last drawn, which a typed number is measured in. */
+  private lastFrame: Frame = { time: 0, hands: [] };
   private formulasShown = true;
   /** What the formula band holds still while the figure is dragged. */
   private hold: Hold = liveHold;
@@ -99,19 +119,22 @@ export class Shell {
    *   measure the learner's own hand.
    * @param leftInset Width taken from the left of the window by chrome the
    *   figure must stay clear of (the docked curriculum rail), read each frame.
-   * @param onStep Told each time another step becomes current.
    */
   constructor(
     private readonly el: ShellElements,
     private readonly hands: () => readonly { side: "left" | "right"; screen: readonly Vec[] }[],
     private readonly leftInset: () => number = () => 0,
-    private readonly onStep: () => void = () => {},
   ) {
     this.ctx = el.canvas.getContext("2d")!;
-    this.stepList = new StepList(el.steps, (step, scroll) => this.select(step, scroll));
-    this.band = new FormulaBand(el.readouts, linkTex);
+    this.column = new IdeaColumn(el.body);
+    this.band = new FormulaBand(el.readouts, prepare);
+    this.keyPanel = new FormulaBand(el.key, prepare);
+    this.editor = new NumberEditor(document, { band: el.readouts, key: el.key }, {
+      movable: (place) => this.movable(place),
+      set: (place, value, tolerance) => this.retarget(place, value, tolerance),
+    });
     this.terms = new TermFocus(document, el.leader);
-    this.arranger = new Arranger({ steps: el.column, formulas: el.formulas, controls: el.controls });
+    this.arranger = new Arranger({ column: el.column, formulas: el.formulas, controls: el.controls, key: el.key });
     // The frame lays the page out each time; nothing more to do on a drag.
     this.grip = new SheetGrip(el.column, () => {});
 
@@ -131,60 +154,35 @@ export class Shell {
       build,
       scene,
       view: build(scene),
-      step: 0,
-      stepShownAt: now,
       loadedAt: now,
     };
     this.drags.clear();
+    this.tween = null;
     this.hold = liveHold;
     this.aliases = new Map();
     this.band.clear();
+    this.keyPanel.clear();
     this.el.eyebrow.textContent = header.eyebrow;
     this.el.title.textContent = header.title;
     document.documentElement.style.setProperty("--accent", header.accent);
     this.renderControls();
-    this.stepList.show(this.current.view.steps, this.current.view);
+    this.column.show(ideaOf(this.current.view), this.current.view);
   }
 
-  /** Move through the steps. Returns false when there was nowhere to go. */
-  stepBy(delta: -1 | 1): boolean {
-    const c = this.current;
-    if (!c) return false;
-    const to = c.step + delta;
-    if (to < 0 || to >= c.view.steps.length) return false;
-    this.select(to, true);
-    return true;
-  }
-
-  /** Make `step` current, if the lesson has one so numbered. */
-  goTo(step: number): void {
-    const c = this.current;
-    if (c && step >= 0 && step < c.view.steps.length) this.select(step, true);
-  }
-
-  /** Add a pane beside the steps in the step column, under a tab of its own (steps.ts `addPane`). */
+  /** Add a pane beside the idea in the idea column, under a tab of its own (idea.ts `addPane`). */
   addPane(label: string, pane: HTMLElement, onShow: () => void): void {
-    this.stepList.addPane(label, pane, onShow);
+    this.column.addPane(label, pane, onShow);
   }
 
-  /** The current step and its title, or null before a lesson has loaded. */
-  currentStep(): { step: number; title: string } | null {
+  /** The idea on show, or null before a lesson has loaded. */
+  currentIdea(): { title: string } | null {
     const c = this.current;
-    return c ? { step: c.step, title: c.view.steps[c.step]?.title ?? "" } : null;
+    return c ? { title: ideaOf(c.view).title } : null;
   }
 
-  /** Make `step` current; `scroll` brings it into view in the step list. */
-  private select(step: number, scroll: boolean): void {
-    const c = this.current;
-    if (!c) return;
-    const changed = step !== c.step;
-    if (changed) {
-      c.step = step;
-      c.stepShownAt = performance.now();
-      followStep(c.scene.controls, step);
-    }
-    this.stepList.mark(step, scroll);
-    if (changed) this.onStep();
+  /** Whether a number is being typed in, so the page keeps its keys out of the box. */
+  typing(): boolean {
+    return this.editor.editing();
   }
 
   /** Put the lesson back the way it started. */
@@ -217,12 +215,12 @@ export class Shell {
       rail: this.leftInset(),
       formulas: this.formulasShown,
       controls: (this.current?.scene.controls.length ?? 0) > 0,
-      steps: this.stepList.pagedHeight(),
-      chosenSteps: this.grip.chosen(height),
+      key: this.current?.view.key !== undefined,
+      column: this.column.naturalHeight(),
+      chosenColumn: this.grip.chosen(height),
     });
     this.arranger.apply(chrome);
     this.grip.show(chrome);
-    this.stepList.setPaged(chrome.mode === "stacked");
     return stageView(chrome.figure, width, height);
   }
 
@@ -236,30 +234,29 @@ export class Shell {
     this.ctx.clearRect(0, 0, view.width, view.height);
     if (!c) return;
 
-    const fade = Math.min(1, (now - c.stepShownAt) / 1000 / STEP_FADE_SECONDS);
-    const eased = 1 - (1 - fade) ** 3;
+    this.moveTween(now);
     const hands: HandPoints[] = this.hands().map((h) => ({
       side: h.side,
       points: h.screen.map((p) => toStage(view, p)),
     }));
-    const frame: Frame = {
-      step: c.step,
-      at: (n) => (n < c.step ? 1 : n === c.step ? eased : 0),
-      time: (now - c.loadedAt) / 1000,
-      hands,
-    };
+    const frame: Frame = { time: (now - c.loadedAt) / 1000, hands };
+    this.lastFrame = frame;
 
     const focus = this.terms.current();
     const lit = focus ? (this.aliases.get(focus.id) ?? focus.id) : null;
     const g = new Draw(this.ctx, view, c.header.accent, { focus: lit, pictures: this.sprites });
     c.view.draw(g, frame);
-    // A lesson may change a control itself (a step that picks a case, a
-    // button that resets a toggle); keep the chips showing the truth.
+    // A lesson may change a control itself (a button that resets a toggle);
+    // keep the chips showing the truth.
     if (this.controlState(c.scene) !== this.shownControls) this.renderControls();
+    // The idea may name what a control picked.
+    this.column.update(ideaOf(c.view));
     const shown = present(this.hold, this.drags.size > 0, c.view.readout?.(frame) ?? []);
     this.hold = shown.hold;
     this.band.show(shown.rows);
-    this.aliases = termAliases(shown.rows.map((r) => r.tex).join(" "));
+    const key = c.view.key?.(frame);
+    this.keyPanel.show(key ? [key] : []);
+    this.aliases = termAliases([...shown.rows, ...(key ? [key] : [])].map((r) => r.tex).join(" "));
     const ways = (id: string): string[] => {
       const alias = this.aliases.get(id);
       return alias ? [id, alias] : [id];
@@ -272,9 +269,36 @@ export class Shell {
     paintHighlights(this.ctx, distinctShapes(highlights));
     g.unnoted(() => drawGrips(this.ctx, g, c.scene));
     this.terms.lead(focus, leaderEnds(highlights));
-    this.terms.echo([this.el.steps, this.el.readouts], focus && highlights.length > 0 ? sameFeatureAs(focus.id, this.aliases) : null);
+    this.terms.echo([this.el.body, this.el.readouts, this.el.key], focus && highlights.length > 0 ? sameFeatureAs(focus.id, this.aliases) : null);
     this.terms.showLinked((id) => g.anchors(...ways(id)).length > 0);
-    this.stepList.fit();
+  }
+
+  // --- Typed numbers -----------------------------------------------------------
+
+  private movable(place: NumberPlace): boolean {
+    const c = this.current;
+    return c ? numberMovable(c.scene, c.view, this.lastFrame, place) : false;
+  }
+
+  /** Move the figure so the number at `place` reads `value`; false, leaving it be, when it cannot. */
+  private retarget(place: NumberPlace, value: number, tolerance: number): boolean {
+    const c = this.current;
+    const to = c ? solveNumber(c.scene, c.view, this.lastFrame, place, value, tolerance) : null;
+    if (!c || !to) return false;
+    this.tween = { handles: to.handles, from: to.handles.map((h) => ({ x: h.x, y: h.y })), to: to.at, startedAt: performance.now() };
+    return true;
+  }
+
+  /** Carry the handles along to where a typed number put them, easing in. */
+  private moveTween(now: number): void {
+    const t = this.tween;
+    if (!t) return;
+    const k = Math.min(1, (now - t.startedAt) / 1000 / RETARGET_SECONDS);
+    const eased = 1 - (1 - k) ** 3;
+    // Straight to the end at the last frame: the in-between points pass
+    // through constraints that might bend the path, but never the end.
+    t.handles.forEach((h, i) => h.set(k >= 1 ? t.to[i] : lerp(t.from[i], t.to[i], eased)));
+    if (k >= 1) this.tween = null;
   }
 
   private viewNow: View = { scale: 1, ox: 0, oy: 0, width: 0, height: 0 };
@@ -320,11 +344,7 @@ export class Shell {
         name.textContent = control.label;
         group.append(
           name,
-          ...control.options.map((option) =>
-            chip(option, control.value === option, () =>
-              control.followsSteps ? this.select(control.options.indexOf(option), true) : (control.value = option),
-            ),
-          ),
+          ...control.options.map((option) => chip(option, control.value === option, () => (control.value = option))),
         );
         nodes.push(group);
       }
@@ -345,6 +365,8 @@ export class Shell {
     const p = this.stagePoint(e);
     const radius = pickRadius(e.pointerType) / this.viewNow.scale;
     const handle = scene.pick(p, radius);
+    // A drag takes the figure from wherever a typed number was taking it.
+    if (handle) this.tween = null;
     // One pointer per handle: a second hand cannot steal a point mid-drag.
     if (handle?.grabbed) return;
     if (!handle && !scene.emptyDrag) return;

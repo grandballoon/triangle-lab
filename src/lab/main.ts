@@ -10,7 +10,7 @@ import { mountBackdrop } from "../backdrop/index.ts";
 import { mountCameraSwitch } from "../cameraSwitch.ts";
 import { startHands } from "../hands/index.ts";
 import { railInset } from "../curriculum.ts";
-import { chapters, hrefOf, lessons, slugOfLocation, stepOfHash, type Lesson } from "../lessons.ts";
+import { chapters, hrefOf, lessons, slugOfLocation, type Lesson } from "../lessons.ts";
 import { mountPager, type Neighbours } from "../pager.ts";
 import { mountBeside } from "../recall/beside.ts";
 import { mountRecall } from "../recall/capture.ts";
@@ -34,10 +34,10 @@ const hands = startHands({
   multiPointer: true,
   camera,
   onAction: (action) => {
-    if (action === "next") shell.stepBy(1);
-    else if (action === "previous") shell.stepBy(-1);
+    if (action === "next" && neighbours.next) go(neighbours.next);
+    else if (action === "previous" && neighbours.prev) go(neighbours.prev);
     else if (action === "reset") shell.reset();
-    else shell.toggleFormulas();
+    else if (action === "notes") shell.toggleFormulas();
   },
 });
 
@@ -49,22 +49,21 @@ const shell = new Shell(
     controls: byId("controls"),
     formulas: byId("formulas"),
     readouts: byId("readouts"),
-    column: byId("steps"),
-    steps: byId("step-list"),
+    key: byId("key"),
+    column: byId("column"),
+    body: byId("column-body"),
     leader: document.getElementById("leader") as unknown as SVGSVGElement,
   },
   () => hands.frames(),
   railInset,
-  // The question sheet can stay open as the steps change under it.
-  () => recall.refresh(),
 );
 
-// Questions noted here are asked from the lesson and step on show now, and
+// Questions noted here are asked from the lesson on show now, and
 // explanations are checked against them.
 const here = () => {
-  const at = shell.currentStep();
+  const at = shell.currentIdea();
   const slug = slugOfLocation(location);
-  return at && lessons.some((l) => l.slug === slug) ? { lesson: slug, step: at.step, stepTitle: at.title } : null;
+  return at && lessons.some((l) => l.slug === slug) ? { lesson: slug, step: 0, stepTitle: at.title } : null;
 };
 const recall = mountRecall(topbar, here);
 const explain = mountExplain(shell, here);
@@ -83,13 +82,9 @@ async function show(slug: string): Promise<void> {
   const { default: build } = await load();
   const chapter = chapters.find((c) => c.lessons.includes(lesson));
   shell.load({ eyebrow: chapter?.title ?? "", title: lesson.name, accent: lesson.accent }, build);
-  // A link may ask for a step (`#step-3`, as the recall page's do). Once
-  // taken, the hash is dropped, so it never disagrees with the step shown.
-  const start = stepOfHash(location.hash);
-  if (start !== null) {
-    shell.goTo(start);
-    history.replaceState(history.state, "", location.pathname + location.search);
-  }
+  // Links from before lessons were a single idea may still ask for a step
+  // (`#step-3`); every lesson now shows all of itself, so the hash is dropped.
+  if (location.hash.startsWith("#step-")) history.replaceState(history.state, "", location.pathname + location.search);
   neighbours = mountPager(slug, topbar);
   showArLink(slug);
   recall.refresh();
@@ -121,14 +116,14 @@ document.addEventListener("click", (e) => {
 
 window.addEventListener("popstate", () => void show(slugOfLocation(location)));
 
-// Arrow keys walk the steps, and roll over into the neighbouring lesson at
-// either end, so the whole course can be read with one key.
+// Arrow keys walk the lessons, so the whole course can be read with one key.
 window.addEventListener("keydown", (e) => {
-  if (e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
+  if (e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey || shell.typing()) return;
+  if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement) return;
   if (e.key === "ArrowRight") {
-    if (!shell.stepBy(1) && neighbours.next) go(neighbours.next);
+    if (neighbours.next) go(neighbours.next);
   } else if (e.key === "ArrowLeft") {
-    if (!shell.stepBy(-1) && neighbours.prev) go(neighbours.prev);
+    if (neighbours.prev) go(neighbours.prev);
   } else if (e.key === "r" || e.key === "R") {
     shell.reset();
   } else if (e.key === "f" || e.key === "F") {

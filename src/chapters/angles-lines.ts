@@ -5,7 +5,7 @@ export const anglesLines: Lesson[] = [
     slug: "angle-kinds",
     part: "Measuring · One",
     name: "Kinds of Angle",
-    desc: "Swing a ray all the way round and read the angle in degrees, radians and minutes.",
+    desc: "Swing a ray all the way round and see the angle named acute, right, obtuse, straight or reflex.",
     accent: "#ffd43b",
     icon: `<polyline points="27,20 14,20 6,9" fill="none" stroke="currentColor"
       stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" />
@@ -14,8 +14,24 @@ export const anglesLines: Lesson[] = [
     lab: true,
   },
   {
-    slug: "hand-protractor",
+    slug: "angle-units",
     part: "Measuring · Two",
+    name: "Degrees and Radians",
+    desc: "Swing a ray round a dial numbered in degrees and radians and read the angle in both.",
+    accent: "#a3e635",
+    icon: `<circle cx="16" cy="16" r="11" fill="none" stroke="currentColor" stroke-width="1.5" />
+      <line x1="16" y1="16" x2="27" y2="16" stroke="currentColor" stroke-width="2.5"
+        stroke-linecap="round" />
+      <line x1="16" y1="16" x2="16" y2="5" stroke="currentColor" stroke-width="2.5"
+        stroke-linecap="round" />
+      <path d="M 22 16 A 6 6 0 0 0 16 10" fill="none" stroke="currentColor" stroke-width="2" />
+      <line x1="5" y1="16" x2="8" y2="16" stroke="currentColor" stroke-width="2" />
+      <line x1="16" y1="27" x2="16" y2="24" stroke="currentColor" stroke-width="2" />`,
+    lab: true,
+  },
+  {
+    slug: "hand-protractor",
+    part: "Measuring · Three",
     name: "Your Hand, a Protractor",
     desc: "Open both hands at the camera like a book and read the angle between your index fingers.",
     accent: "#38d9a9",
@@ -26,8 +42,23 @@ export const anglesLines: Lesson[] = [
     lab: true,
   },
   {
+    slug: "angle-complements",
+    part: "Measuring · Four",
+    name: "Complements and Supplements",
+    desc: "Swing a ray from a corner and watch the angle beside it fill a right angle and a straight line.",
+    accent: "#f472b6",
+    icon: `<polyline points="5,6 5,26 27,26" fill="none" stroke="currentColor" stroke-width="2.5"
+      stroke-linejoin="round" stroke-linecap="round" />
+      <line x1="5" y1="26" x2="22" y2="11" stroke="currentColor" stroke-width="2.5"
+        stroke-linecap="round" />
+      <path d="M 12 26 A 7 7 0 0 0 10.2 21.3" fill="none" stroke="currentColor" stroke-width="2" />
+      <path d="M 8.5 22.9 A 4.7 4.7 0 0 0 5 21.3" fill="none" stroke="currentColor" stroke-width="2"
+        stroke-dasharray="2 2" />`,
+    lab: true,
+  },
+  {
     slug: "angle-pairs",
-    part: "Measuring · Three",
+    part: "Measuring · Five",
     name: "Vertical Angles",
     desc: "Turn two crossing lines and see why the angles facing each other must match.",
     accent: "#60a5fa",
@@ -84,13 +115,26 @@ export const anglesLines: Lesson[] = [
   {
     slug: "arcs-sectors",
     part: "Arcs · One",
-    name: "Arcs, Sectors, Segments",
-    desc: "Drag an arc's endpoint and radius to see its length, its sector and its segment.",
+    name: "Arcs and Sectors",
+    desc: "Drag an arc's endpoint and radius and see its length and its sector take the same share of the circle.",
     accent: "#fb923c",
     icon: `<circle cx="16" cy="16" r="11" fill="none" stroke="currentColor" stroke-width="1.5"
       stroke-dasharray="3 3" />
       <path d="M 16 16 L 27 16 A 11 11 0 0 0 10.5 6.5 Z" fill="none" stroke="currentColor"
         stroke-width="2.5" stroke-linejoin="round" />`,
+    lab: true,
+  },
+  {
+    slug: "circular-segment",
+    part: "Arcs · Two",
+    name: "The Circular Segment",
+    desc: "Swing a chord's end round a circle and cut its segment out of the sector.",
+    accent: "#f472b6",
+    icon: `<circle cx="16" cy="16" r="11" fill="none" stroke="currentColor" stroke-width="1.5"
+      stroke-dasharray="3 3" />
+      <path d="M 27 16 A 11 11 0 0 0 10.5 6.5 Z" fill="currentColor" fill-opacity="0.35"
+        stroke="currentColor" stroke-width="2.5" stroke-linejoin="round" />
+      <path d="M 27 16 L 16 16 L 10.5 6.5" fill="none" stroke="currentColor" stroke-width="1.5" />`,
     lab: true,
   },
 ];

@@ -1,0 +1,284 @@
+/* The idea column (idea.ts), down the right of a lesson page or along the
+   bottom of a phone's: the lesson's idea, then its asides. Both kinds of page show it, so
+   it is styled here rather than in either page's stylesheet.
+
+   Its box comes from the shared layout (layout.ts, placed by arrange.ts); the
+   page sets --accent. */
+
+#column {
+  position: fixed;
+  z-index: 10;
+  /* A quick second tap must not zoom the page. */
+  touch-action: manipulation;
+  display: flex;
+  flex-direction: column;
+  border-radius: 16px;
+  background: rgba(10, 15, 22, 0.78);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  backdrop-filter: blur(8px);
+  overflow: hidden;
+  color: #e9f0f7;
+  font-family: ui-sans-serif, system-ui, -apple-system, sans-serif;
+}
+
+#column-body {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 14px 12px 0 10px;
+}
+
+.idea {
+  padding: 10px 10px 12px 12px;
+  border-left: 3px solid var(--accent);
+  border-radius: 0 10px 10px 0;
+  background: rgba(255, 255, 255, 0.04);
+}
+
+.idea-title {
+  font-size: 17px;
+  font-weight: 700;
+  margin: 0 0 5px;
+}
+
+.idea-subtitle {
+  font-size: 13px;
+  font-weight: 600;
+  margin: -2px 0 6px;
+  color: rgba(233, 240, 247, 0.6);
+}
+
+.idea-text,
+.aside-item p {
+  font-size: 15px;
+  line-height: 1.45;
+  color: rgba(233, 240, 247, 0.85);
+}
+
+.aside {
+  margin: 18px 0 14px;
+  padding: 16px 10px 0 15px;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.aside + .aside { margin-top: 0; }
+
+.aside h2 {
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+
+.aside > summary {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 -6px;
+  padding: 4px 6px;
+  border-radius: 8px;
+  cursor: pointer;
+  list-style: none;
+  user-select: none;
+}
+
+.aside > summary::-webkit-details-marker { display: none; }
+
+.aside > summary::before {
+  content: "";
+  flex: none;
+  width: 5px;
+  height: 5px;
+  border-right: 1.5px solid var(--accent);
+  border-bottom: 1.5px solid var(--accent);
+  transform: rotate(-45deg);
+  transition: transform 0.15s ease;
+}
+
+.aside[open] > summary::before { transform: rotate(45deg); }
+
+.aside > summary:hover { background: rgba(255, 255, 255, 0.05); }
+
+.aside > summary:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.aside[open] > summary { margin-bottom: 6px; }
+
+.aside-item + .aside-item { margin-top: 14px; }
+
+/* A use's recommended picture, the column's width, with its caption under it. */
+.aside-figure { margin: 10px 0 0; }
+
+.aside-figure img {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 260px;
+  object-fit: cover;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.04);
+}
+
+.aside-figure figcaption {
+  margin-top: 6px;
+  font-size: 13px;
+  line-height: 1.4;
+  color: rgba(233, 240, 247, 0.6);
+}
+
+.aside-item h3 {
+  font-size: 15px;
+  font-weight: 700;
+  margin-bottom: 4px;
+}
+
+/* --- Stacked, on a phone ---------------------------------------------------
+
+   Under the figure (html[data-layout="stacked"]), the column is as tall as
+   the idea needs, or as the reader drags it. */
+
+/* The grip along the column's top edge (sheet-grip.ts): dragged, tapped or
+   keyed, it sizes the column, from a few lines up to most of the screen. Its
+   strip is taller than the pill drawn on it, so a thumb finds it. */
+.sheet-grip { display: none; }
+
+html[data-layout="stacked"] .sheet-grip {
+  flex: none;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 22px;
+  margin-bottom: -6px;
+  cursor: ns-resize;
+  touch-action: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html[data-layout="stacked"] .sheet-grip[hidden] { display: none; }
+
+.sheet-grip::before {
+  content: "";
+  width: 40px;
+  height: 5px;
+  border-radius: 999px;
+  background: rgba(233, 240, 247, 0.3);
+  transition: background 0.12s ease, width 0.12s ease;
+}
+
+.sheet-grip:hover::before,
+.sheet-grip.dragging::before {
+  width: 48px;
+  background: rgba(233, 240, 247, 0.6);
+}
+
+.sheet-grip:focus-visible { outline: none; }
+.sheet-grip:focus-visible::before { background: var(--accent); }
+
+html[data-layout="stacked"] #column-body { padding: 4px 8px 0; }
+html[data-layout="stacked"] .idea { padding: 4px 6px 6px; border-left: 0; background: none; }
+html[data-layout="stacked"] .idea-title { font-size: 16px; margin: 0 0 4px; }
+html[data-layout="stacked"] .idea-text { font-size: 14.5px; line-height: 1.4; }
+html[data-layout="stacked"] .aside { margin-top: 10px; }
+
+/* --- Tabs, when the page adds a pane beside the idea (idea.ts addPane) -----
+
+   A row of tabs heads the column; the pane, when chosen, takes the place of
+   the idea, which stays as it was behind it. */
+
+.column-tabs {
+  flex: none;
+  display: flex;
+  gap: 4px;
+  padding: 8px 10px 0;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.column-tab {
+  flex: 1;
+  padding: 7px 8px 8px;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  margin-bottom: -1px;
+  background: none;
+  color: rgba(233, 240, 247, 0.6);
+  font: 600 12px/1 ui-sans-serif, system-ui, -apple-system, sans-serif;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.column-tab:hover,
+.column-tab.hand-hover { color: #e9f0f7; }
+
+.column-tab[aria-selected="true"] {
+  color: var(--accent);
+  border-bottom-color: var(--accent);
+}
+
+.column-tab:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+  border-radius: 6px 6px 0 0;
+}
+
+#column[data-pane] > #column-body,
+.column-pane[hidden] { display: none; }
+
+.column-pane {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+/* On a phone the tabs are pressed with a thumb, so each is at least 36px
+   tall. */
+html[data-layout="stacked"] .column-tabs { padding: 0 6px; }
+html[data-layout="stacked"] .column-tab { min-height: 36px; padding: 0 6px; }
+
+/* --- The uses, the column's first tab (idea.ts showUses) ------------------
+
+   What the lesson is used for, each use under its title with its topics, its
+   text and its picture, and a link on to every lesson's uses (uses.html). */
+
+.uses-pane { padding: 14px 22px 18px 25px; }
+
+.uses-heading {
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--accent);
+  margin-bottom: 12px;
+}
+
+.uses-pane .aside-item + .aside-item {
+  margin-top: 18px;
+  padding-top: 16px;
+  border-top: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.uses-more:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.uses-more {
+  display: inline-block;
+  margin-top: 20px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--accent);
+  text-decoration: none;
+}
+
+.uses-more::after { content: " →"; }
+.uses-more:hover { text-decoration: underline; }
+
+html[data-layout="stacked"] .uses-pane { padding: 10px 14px 14px 16px; }
+html[data-layout="stacked"] .uses-pane .aside-item p { font-size: 14.5px; line-height: 1.4; }

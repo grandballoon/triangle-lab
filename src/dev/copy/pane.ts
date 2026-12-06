@@ -1,6 +1,6 @@
-// The copy editor: a Copy tab in the step column of every lesson page, under
+// The copy editor: a Copy tab in the idea column of every lesson page, under
 // `vite dev` and on staging, where the author edits the lesson's copy (its
-// steps, what its idea is like, and what it is used for) as the source writes
+// idea, what it is like, and what it is used for) as the source writes
 // it, `$…$` and all, and has Claude fact-check it as drafted, much as the
 // Explain tab has Claude check a learner's explanation.
 //
@@ -17,7 +17,7 @@
 // never reaches a production build.
 
 import "./copy.css";
-import { LIKES_HEADING, USES_HEADING, whenStepColumn, type StepList } from "../../lab/steps.ts";
+import { LIKES_HEADING, USES_HEADING, whenIdeaColumn, type IdeaColumn } from "../../lab/idea.ts";
 import { richHtml } from "../../lab/math.ts";
 import { runsOf } from "../../recall/remarks.ts";
 import { submitsOnModEnter } from "../../recall/keys.ts";
@@ -51,8 +51,8 @@ const DRAFTS_KEY = (page: string) => `copy-editor:${page}`;
 /** Set while the Copy tab is open, so the reload after a save comes back to it. */
 const OPEN_KEY = "copy-editor:open";
 
-const HEADINGS: Record<Section, string> = { steps: "Steps", likes: LIKES_HEADING, uses: USES_HEADING };
-const ENTRY: Record<Section, string> = { steps: "Step", likes: "Like", uses: "Use" };
+const HEADINGS: Record<Section, string> = { idea: "Idea", likes: LIKES_HEADING, uses: USES_HEADING };
+const ENTRY: Record<Section, string> = { idea: "Idea", likes: "Like", uses: "Use" };
 
 /** Mathematics between dollar signs typeset, leniently: Claude's notes and fixes. */
 const prose = (text: string): string => richHtml(text, false);
@@ -197,7 +197,7 @@ function build(listing: CopyListing): void {
     const fields = fieldsOf(listing).filter((f) => f.section === section);
     listing[section].entries.forEach((_, index) => {
       const entry = el("div", "copy-entry");
-      entry.append(el("div", "copy-entry-name", `${ENTRY[section]} ${index + 1}`));
+      entry.append(el("div", "copy-entry-name", section === "idea" ? ENTRY[section] : `${ENTRY[section]} ${index + 1}`));
       for (const info of fields.filter((f) => f.index === index)) {
         entry.append(fieldView(info, listing[section].file, { input: (v) => update(editField(current!.state, v.info.id, v.input.value)), key: onKey }));
       }
@@ -344,7 +344,7 @@ function refit(): void {
 }
 window.addEventListener("resize", refit);
 
-function mount(column: StepList): void {
+function mount(column: IdeaColumn): void {
   column.addPane("Copy", pane, () => {
     store(OPEN_KEY, "1", () => sessionStorage);
     refit();
@@ -365,4 +365,4 @@ function mount(column: StepList): void {
   }
 }
 
-whenStepColumn(mount);
+whenIdeaColumn(mount);

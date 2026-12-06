@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360">
+  <rect width="640" height="360" fill="#131a23"/>
+  <rect x="60" y="90" width="330" height="214" rx="12" fill="#b07a45" stroke="#0b0f14" stroke-width="6" stroke-linejoin="round"/>
+  <g stroke="#0b0f14" stroke-width="4" fill="#8fa3b8"><circle cx="100" cy="125" r="20"/><circle cx="224" cy="125" r="20"/><circle cx="286" cy="125" r="20"/><circle cx="348" cy="125" r="20"/><circle cx="100" cy="175" r="20"/><circle cx="162" cy="175" r="20"/><circle cx="224" cy="175" r="20"/><circle cx="348" cy="175" r="20"/><circle cx="162" cy="225" r="20"/><circle cx="224" cy="225" r="20"/><circle cx="286" cy="225" r="20"/><circle cx="348" cy="225" r="20"/><circle cx="100" cy="275" r="20"/><circle cx="162" cy="275" r="20"/><circle cx="224" cy="275" r="20"/></g>
+  <g stroke="#0b0f14" stroke-width="4" fill="#ef6b5b"><circle cx="162" cy="125" r="20"/><circle cx="286" cy="175" r="20"/><circle cx="100" cy="225" r="20"/></g>
+  <g fill="#131a23"><circle cx="100" cy="125" r="7"/><circle cx="162" cy="125" r="7"/><circle cx="224" cy="125" r="7"/><circle cx="286" cy="125" r="7"/><circle cx="348" cy="125" r="7"/><circle cx="100" cy="175" r="7"/><circle cx="162" cy="175" r="7"/><circle cx="224" cy="175" r="7"/><circle cx="286" cy="175" r="7"/><circle cx="348" cy="175" r="7"/><circle cx="100" cy="225" r="7"/><circle cx="162" cy="225" r="7"/><circle cx="224" cy="225" r="7"/><circle cx="286" cy="225" r="7"/><circle cx="348" cy="225" r="7"/><circle cx="100" cy="275" r="7"/><circle cx="162" cy="275" r="7"/><circle cx="224" cy="275" r="7"/></g>
+  <g fill="#f2c14e" fill-opacity="0.2" stroke="#f2c14e" stroke-width="4" stroke-dasharray="10 8" stroke-linejoin="round"><circle cx="286" cy="275" r="20"/><circle cx="348" cy="275" r="20"/></g>
+  <path d="M290 254 Q370 180 432 196 M352 254 Q460 272 540 214" fill="none" stroke="#f2c14e" stroke-width="4" stroke-dasharray="10 8" stroke-linecap="round"/>
+  <g stroke="#0b0f14" stroke-width="5" fill="#8fa3b8"><circle cx="460" cy="200" r="30"/><circle cx="572" cy="200" r="30"/></g>
+  <g fill="#131a23"><circle cx="460" cy="200" r="11"/><circle cx="572" cy="200" r="11"/></g>
+  <path d="M446 138 L458 150 L480 126 M558 138 L570 150 L592 126" fill="none" stroke="#38d9a9" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+  <g font-family="system-ui, sans-serif" font-weight="700" stroke="#0b0f14" stroke-width="6" paint-order="stroke" font-size="28" text-anchor="middle" fill="#f2c14e"><text x="460" y="272">17/20</text><text x="572" y="272">16/19</text></g>
+</svg>

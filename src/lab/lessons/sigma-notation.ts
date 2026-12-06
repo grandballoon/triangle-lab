@@ -1,11 +1,12 @@
-// Σ notation. The index k steps from the bottom number to the top one, and
-// each value of k gives a term; Σ adds them. The lesson steps k along a row
-// of cards with a running total, then shows the rules that let a sum be split
-// up, the closed forms worth knowing, and moving the index.
+// Σ notation. The index k steps from the bottom number to the top one, each
+// value of k gives a term, and Σ adds them. The finished figure writes out
+// the sign, then a card for each value of k with the running total under
+// it, so the last running total is the sum. (Splitting a sum term by term is
+// Splitting a Σ.)
 
 import { C, tint } from "../draw.ts";
 import { num } from "../kit/sequences.ts";
-import { lesson, type Readout } from "../scene.ts";
+import { lesson, term as mark, type Readout } from "../scene.ts";
 import crateLayersPyramidImage from "../../images/crate-layers-pyramid.svg";
 import monthlyRainfallTotalImage from "../../images/monthly-rainfall-total.svg";
 
@@ -18,12 +19,6 @@ type Term = (typeof TERMS)[number];
 const value = (t: Term, k: number): number => (t === "k" ? k : t === "2k − 1" ? 2 * k - 1 : t === "k²" ? k * k : 2 ** k);
 const tex = (t: Term): string => (t === "k" ? "k" : t === "2k − 1" ? "(2k - 1)" : t === "k²" ? "k^2" : "2^k");
 
-/** The closed form of the sum of the term from k = 1 (k = 0 for 2ᵏ) to n. */
-const closed = (t: Term, n: number): number =>
-  t === "k" ? (n * (n + 1)) / 2 : t === "2k − 1" ? n * n : t === "k²" ? (n * (n + 1) * (2 * n + 1)) / 6 : 2 ** (n + 1) - 1;
-const closedText = (t: Term): string => (t === "k" ? "n(n + 1)/2" : t === "2k − 1" ? "n²" : t === "k²" ? "n(n + 1)(2n + 1)/6" : "2ⁿ⁺¹ − 1");
-const closedFrom = (t: Term): number => (t === "2ᵏ" ? 0 : 1);
-
 export default lesson((s) => {
   const term = s.choice("Term", TERMS, "k²");
   const lower = s.slider({ label: "from k =", at: { x: -7.6, y: -4.3 }, width: 3.6, min: 0, max: 5, value: 1, step: 1 });
@@ -34,33 +29,19 @@ export default lesson((s) => {
     for (let k = lower.value; k <= upper.value; k++) out.push(k);
     return out;
   };
+  const total = (): number => ks().reduce((p, k) => p + value(term.value, k), 0);
 
   return {
-    steps: [
-      {
-        title: "Reading the sign",
-        text: "$\\sum_{k=1}^{5} k^2$ says: let $k$ run through the whole numbers from 1 up to 5, work out $k^2$ for each, and add. So it is $1 + 4 + 9 + 16 + 25 = 55$. From $k = m$ to $k = n$ there are $n - m + 1$ terms, and a sum whose top is below its bottom has no terms and is 0.",
-      },
-      {
-        title: "Splitting a sum",
-        text: "Because adding can be done in any order, a sum splits term by term and constants come out: $\\sum (a_k + b_k) = \\sum a_k + \\sum b_k$ and $\\sum c\\,a_k = c \\sum a_k$. Adding the constant $c$ once for each of $n$ terms gives $\\sum_{k=1}^{n} c = cn$. So $\\sum_{k=1}^{4} (3k + 2) = 3 \\cdot 10 + 4 \\cdot 2 = 38$.",
-      },
-      {
-        title: "Sums worth knowing",
-        text: "From earlier lessons, $\\sum_{k=1}^{n} k = \\frac{n(n + 1)}{2}$, $\\sum_{k=1}^{n} (2k - 1) = n^2$ and $\\sum_{k=0}^{n} 2^k = 2^{n+1} - 1$. One more is worth learning: $\\sum_{k=1}^{n} k^2 = \\frac{n(n + 1)(2n + 1)}{6}$, so $1 + 4 + \\cdots + 100 = \\frac{10 \\cdot 11 \\cdot 21}{6} = 385$.",
-      },
-      {
-        title: "Moving the index",
-        text: "A sum that starts partway is a whole sum less its start: $\\sum_{k=m}^{n} a_k = \\sum_{k=1}^{n} a_k - \\sum_{k=1}^{m-1} a_k$, so $\\sum_{k=4}^{6} k^2 = 91 - 14 = 77$. The letter is only a counter: putting $j = k - 1$ turns $\\sum_{k=1}^{n} 2^{k-1}$ into $\\sum_{j=0}^{n-1} 2^j$, the same terms.",
-      },
-    ],
+    idea: {
+      title: "Reading the sign",
+      text: "$\\sum_{k=1}^{5} k^2$ says: let $k$ run through the whole numbers from $1$ up to $5$, work out $k^2$ for each, and add. Each card is one term, labelled with its $k$, and the gold running total under it reaches the sum at the last card: $1 + 4 + 9 + 16 + 25 = 55$. From $k = m$ to $k = n$ there are $n - m + 1$ terms, and a sum whose top is below its bottom has no terms and is $0$.",
+    },
 
-    draw(g, f) {
+    draw(g) {
       const t = term.value;
       const list = ks();
       const [m, n] = [lower.value, upper.value];
       const vals = list.map((k) => value(t, k));
-      const total = vals.reduce((p, q) => p + q, 0);
 
       // The sign itself.
       g.label({ x: -6.6, y: 3.0 }, "Σ", { color: C.ink, size: 64, bold: true });
@@ -73,59 +54,35 @@ export default lesson((s) => {
       const w = Math.min(1.5, 14.4 / slots);
       const size = w * 0.8;
       const x0 = -7.2 + w / 2;
-      const shown = f.step === 0 ? f.at(0) * (list.length + 0.5) : list.length + 1;
       let running = 0;
       list.forEach((k, i) => {
-        const alpha = Math.max(0, Math.min(1, shown - i));
         running += vals[i];
         const c = { x: x0 + i * w, y: 0.2 };
         const h = size / 2;
-        g.polygon([{ x: c.x - h, y: c.y - h }, { x: c.x + h, y: c.y - h }, { x: c.x + h, y: c.y + h }, { x: c.x - h, y: c.y + h }], { color: CARD, fill: tint(CARD, 0.22), width: 2, alpha });
-        g.label(c, num(vals[i]), { color: C.ink, size: 15, bold: true, alpha });
-        g.label({ x: c.x, y: c.y + h }, `k=${k}`, { color: C.dim, size: 12, bold: true, dy: 11, alpha });
-        g.label({ x: c.x, y: c.y - h }, num(running), { color: GOLD, size: 13, bold: true, dy: -12, alpha });
+        g.polygon([{ x: c.x - h, y: c.y - h }, { x: c.x + h, y: c.y - h }, { x: c.x + h, y: c.y + h }, { x: c.x - h, y: c.y + h }], { color: CARD, fill: tint(CARD, 0.22), width: 2, term: "sum" });
+        g.label(c, num(vals[i]), { color: C.ink, size: 15, bold: true });
+        g.label({ x: c.x, y: c.y + h }, `k=${k}`, { color: C.dim, size: 12, bold: true, dy: 11 });
+        g.label({ x: c.x, y: c.y - h }, num(running), { color: GOLD, size: 13, bold: true, dy: -12 });
       });
       if (list.length === 0) g.label({ x: 0, y: 0.2 }, "no terms: the sum is 0", { color: C.red, size: 16, bold: true });
       g.label({ x: -7.2, y: -1.15 }, "running total", { color: C.dim, size: 12, bold: true, align: "left", dy: -6 });
 
-      const note = (row: number, text: string, color: string, alpha = 1): void => {
-        g.label({ x: -7.2, y: -1.9 - row * 0.7 }, text, { color, size: 17, bold: true, align: "left", alpha });
-      };
-      const count = Math.max(0, n - m + 1);
       const shownSum = list.length > 6 ? `${vals.slice(0, 4).map((v) => num(v)).join(" + ")} + … + ${num(vals[vals.length - 1])}` : vals.map((v) => num(v)).join(" + ");
-      if (f.step === 0) {
-        g.label({ x: -1.6, y: 3.0 }, `= ${list.length ? shownSum : "0"} = ${num(total)}`, { color: C.ink, size: 18, bold: true, align: "left", alpha: f.at(0) });
-        note(0, `${count} term${count === 1 ? "" : "s"}: ${n} − ${m} + 1`, C.ink);
-      } else if (f.step === 1) {
-        g.label({ x: -1.6, y: 3.0 }, `= ${num(total)}`, { color: C.ink, size: 18, bold: true, align: "left" });
-        note(0, `Σ 3(${t}) + 2 = 3 × ${num(total)} + ${count} × 2 = ${num(3 * total + 2 * count)}`, GOLD, f.at(1));
-      } else if (f.step === 2) {
-        const from = closedFrom(t);
-        g.label({ x: -1.6, y: 3.0 }, `= ${num(total)}`, { color: C.ink, size: 18, bold: true, align: "left" });
-        note(0, `from k = ${from}: Σ ${t} = ${closedText(t)}`, C.ink);
-        note(1, m === from ? `n = ${n}: ${num(closed(t, n))}, as counted` : `set k from ${from} to compare: ${num(closed(t, n))}`, m === from ? GOLD : C.dim, f.at(2));
-      } else {
-        const from = closedFrom(t);
-        g.label({ x: -1.6, y: 3.0 }, `= ${num(total)}`, { color: C.ink, size: 18, bold: true, align: "left" });
-        if (m < from) {
-          note(0, `start at k = ${from} or more to split off the start`, C.dim);
-        } else {
-          const [whole, start] = [closed(t, n), closed(t, m - 1)];
-          note(0, `(k = ${from} to ${n}) − (k = ${from} to ${m - 1})`, C.ink);
-          note(1, `= ${num(whole)} − ${num(start)} = ${num(whole - start)}`, n >= m ? GOLD : C.dim, f.at(3));
-        }
-      }
+      g.label({ x: -1.6, y: 3.0 }, `= ${list.length ? shownSum : "0"} = ${num(total())}`, { color: C.ink, size: 18, bold: true, align: "left" });
     },
 
-    readout(f) {
-      const t = term.value;
+    readout() {
       const [m, n] = [lower.value, upper.value];
-      const list = ks();
-      const total = list.reduce((p, k) => p + value(t, k), 0);
-      const rows: Readout[] = [{ label: "Sum", tex: `\\sum_{k=${m}}^{${n}} ${tex(t)} = ${total}`, tone: "good" }];
-      if (f.step === 1) rows.push({ label: "Split", tex: `\\sum_{k=${m}}^{${n}} \\big(3${tex(t)} + 2\\big) = 3 \\cdot ${total} + 2 \\cdot ${list.length} = ${3 * total + 2 * list.length}` });
-      if (f.step === 2) rows.push({ label: "Closed form", tex: `\\sum_{k=${closedFrom(t)}}^{${n}} ${tex(t)} = ${closed(t, n)}` });
+      const count = Math.max(0, n - m + 1);
+      const rows: Readout[] = [
+        { label: "How many terms", tex: n < m ? `${n} < ${m}:\\ \\text{no terms}` : `${n} - ${m} + 1 = ${count}` },
+      ];
       return rows;
+    },
+
+    key() {
+      const [m, n] = [lower.value, upper.value];
+      return { label: "Sum", tex: `\\sum_{k=${m}}^{${n}} ${tex(term.value)} = ${mark("sum", String(total()))}` };
     },
 
     likes: [

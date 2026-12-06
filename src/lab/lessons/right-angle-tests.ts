@@ -2,7 +2,8 @@
 // the two smaller angles are complementary; the squares on the two shorter
 // sides add up to the square on the longest; the median to the longest side
 // is half of it; the third vertex lies on the circle with that side as
-// diameter. They all light up together, or not at all.
+// diameter. The finished figure shows all four on the one triangle, and they
+// all light up together, or not at all.
 
 import { C, tint } from "../draw.ts";
 import {
@@ -10,7 +11,7 @@ import {
   type Constraint, type Vec,
 } from "../geo.ts";
 import { labelAway, sq } from "../kit/triangles-measure.ts";
-import { lesson, type Handle, type Readout } from "../scene.ts";
+import { lesson, term, type Handle } from "../scene.ts";
 import frameDiagonalsImage from "../../images/frame-diagonals.svg";
 import setSquareDiameterImage from "../../images/set-square-diameter.svg";
 
@@ -79,28 +80,10 @@ export default lesson((s) => {
   };
 
   return {
-    steps: [
-      {
-        title: "Hunt for a right angle",
-        text: "Drag the corners; one clicks into place whenever an angle reaches $90^\\circ$. The thick side is the longest, and a right angle can only sit opposite it. The next steps add four tests that each detect it.",
-      },
-      {
-        title: "Complementary partners",
-        text: "The three angles total $180^\\circ$. So the largest is $90^\\circ$ exactly when the other two add up to $90^\\circ$ — that is, when they are complementary.",
-      },
-      {
-        title: "Pythagoras, backwards",
-        text: "Square the two shorter sides and add. In an acute triangle the sum beats the square of the longest side, in an obtuse one it falls short. They agree only for a right triangle.",
-      },
-      {
-        title: "A median half as long",
-        text: "Join the far corner to the midpoint $M$ of the longest side. If that median is half the side, $M$ is equally far from all three corners. The two isosceles triangles this makes force the far angle to equal the other two together: $90^\\circ$.",
-      },
-      {
-        title: "On the circle",
-        text: "The same fact as a picture: draw the circle with the longest side as diameter. The third corner lies on it exactly when its angle is right. Outside the circle the angle is acute; inside, obtuse.",
-      },
-    ],
+    idea: {
+      title: "Four tests for a right angle",
+      text: "A right angle can only sit opposite the longest side, drawn thick, and four tests on the one triangle each detect it, all lighting up together or not at all. The angles total $180^\\circ$, so the largest is $90^\\circ$ exactly when the other two are complementary. The squares on the two shorter sides add up to the square on the longest only for a right triangle, beating it when the triangle is acute and falling short when it is obtuse. The median to the longest side is half of it exactly when the far corner lies on the circle with that side as diameter, which is when its angle is right: outside the circle it is acute, inside obtuse.",
+    },
 
     likes: [
       {
@@ -136,81 +119,69 @@ export default lesson((s) => {
       },
     ],
 
-    draw(g, f) {
+    draw(g) {
       const { R, P, Q, M, long, right, largest } = read();
       const verdict = right ? YES : C.ink;
 
-      if (f.at(4) > 0) {
-        g.circle(M, long / 2, {
-          color: right ? YES : C.dim, width: 2, dash: right ? [] : [7, 6],
-          fill: right ? tint(YES, 0.07) : undefined, alpha: f.at(4),
-        });
-      }
+      g.circle(M, long / 2, {
+        color: right ? YES : C.dim, width: 2, dash: right ? [] : [7, 6],
+        fill: right ? tint(YES, 0.07) : undefined,
+      });
       g.polygon([R, P, Q], { fill: "rgba(255, 255, 255, 0.05)", color: C.ink });
       g.segment(P, Q, { color: g.accent, width: 5 });
-      g.angle(P, R, Q, { color: verdict, fill: true, r: 30, square: right, label: `${fmt(largest)}°` });
+      g.angle(P, R, Q, { color: verdict, fill: true, r: 30, square: right, label: `${fmt(largest)}°`, term: "largest" });
 
-      if (f.at(1) > 0) {
-        g.angle(R, P, Q, { color: FIRST, fill: true, r: 34, label: true, alpha: f.at(1) });
-        g.angle(R, Q, P, { color: SECOND, fill: true, r: 34, label: true, alpha: f.at(1) });
-      }
-      if (f.at(3) > 0) {
-        const alpha = f.at(3);
-        g.segment(R, M, { color: MEDIAN, dash: right ? [] : [7, 5], alpha });
-        g.ticks(P, M, 2, { alpha });
-        g.ticks(M, Q, 2, { alpha });
-        if (right) g.ticks(R, M, 2, { color: MEDIAN, alpha });
-        g.point(M, { color: MEDIAN, alpha });
-        labelAway(g, M, "M", R, { color: MEDIAN, alpha });
-      }
+      g.angle(R, P, Q, { color: FIRST, fill: true, r: 34, label: true });
+      g.angle(R, Q, P, { color: SECOND, fill: true, r: 34, label: true });
+      g.segment(R, M, { color: MEDIAN, dash: right ? [] : [7, 5] });
+      g.ticks(P, M, 2);
+      g.ticks(M, Q, 2);
+      if (right) g.ticks(R, M, 2, { color: MEDIAN });
+      g.point(M, { color: MEDIAN });
+      labelAway(g, M, "M", R, { color: MEDIAN });
 
       const kind = right ? "right triangle" : largest < 90 ? "acute triangle" : "obtuse triangle";
       g.label({ x: 0, y: 4.5 }, kind, { color: right ? YES : C.dim, size: 20, bold: true });
     },
 
-    readout(f) {
+    readout() {
       const { nameR, nameP, nameQ, long, sideP, sideQ, largest, atP, atQ, median, right } = read();
       const tone = right ? "good" : "warn";
       const side = (x: string, y: string): string => [x, y].sort().join("");
       const longName = side(nameP, nameQ);
-      const rows: Readout[] = [
+      const place = right ? "on" : largest < 90 ? "outside" : "inside";
+      return [
         {
-          label: "Largest angle",
-          tex: `\\angle ${nameR} = ${fmt(largest)}^\\circ`,
-          tone: right ? "good" : "plain",
-        },
-      ];
-      if (f.step >= 1) {
-        rows.push({
           label: "Other two angles",
           tex: `\\angle ${nameP} + \\angle ${nameQ} = ${fmt(atP)}^\\circ + ${fmt(atQ)}^\\circ = ${fmt(atP + atQ)}^\\circ`,
           tone,
-        });
-      }
-      if (f.step >= 2) {
-        // sideP is the side opposite P, so it joins R and Q; likewise sideQ.
-        rows.push({
+        },
+        {
+          // sideP is the side opposite P, so it joins R and Q; likewise sideQ.
           label: "Squares of the sides",
           tex: `${side(nameR, nameQ)}^2 + ${side(nameR, nameP)}^2 = ${fmt(sq(sideP) + sq(sideQ))},\\quad ${longName}^2 = ${fmt(sq(long))}`,
           tone,
-        });
-      }
-      if (f.step >= 3) {
-        rows.push({
+        },
+        {
           label: `Median to $${longName}$`,
           tex: `${nameR}M = ${fmt(median, 2)},\\quad \\tfrac12 ${longName} = ${fmt(long / 2, 2)}`,
           tone,
-        });
-      }
-      if (f.step >= 4) {
-        const place = right ? "on" : largest < 90 ? "outside" : "inside";
-        rows.push({
+        },
+        {
           label: `Circle on diameter $${longName}$`,
           tex: `${nameR} \\text{ is ${place} the circle}`,
           tone,
-        });
-      }
-      return rows;
+        },
+      ];
+    },
+
+    key() {
+      const { nameR, largest, right } = read();
+      return {
+        label: "Largest angle",
+        tex: `\\angle ${nameR} = ${term("largest", `${fmt(largest)}^\\circ`)}`,
+        tone: right ? "good" : "plain",
+      };
     },
   };
 });

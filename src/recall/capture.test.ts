@@ -2,7 +2,7 @@
 //
 // Noting a question from inside a lesson, against a DOM stand-in: the pill and
 // the Q key open the sheet, keys typed there never reach the lesson, and a
-// saved question carries the lesson and step that were on show.
+// saved question carries the lesson and idea that were on show.
 
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { mountRecall } from "./capture.ts";
@@ -38,7 +38,7 @@ afterEach(() => vi.unstubAllGlobals());
 
 beforeEach(() => {
   localStorage.clear();
-  place = { lesson: "medians", step: 1, stepTitle: "Find the centroid" };
+  place = { lesson: "medians", step: 0, stepTitle: "The centroid" };
 });
 
 describe("the recall pill", () => {
@@ -54,12 +54,12 @@ describe("the recall pill", () => {
     expect(pill.hidden).toBe(true);
   });
 
-  it("opens the sheet, naming the lesson and step, and focuses the box", () => {
+  it("opens the sheet, naming the lesson and idea, and focuses the box", () => {
     const { pill, sheet, input } = mount();
     pill.click();
     expect(sheet.hidden).toBe(false);
     expect(pill.getAttribute("aria-expanded")).toBe("true");
-    expect(sheet.querySelector(".recall-place")!.textContent).toBe("Medians · Step 2: Find the centroid");
+    expect(sheet.querySelector(".recall-place")!.textContent).toBe("Medians · The centroid");
     expect(document.activeElement).toBe(input);
   });
 
@@ -89,11 +89,11 @@ describe("the sheet", () => {
   it("saves the question on Enter, with where it was asked, and closes", () => {
     const { pill, sheet, input } = mount();
     pill.click();
-    place = { lesson: "medians", step: 2, stepTitle: "Two to one" };
+    place = { lesson: "medians", step: 0, stepTitle: "Two to one" };
     input.value = "  Why does the centroid split each median 2:1?  ";
     expect(key(input, "Enter").defaultPrevented).toBe(true);
     expect(store.get().cards).toMatchObject([
-      { question: "Why does the centroid split each median 2:1?", lesson: "medians", step: 2, stepTitle: "Two to one" },
+      { question: "Why does the centroid split each median 2:1?", lesson: "medians", step: 0, stepTitle: "Two to one" },
     ]);
     expect(sheet.hidden).toBe(true);
     expect(input.value).toBe("");
@@ -174,12 +174,12 @@ describe("the sheet", () => {
     expect(sheet.hidden).toBe(false);
   });
 
-  it("follows the step on show while it is open", () => {
+  it("follows the idea on show while it is open", () => {
     const { capture, pill, sheet } = mount();
     pill.click();
-    place = { lesson: "medians", step: 2, stepTitle: "Two to one" };
+    place = { lesson: "medians", step: 0, stepTitle: "Two to one" };
     capture.refresh();
-    expect(sheet.querySelector(".recall-place")!.textContent).toBe("Medians · Step 3: Two to one");
+    expect(sheet.querySelector(".recall-place")!.textContent).toBe("Medians · Two to one");
   });
 
   it("follows the lesson when the page swaps it in place", () => {

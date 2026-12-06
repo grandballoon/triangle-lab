@@ -1,4 +1,4 @@
-// Checking understanding on the lesson page itself: beside the steps, the
+// Checking understanding on the lesson page itself: beside its idea, the
 // learner explains the lesson's idea in their own words, and Claude reads the
 // explanation against what the lesson teaches. What comes back is a check's
 // `Verdict` (check.ts): how well it shows the idea is understood, a few
@@ -7,7 +7,7 @@
 // recall page, the learner corrects the explanation in place and has it
 // checked again; a check is of the explanation as it was sent.
 //
-// The page sends the lesson, the step on show and the explanation to the
+// The page sends the lesson, the idea on show and the explanation to the
 // Worker's /explain (worker/explain.ts), which tells Claude what the lesson
 // teaches from the syllabus.
 //
@@ -27,8 +27,8 @@ import { explanationOf, MAX_ANSWER, setExplanation, type Deck, type Grade, type 
 export interface ExplainRequest {
   /** The lesson's slug. */
   lesson: string;
-  /** The step on show as the learner wrote: "Step 2: Find the centroid". */
-  step: string;
+  /** The title of the idea on show as the learner wrote: "The centroid". */
+  idea: string;
   /** The learner's explanation, as written; never empty. */
   text: string;
 }
@@ -51,19 +51,19 @@ export const UNDERSTANDING: Record<Grade, string> = {
   missed: "Not yet",
 };
 
-const MAX_STEP = 300;
+const MAX_IDEA = 300;
 
 /** Largest request accepted, in characters of JSON: the fields at their longest, escaped. */
-export const MAX_EXPLAIN_BODY = 6 * (MAX_ANSWER + MAX_STEP) + 200;
+export const MAX_EXPLAIN_BODY = 6 * (MAX_ANSWER + MAX_IDEA) + 200;
 
 const SLUGS: ReadonlySet<string> = new Set(lessons.map((l) => l.slug));
 
 /** Read a request to check an explanation, or null if `raw` is not one, or is about no lesson in the course. */
 export function readExplainRequest(raw: unknown): ExplainRequest | null {
   if (!isObject(raw)) return null;
-  const { lesson, step, text } = raw;
-  if (typeof lesson !== "string" || typeof step !== "string" || typeof text !== "string" || !SLUGS.has(lesson)) return null;
-  const request = { lesson, step: step.trim().slice(0, MAX_STEP), text: text.trim().slice(0, MAX_ANSWER) };
+  const { lesson, idea, text } = raw;
+  if (typeof lesson !== "string" || typeof idea !== "string" || typeof text !== "string" || !SLUGS.has(lesson)) return null;
+  const request = { lesson, idea: idea.trim().slice(0, MAX_IDEA), text: text.trim().slice(0, MAX_ANSWER) };
   return request.text ? request : null;
 }
 

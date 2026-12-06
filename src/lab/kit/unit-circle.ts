@@ -1,5 +1,6 @@
-// The unit circle and the three waves it unrolls into. Pure: an angle and a
-// clock go in, the angle's ratios, the next angle and the wave outlines (in
+// The unit circle and the three waves it unrolls into, for the unit-circle
+// and trig-waves lessons. Pure: an angle and a clock go in, the angle's
+// ratios, its quarter of the turn, the next angle and the wave outlines (in
 // θ–value coordinates, to be placed on the stage by the lesson) come out.
 
 import { clamp, TAU, wrapAngle, type Vec } from "../geo.ts";

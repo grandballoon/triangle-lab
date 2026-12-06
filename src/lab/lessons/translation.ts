@@ -1,7 +1,8 @@
 // A translation slides every point by the same arrow: (x, y) → (x + a, y + b).
 // The learner drags the triangle and the tip A′ of the arrow from A; the same
-// arrow then carries B and C, which is why the image is a congruent copy
-// facing the same way.
+// arrow then carries B and C. The finished figure shades the parallelogram
+// ABB′A′ and marks its parallel sides, which is why the image is a congruent
+// copy, and spins both triangles to show it faces the same way.
 
 import { C, tint } from "../draw.ts";
 import { add, both, dist, fmt, inBox, len, snapToGrid, vec } from "../geo.ts";
@@ -43,24 +44,10 @@ export default lesson((s) => {
   const image = (): Triple => mapTriple(original(), (p) => add(p, v));
 
   return {
-    steps: [
-      {
-        title: "Slide without turning",
-        text: "Drag $A'$ to choose how far the triangle slides: $a$ across and $b$ up. Then drag $A$, $B$ or $C$. The image keeps up, always the same arrow away.",
-      },
-      {
-        title: "One arrow for every point",
-        text: "$AA'$ and $BB'$ are the same arrow — equal and parallel — so $ABB'A'$ is a parallelogram. Its other pair of sides must match too: $A'B'$ is equal and parallel to $AB$.",
-      },
-      {
-        title: "A congruent copy, facing the same way",
-        text: "The same holds for every side, so the two triangles are congruent by SSS. No side has turned, so $A \\to B \\to C$ and $A' \\to B' \\to C'$ run the same way round.",
-      },
-      {
-        title: "Nothing stays put",
-        text: "A fixed point would need $(x + a,\\, y + b) = (x,\\, y)$, which forces $a = b = 0$. Bring $A'$ back onto $A$: only the zero slide fixes any point — and then it fixes them all.",
-      },
-    ],
+    idea: {
+      title: "A slide by one arrow",
+      text: "A translation slides every point by the same arrow, $a$ across and $b$ up: $(x,\\, y) \\to (x + a,\\, y + b)$. $AA'$ and $BB'$ are that one arrow, equal and parallel, so the shaded $ABB'A'$ is a parallelogram and $A'B'$ is equal and parallel to $AB$, as the chevrons mark. Every side is copied this way, so the image is congruent by SSS and runs round the same way, as the turning arrows show. Only the zero arrow fixes a point, and then it fixes them all.",
+    },
     likes: [
       {
         title: "Riding an escalator",
@@ -114,16 +101,14 @@ export default lesson((s) => {
       },
     ],
 
-    draw(g, f) {
+    draw(g) {
       arrow.follow();
       const src = original();
       const img = image();
       const moving = len(v) > TINY;
 
       g.grid(1);
-      if (f.at(1) > 0 && moving) {
-        g.polygon([A, B, img[1], img[0]], { fill: tint(g.accent, 0.14), stroke: null, alpha: f.at(1) });
-      }
+      if (moving) g.polygon([A, B, img[1], img[0]], { fill: tint(g.accent, 0.14), stroke: null });
       drawFigure(g, src, ORIGINAL);
       drawImage(g, img, ["", "B′", "C′"]);
 
@@ -140,19 +125,13 @@ export default lesson((s) => {
           g.along(corner, img[0], `b = ${fmt(v.y)}`, { color: RISE, offset: side });
         }
         src.forEach((p, i) => g.arrow(p, img[i], { color: g.accent, width: i === 0 ? 3 : 2 }));
+        g.chevrons(A, img[0], 1, { color: g.accent });
+        g.chevrons(B, img[1], 1, { color: g.accent });
+        g.chevrons(A, B, 2);
+        g.chevrons(img[0], img[1], 2);
       }
-
-      if (f.at(1) > 0 && moving) {
-        const alpha = f.at(1);
-        g.chevrons(A, img[0], 1, { color: g.accent, alpha });
-        g.chevrons(B, img[1], 1, { color: g.accent, alpha });
-        g.chevrons(A, B, 2, { alpha });
-        g.chevrons(img[0], img[1], 2, { alpha });
-      }
-      if (f.at(2) > 0) {
-        spin(g, src, ORIGINAL, f.at(2));
-        spin(g, img, IMAGE, f.at(2));
-      }
+      spin(g, src, ORIGINAL);
+      spin(g, img, IMAGE);
     },
 
     readout() {

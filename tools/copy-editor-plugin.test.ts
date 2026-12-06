@@ -15,16 +15,16 @@ import { copyEditor } from "./copy-editor-plugin.ts";
 import { startTestServer } from "./test-server.ts";
 
 const LESSON = `export default lesson(() => ({
-  steps: [
-    { title: "Drag", text: "Move $A$." },
+  idea: { title: "Drag", text: "Move $A$." },
+  likes: [
+    { title: "A ramp", text: "It rises." },
     { title: "Watch", text: "See it change." },
   ],
-  likes: [{ title: "A ramp", text: "It rises." }],
   uses: [],
 }));
 `;
 const DIRECTIONS = `export const directions = {
-  angles: [{ title: "Drag the apex", text: "Grab the knob." }],
+  angles: { title: "Drag the apex", text: "Grab the knob." },
 };
 `;
 const ASIDES = `export const asides = {
@@ -77,18 +77,18 @@ it("injects the editor into every page", async () => {
 it("lists a page's copy from its source", async () => {
   const lab = "src/lab/lessons/demo.ts";
   expect(await (await list("/lab.html?lesson=demo")).json()).toEqual({
-    steps: {
+    idea: { file: lab, entries: [{ title: "Drag", text: "Move $A$." }] },
+    likes: {
       file: lab,
       entries: [
-        { title: "Drag", text: "Move $A$." },
+        { title: "A ramp", text: "It rises." },
         { title: "Watch", text: "See it change." },
       ],
     },
-    likes: { file: lab, entries: [{ title: "A ramp", text: "It rises." }] },
     uses: { file: lab, entries: [] },
   });
   expect(await (await list("/angles.html")).json()).toEqual({
-    steps: { file: "src/directions.ts", entries: [{ title: "Drag the apex", text: "Grab the knob." }] },
+    idea: { file: "src/directions.ts", entries: [{ title: "Drag the apex", text: "Grab the knob." }] },
     likes: { file: "src/asides.ts", entries: [{ title: "A door", text: "It opens." }] },
     uses: { file: "src/asides.ts", entries: [{ title: "Roofs", text: "Pitch." }] },
   });
@@ -100,20 +100,20 @@ it("writes a save into every file it touches, and what the copy read before into
   const lab: CopyEdit = {
     page: "/lab.html?lesson=demo",
     edits: [
-      { section: "steps", index: 1, was: { title: "Watch", text: "See it change." }, to: { text: "See $\\angle A$ change." } },
+      { section: "likes", index: 1, was: { title: "Watch", text: "See it change." }, to: { text: "See $\\angle A$ change." } },
       { section: "likes", index: 0, was: { title: "A ramp", text: "It rises." }, to: { title: "A wheelchair ramp" } },
     ],
   };
   const saved = await post(COPY_ENDPOINT, lab);
   expect(saved.status).toBe(200);
   expect(await saved.json()).toEqual({ files: ["src/lab/lessons/demo.ts", "copy-history/demo.json"], commit: null });
-  // A second save before the first is seen, to the other field of the same step, and one to two files at once.
+  // A second save before the first is seen, to the idea, and one to two files at once.
   const both = await Promise.all([
-    post(COPY_ENDPOINT, { page: lab.page, edits: [{ section: "steps", index: 0, was: { title: "Drag", text: "Move $A$." }, to: { title: "Drag it" } }] }),
+    post(COPY_ENDPOINT, { page: lab.page, edits: [{ section: "idea", index: 0, was: { title: "Drag", text: "Move $A$." }, to: { title: "Drag it" } }] }),
     post(COPY_ENDPOINT, {
       page: "/angles.html",
       edits: [
-        { section: "steps", index: 0, was: { title: "Drag the apex", text: "Grab the knob." }, to: { title: "Pull the apex" } },
+        { section: "idea", index: 0, was: { title: "Drag the apex", text: "Grab the knob." }, to: { title: "Pull the apex" } },
         { section: "uses", index: 0, was: { title: "Roofs", text: "Pitch." }, to: { text: "A roof's pitch." } },
       ],
     }),
@@ -129,10 +129,10 @@ it("writes a save into every file it touches, and what the copy read before into
   expect(history.lesson).toBe("demo");
   expect(history.saves.map((save) => save.changes.map((c) => [c.field, c.was, c.now]))).toEqual([
     [
-      ["steps.1.text", "See it change.", "See $\\angle A$ change."],
+      ["likes.1.text", "See it change.", "See $\\angle A$ change."],
       ["likes.0.title", "A ramp", "A wheelchair ramp"],
     ],
-    [["steps.0.title", "Drag", "Drag it"]],
+    [["idea.0.title", "Drag", "Drag it"]],
   ]);
 });
 
@@ -141,7 +141,7 @@ it("writes none of a save when one edit in it is stale, and refuses anything tha
   const stale = await post(COPY_ENDPOINT, {
     page: "/angles.html",
     edits: [
-      { section: "steps", index: 0, was: { title: "Pull the apex", text: "Grab the knob." }, to: { title: "Lift the apex" } },
+      { section: "idea", index: 0, was: { title: "Pull the apex", text: "Grab the knob." }, to: { title: "Lift the apex" } },
       { section: "likes", index: 0, was: { title: "Gone", text: "Old" }, to: { text: "New" } },
     ],
   });

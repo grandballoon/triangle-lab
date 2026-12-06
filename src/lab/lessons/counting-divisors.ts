@@ -1,12 +1,13 @@
 // Counting divisors. Every divisor of n = 2^a · 3^b · 5^c is 2^i · 3^j · 5^k
 // with each exponent from 0 up to n's own, so the divisors fill a grid of
-// exponents, (a + 1)(b + 1)(c + 1) cells. A divisor d and its partner n/d sit
-// opposite each other in the grid, which is why only squares have an odd count.
+// exponents, (a + 1)(b + 1)(c + 1) cells. The finished figure is that grid,
+// one block for each power of 5. Why only squares have an odd count is its
+// own lesson, divisor-pairs.
 
 import { C, tint } from "../draw.ts";
 import { divisors } from "../kit/integers.ts";
 import { sup } from "../kit/powers.ts";
-import { lesson, type Readout } from "../scene.ts";
+import { lesson, term } from "../scene.ts";
 import chairRowsSixtyImage from "../../images/chair-rows-sixty.svg";
 import degreesThreeSixtyDivisorsImage from "../../images/degrees-360-divisors.svg";
 
@@ -29,26 +30,12 @@ export default lesson((s) => {
   const c = s.slider({ label: "power of 5", at: { x: 0, y: -4.3 }, width: 2.8, min: 0, max: 2, value: 0, step: 1 });
 
   return {
-    steps: [
-      {
-        title: "A grid of divisors",
-        text: "Every divisor of $72 = 2^3 \\cdot 3^2$ is $2^i \\cdot 3^j$, with $i$ from 0 to 3 and $j$ from 0 to 2, and no other primes, by the uniqueness of prime factorization. Lay them out with the power of 2 across and the power of 3 down: each cell holds a different divisor, and every divisor has a cell. So 72 has $4 \\times 3 = 12$ divisors.",
-      },
-      {
-        title: "Why one more",
-        text: "The exponent of 2 in a divisor of 72 can be 0, 1, 2 or 3: four choices from an exponent of 3, because 0 counts too. The gold row and column are the divisors with no 3 or no 2 in them. Choosing the two exponents is a two-stage choice, so by the multiplication principle $p^a q^b$, for different primes $p$ and $q$, has $(a + 1)(b + 1)$ divisors.",
-      },
-      {
-        title: "More primes",
-        text: "A third prime lays out one copy of the grid for each power of 5. For $360 = 2^3 \\cdot 3^2 \\cdot 5$ there are $4 \\cdot 3 \\cdot 2 = 24$ divisors. In general, if $n = p_1^{e_1} p_2^{e_2} \\cdots p_k^{e_k}$, then $n$ has $(e_1 + 1)(e_2 + 1) \\cdots (e_k + 1)$ divisors.",
-      },
-      {
-        title: "Odd counts are squares",
-        text: "Divisors pair off, $d$ with $\\frac{n}{d}$, and partners sit opposite each other, turning the grid half a turn about its centre. A divisor is its own partner only when $d^2 = n$, the centre cell, which exists when every exponent is even. So $n$ has an odd number of divisors exactly when it is a perfect square: $36 = 2^2 \\cdot 3^2$ has 9, with 6 in the middle.",
-      },
-    ],
+    idea: {
+      title: "A grid of divisors",
+      text: "Every divisor of $n = 2^a \\cdot 3^b \\cdot 5^c$ is $2^i \\cdot 3^j \\cdot 5^k$, with each exponent from 0 up to $n$'s own, and no other primes, by the uniqueness of prime factorization. Laid out with the power of 2 across, the power of 3 down and one block for each power of 5, every gold cell holds a different divisor and every divisor has a cell. Each exponent has one more choice than its value, because 0 counts too, so $n$ has $(a + 1)(b + 1)(c + 1)$ divisors.",
+    },
 
-    draw(g, f) {
+    draw(g) {
       const [A, B, K] = [a.value, b.value, c.value];
       const N = 2 ** A * 3 ** B * 5 ** K;
       const cols = A + 1;
@@ -74,52 +61,32 @@ export default lesson((s) => {
           for (let i = 0; i < cols; i++) {
             const d = 2 ** i * 3 ** j * 5 ** k;
             const p = corner(i, j, k);
-            const edge = f.step === 1 && (i === 0 || j === 0);
-            const middle = f.step === 3 && 2 * i === A && 2 * j === B && 2 * k === K;
-            const lit = edge || middle;
             g.polygon([p, { x: p.x + size, y: p.y }, { x: p.x + size, y: p.y - size }, { x: p.x, y: p.y - size }], {
-              color: lit ? GOLD : C.dim,
-              fill: lit ? tint(GOLD, 0.25 * (f.step === 1 ? f.at(1) : f.at(3))) : tint(C.cyan, 0.08),
-              width: lit ? 2.5 : 1.5,
+              color: GOLD,
+              fill: tint(GOLD, 0.1),
+              width: 1.5,
+              term: "divisors",
             });
-            g.label(centre(i, j, k), String(d), { color: lit ? GOLD : C.ink, size: textSize, bold: true });
+            g.label(centre(i, j, k), String(d), { color: C.ink, size: textSize, bold: true });
           }
         }
-      }
-
-      if (f.step === 3) {
-        // Join each divisor to its partner, n/d, once.
-        for (let k = 0; k < blocks; k++)
-          for (let j = 0; j < rows; j++)
-            for (let i = 0; i < cols; i++) {
-              const key = (k * rows + j) * cols + i;
-              const partner = ((K - k) * rows + (B - j)) * cols + (A - i);
-              if (key >= partner) continue;
-              g.segment(centre(i, j, k), centre(A - i, B - j, K - k), { color: tint(C.violet, 0.55), width: 1.5, alpha: f.at(3) });
-            }
       }
 
       const count = cols * rows * blocks;
       const yText = y0 - rows * size - 0.7;
       const counts = K > 0 ? `${cols} × ${rows} × ${blocks}` : `${cols} × ${rows}`;
-      g.label({ x: 0, y: Math.max(yText, -2.3) }, `${N} has ${counts} = ${count} divisors`, { color: GOLD, size: 18, bold: true });
+      g.label({ x: 0, y: Math.max(yText, -2.3) }, `${N} has ${counts} = ${count} divisors`, { color: GOLD, size: 18, bold: true, term: "divisors" });
     },
 
-    readout(f) {
+    readout() {
       const [A, B, K] = [a.value, b.value, c.value];
-      const N = 2 ** A * 3 ** B * 5 ** K;
-      const count = divisors(N).length;
-      const rows: Readout[] = [{ label: "n", tex: `n = ${texN(A, B, K)} = ${N}` }];
-      rows.push({ label: "Divisors", tex: `(${A} + 1)(${B} + 1)(${K} + 1) = ${count}`, tone: "good" });
-      if (f.step === 3) {
-        const square = A % 2 === 0 && B % 2 === 0 && K % 2 === 0;
-        rows.push(
-          square
-            ? { label: "Square", tex: `${N} = ${Math.round(Math.sqrt(N))}^2: \\text{odd count}`, tone: "good" }
-            : { label: "Not a square", tex: `\\text{${count / 2} pairs}`, tone: "dim" },
-        );
-      }
-      return rows;
+      return [{ label: "n", tex: `n = ${texN(A, B, K)} = ${2 ** A * 3 ** B * 5 ** K}` }];
+    },
+
+    key() {
+      const [A, B, K] = [a.value, b.value, c.value];
+      const count = divisors(2 ** A * 3 ** B * 5 ** K).length;
+      return { label: "Divisors", tex: `(a + 1)(b + 1)(c + 1) = (${A} + 1)(${B} + 1)(${K} + 1) = ${term("divisors", `${count}`)}` };
     },
 
     likes: [
@@ -128,8 +95,8 @@ export default lesson((s) => {
         text: "From a tray of 3 slices of cheese and 2 of ham, a sandwich can take 0 to 3 cheese and 0 to 2 ham: 4 times 3, or 12, different fillings, counting the empty one. The plus one in each bracket is the choice to take none.",
       },
       {
-        title: "Partners at a dance",
-        text: "If everyone at a dance has a partner, the head count is even. It is odd only when someone dances alone, the way a square number's square root is the one divisor paired with itself.",
+        title: "A times table of powers",
+        text: "Write 1, 2, 4 and 8 along the top of a table and 1, 3 and 9 down its side, and fill in every product, as in a times table. The twelve products are exactly the divisors of 72, each turning up once, because no two cells multiply out the same.",
       },
     ],
 

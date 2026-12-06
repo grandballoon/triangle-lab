@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360">
+  <rect width="640" height="360" fill="#131a23"/>
+  <rect x="146" y="36" width="72" height="84" rx="8" fill="#1e2833" stroke="#f2c14e" stroke-width="4"/>
+  <rect x="238" y="36" width="72" height="84" rx="8" fill="#1e2833" stroke="#8fa3b8" stroke-width="4"/>
+  <rect x="330" y="36" width="72" height="84" rx="8" fill="#1e2833" stroke="#f2c14e" stroke-width="4"/>
+  <rect x="422" y="36" width="72" height="84" rx="8" fill="#1e2833" stroke="#8fa3b8" stroke-width="4"/>
+  <g font-family="system-ui, sans-serif" font-weight="700" font-size="44" text-anchor="middle">
+    <text x="182" y="94" fill="#f2c14e">3</text>
+    <text x="274" y="94" fill="#eef4fb">8</text>
+    <text x="366" y="94" fill="#f2c14e">3</text>
+    <text x="458" y="94" fill="#eef4fb">1</text>
+  </g>
+  <rect x="60" y="156" width="262.1" height="60" rx="4" fill="#5a6878"/>
+  <rect x="322.1" y="156" width="257.9" height="60" rx="4" fill="#f2c14e"/>
+  <g font-family="system-ui, sans-serif" font-weight="700" font-size="22" text-anchor="middle">
+    <text x="191" y="194" fill="#eef4fb">all different</text>
+    <text x="451" y="194" fill="#0b0f14">a digit repeats</text>
+    <text x="191" y="248" fill="#8fa3b8">10·9·8·7 = 5040</text>
+    <text x="451" y="248" fill="#f2c14e">4960</text>
+  </g>
+  <text x="320" y="316" font-family="system-ui, sans-serif" font-weight="700" font-size="34" text-anchor="middle" fill="#eef4fb">10⁴ − 5040 = <tspan fill="#f2c14e">4960</tspan></text>
+</svg>

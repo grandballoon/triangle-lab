@@ -1,7 +1,7 @@
 // Holding the formula band still while the figure is dragged (hold.ts).
 
 import { describe, expect, it } from "vitest";
-import { liveHold, present, splitNumbers, type Hold } from "./hold.ts";
+import { liveHold, present, type Hold } from "./hold.ts";
 import type { Readout } from "./scene.ts";
 
 const rows = (...tex: string[]): Readout[] => tex.map((t) => ({ tex: t }));
@@ -84,14 +84,5 @@ describe("present", () => {
       [true, rows("a = 1", "b = 2")],
     ]);
     expect(texts(during)).toEqual(["a = 1", "b = 2"]);
-  });
-});
-
-describe("splitNumbers", () => {
-  it("cuts a formula at its numbers and degree signs, but not inside command names or term ids", () => {
-    expect(splitNumbers("\\htmlData{term=side2}{4.5} + \\tfrac12 x = 30^\\circ")).toEqual({
-      text: ["\\htmlData{term=side2}{", "} + \\tfrac", " x = ", ""],
-      numbers: ["4.5", "12", "30^\\circ"],
-    });
   });
 });

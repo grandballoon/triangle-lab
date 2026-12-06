@@ -1,10 +1,11 @@
 // Your hands as a protractor. With both hands in view, heels together, the
 // angle opens between the two index fingers; without them, the three points
-// are draggable. Either way the angle is named and measured as it changes.
+// are draggable. The figure names the angle's kind and measures it, the
+// measure shown large beside it.
 
 import { C } from "../draw.ts";
 import { angleAt, fmt, inBox, toDeg } from "../geo.ts";
-import { lesson } from "../scene.ts";
+import { lesson, term } from "../scene.ts";
 import { protractorOf } from "../kit/two-hands.ts";
 import fistPoleStarImage from "../../images/fist-pole-star.svg";
 import handTrackingFingerImage from "../../images/hand-tracking-finger.svg";
@@ -26,12 +27,10 @@ export default lesson((s) => {
   const Q = s.point(1, 2.8, { label: "Q", constrain: box });
 
   return {
-    steps: [
-      {
-        title: "Open and close an angle",
-        text: "Hold both hands up to the camera with the heels of your palms together, index fingers pointing up, and open them like a book: the angle between your two index fingers is measured live. Open it past a right angle and watch its name change, then all the way to a straight line. No camera? Drag the points instead.",
-      },
-    ],
+    idea: {
+      title: "Your hands, a protractor",
+      text: "Held up to the camera with the heels of the palms together, two hands open like a book, and the angle between the index fingers is the angle $\\angle PVQ$, measured as it opens and closes. Its name follows its size: acute below a right angle, right at $90^\\circ$, obtuse beyond, and straight when the hands lie flat at $180^\\circ$. How long the fingers are makes no difference, only how far apart they turn. Without a camera, the points $V$, $P$ and $Q$ move the same angle.",
+    },
 
     likes: [
       {
@@ -91,27 +90,16 @@ export default lesson((s) => {
 
       g.ray(V, P, { color: C.ink });
       g.ray(V, Q, { color: C.ink });
-      g.angle(P, V, Q, { color, fill: true, r: 54, label: true });
+      g.angle(P, V, Q, { color, fill: true, r: 54, label: true, term: "angle" });
       g.label(V, name, { color, dy: -30, size: 20, bold: true });
     },
 
     readout() {
-      const radians = angleAt(P, V, Q);
-      const degrees = toDeg(radians);
-      return [
-        { label: "Measure in degrees", tex: `\\angle PVQ = ${fmt(degrees)}^\\circ` },
-        {
-          label: "Measure in radians",
-          tex: `${fmt(degrees)}^\\circ \\cdot \\frac{\\pi}{180^\\circ} = ${fmt(radians, 2)}`,
-        },
-        { label: "Kind", tex: `\\text{${kind(degrees).name}}` },
-        {
-          label: "Complement",
-          tex: degrees < 90 ? `90^\\circ - ${fmt(degrees)}^\\circ = ${fmt(90 - degrees)}^\\circ` : "\\text{none (not acute)}",
-          tone: degrees < 90 ? "plain" : "dim",
-        },
-        { label: "Supplement", tex: `180^\\circ - ${fmt(degrees)}^\\circ = ${fmt(180 - degrees)}^\\circ` },
-      ];
+      return [{ label: "Kind", tex: `\\text{${kind(toDeg(angleAt(P, V, Q))).name}}` }];
+    },
+
+    key() {
+      return { label: "Angle between the fingers", tex: `\\angle PVQ = ${term("angle", `${fmt(toDeg(angleAt(P, V, Q)))}^\\circ`)}` };
     },
   };
 });

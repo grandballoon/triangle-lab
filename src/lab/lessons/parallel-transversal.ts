@@ -82,28 +82,10 @@ export default lesson((s) => {
   };
 
   return {
-    steps: [
-      {
-        title: "Eight angles, two sizes",
-        text: "Lines $\\ell$ and $m$ are parallel, and a transversal crosses both, making four angles at $X$ and four at $Y$. Drag $X$ and $Y$ to swing it: all eight come in just two sizes. Every gold angle equals every other gold one, every blue equals every blue, and a gold and a blue together make $180^\\circ$.",
-      },
-      {
-        title: "The pairs, by their shapes",
-        text: "Alternate interior angles sit between the parallels on opposite sides of the transversal, in the corners of a Z: same colour, so equal. Corresponding angles sit in the same place at each crossing, as in an F: same colour, so equal. Same-side interior angles sit between the parallels on one side, as in a C: one gold and one blue, so they add to $180^\\circ$.",
-      },
-      {
-        title: "Why two sizes",
-        text: "At each crossing, angles facing each other are vertical angles, so they are equal, and neighbours along a line make $180^\\circ$. That leaves two sizes per crossing. The transversal meets $\\ell$ and $m$ at the same slant because they run the same way, so the two crossings share their sizes.",
-      },
-      {
-        title: "Break the parallels",
-        text: "Now drag the tilt handle to turn $m$. The angles at $Y$ take sizes, and colours, of their own: every relationship fails at once, and by exactly the angle $m$ has turned. Straighten $m$ and the colours match again.",
-      },
-      {
-        title: "Reading it backwards",
-        text: "So the test runs both ways: if a transversal makes equal alternate interior or corresponding angles, or supplementary same-side angles, the two lines must be parallel.",
-      },
-    ],
+    idea: {
+      title: "Eight angles, two sizes",
+      text: "While $\\ell$ and $m$ are parallel, the eight angles a transversal makes at $X$ and $Y$ come in just two sizes: every gold angle equals every other gold one, every blue equals every blue, and a gold and a blue together make $180^\\circ$. At each crossing, facing angles are vertical angles and neighbours fill a straight line, and the transversal meets both lines at the same slant because they run the same way; so alternate interior angles (a Z) and corresponding angles (an F) are equal, and same-side interior angles (a C) are supplementary. With $m$ tilted, the angles at $Y$ take sizes and colours of their own, off by exactly the tilt: the angles match only for parallel lines.",
+    },
 
     likes: [
       {

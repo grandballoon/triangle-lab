@@ -27,15 +27,15 @@ import { encodeContent } from "./staging-rules.ts";
 const AUD = "staging-aud-tag";
 const ROOT = resolve(__dirname, "..");
 const LESSON = `export default lesson(() => ({
-  steps: [
-    { title: "Drag", text: "Move $A$." },
+  idea: { title: "Drag", text: "Move $A$." },
+  likes: [
+    { title: "A ramp", text: "It rises." },
     { title: "Watch", text: "See it change." },
   ],
-  likes: [{ title: "A ramp", text: "It rises." }],
   uses: [],
 }));
 `;
-const DIRECTIONS = `export const directions = {\n  angles: [{ title: "Drag the apex", text: "Grab it." }],\n};\n`;
+const DIRECTIONS = `export const directions = {\n  angles: { title: "Drag the apex", text: "Grab it." },\n};\n`;
 const ASIDES = `export const asides = {\n  angles: { likes: [{ title: "A door", text: "It opens." }], uses: [] },\n};\n`;
 
 type Files = Map<string, string>;
@@ -260,7 +260,7 @@ describe("staging", () => {
     const forged = token({}, generateKeyPairSync("rsa", { modulusLength: 2048 }).privateKey);
     for (const jwt of [null, "not.a.token", forged, token({ aud: ["other"] }), token({ exp: 1 })]) {
       expect((await copy("/angles", jwt)).status, String(jwt)).toBe(401);
-      expect((await call("POST", "/__copy/check", { page: "/angles", fields: [{ id: "steps.0.text", text: "x" }] }, jwt)).status).toBe(401);
+      expect((await call("POST", "/__copy/check", { page: "/angles", fields: [{ id: "idea.0.text", text: "x" }] }, jwt)).status).toBe(401);
       expect((await call("GET", "/__ui-feedback", undefined, jwt)).status).toBe(401);
       expect((await call("POST", "/__drafts", { page: "/slope", was: null, text: "x", explanations: [] }, jwt)).status).toBe(401);
     }
@@ -273,18 +273,18 @@ describe("the copy editor on staging", () => {
   it("lists a page's copy from the staging branch", async () => {
     const lab = "src/lab/lessons/demo.ts";
     expect(await (await copy("/lab?lesson=demo")).json()).toEqual({
-      steps: {
+      idea: { file: lab, entries: [{ title: "Drag", text: "Move $A$." }] },
+      likes: {
         file: lab,
         entries: [
-          { title: "Drag", text: "Move $A$." },
+          { title: "A ramp", text: "It rises." },
           { title: "Watch", text: "See it change." },
         ],
       },
-      likes: { file: lab, entries: [{ title: "A ramp", text: "It rises." }] },
       uses: { file: lab, entries: [] },
     });
     expect(await (await copy("/angles")).json()).toEqual({
-      steps: { file: "src/directions.ts", entries: [{ title: "Drag the apex", text: "Grab it." }] },
+      idea: { file: "src/directions.ts", entries: [{ title: "Drag the apex", text: "Grab it." }] },
       likes: { file: "src/asides.ts", entries: [{ title: "A door", text: "It opens." }] },
       uses: { file: "src/asides.ts", entries: [] },
     });
@@ -295,7 +295,7 @@ describe("the copy editor on staging", () => {
   const save: CopyEdit = {
     page: "/angles",
     edits: [
-      { section: "steps", index: 0, was: { title: "Drag the apex", text: "Grab it." }, to: { text: "Grab $C$." } },
+      { section: "idea", index: 0, was: { title: "Drag the apex", text: "Grab it." }, to: { text: "Grab $C$." } },
       { section: "likes", index: 0, was: { title: "A door", text: "It opens." }, to: { title: "A swinging door" } },
     ],
   };
@@ -309,7 +309,7 @@ describe("the copy editor on staging", () => {
     });
     expect(github.made).toEqual([
       {
-        message: "Edit the copy of angles: step 1, likeness 1\n\nMade with the copy editor on staging.\n",
+        message: "Edit the copy of angles: the idea, likeness 1\n\nMade with the copy editor on staging.\n",
         auth: "Bearer gh-token",
         files: {
           "src/directions.ts": DIRECTIONS.replace(`"Grab it."`, `"Grab $C$."`),
@@ -321,7 +321,7 @@ describe("the copy editor on staging", () => {
     const history = () => readHistory(files().get("copy-history/angles.json")!)!;
     expect(history().saves.map((s) => s.changes.map((c) => [c.field, c.was, c.now]))).toEqual([
       [
-        ["steps.0.text", "Grab it.", "Grab $C$."],
+        ["idea.0.text", "Grab it.", "Grab $C$."],
         ["likes.0.title", "A door", "A swinging door"],
       ],
     ]);
@@ -349,7 +349,7 @@ describe("the copy editor on staging", () => {
 
     github.raceNext = (now) => now.set("src/directions.ts", now.get("src/directions.ts")!.replace("Grab $C$.", "Someone else's."));
     const before = github.made.length;
-    const stale = await call("POST", "/__copy", { page: "/angles", edits: [{ section: "steps", index: 0, was: { title: "Drag the apex", text: "Grab $C$." }, to: { text: "Mine." } }] });
+    const stale = await call("POST", "/__copy", { page: "/angles", edits: [{ section: "idea", index: 0, was: { title: "Drag the apex", text: "Grab $C$." }, to: { text: "Mine." } }] });
     expect(stale.status).toBe(409);
     expect((await stale.json()).error).toMatch(/changed in the source/);
     expect(github.made).toHaveLength(before);

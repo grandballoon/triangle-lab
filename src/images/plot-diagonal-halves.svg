@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360">
+  <rect width="640" height="360" fill="#131a23"/>
+  <path d="M80 300 L200 40 L580 200 L520 330 Z" fill="#4f8a4b" stroke="#0b0f14" stroke-width="6" stroke-linejoin="round"/>
+  <path d="M80 300 L200 40 L580 200 L360 185 Z" fill="#f2c14e" fill-opacity="0.2" stroke="#f2c14e" stroke-width="4" stroke-dasharray="10 8" stroke-linejoin="round"/>
+  <path d="M200 40 L520 330" stroke="#f3ead8" stroke-width="3" stroke-dasharray="6 6"/>
+  <g fill="none" stroke-linejoin="round" stroke-linecap="round"><path d="M80 300 L360 185 L580 200" stroke="#0b0f14" stroke-width="14"/><path d="M80 300 L360 185 L580 200" stroke="#b07a45" stroke-width="6"/></g>
+  <g fill="#d9a066" stroke="#0b0f14" stroke-width="4"><circle cx="80" cy="300" r="9"/><circle cx="200" cy="40" r="9"/><circle cx="580" cy="200" r="9"/><circle cx="520" cy="330" r="9"/></g>
+  <circle cx="360" cy="185" r="10" fill="#f2c14e" stroke="#0b0f14" stroke-width="4"/>
+  <g font-family="system-ui, sans-serif" font-weight="700" stroke="#0b0f14" stroke-width="6" paint-order="stroke" font-size="28" text-anchor="middle" fill="#f3ead8"><text x="56" y="316">A</text><text x="190" y="30">B</text><text x="608" y="204">C</text><text x="540" y="356">D</text><text x="384" y="172" fill="#f2c14e">X</text></g>
+</svg>

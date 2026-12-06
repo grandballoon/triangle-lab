@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360">
+  <rect width="640" height="360" fill="#131a23"/>
+  <path d="M44 140 H64 M216 140 H236 M44 172 H64 M216 172 H236 M44 204 H64 M216 204 H236 M44 236 H64 M216 236 H236" stroke="#8fa3b8" stroke-width="8" stroke-linecap="round"/>
+  <rect x="64" y="116" width="152" height="148" rx="10" fill="#2a3340" stroke="#0b0f14" stroke-width="6"/>
+  <g fill="#f2c14e" fill-opacity="0.2" stroke="#f2c14e" stroke-width="4" stroke-dasharray="8 6"><rect x="84" y="146" width="112" height="36" rx="6"/><rect x="84" y="198" width="112" height="36" rx="6"/></g>
+  <path d="M262 190 H524" stroke="#2a3340" stroke-width="3"/>
+  <path d="M272 190 V190 M294 190 V156.1 M316 190 V134.1 M338 190 V131.6 M360 190 V149.5 M382 190 V181.5 M404 190 V216.6 M426 190 V242.3 M448 190 V249.8 M470 190 V236.4 M492 190 V206.7 M514 190 V171.3" stroke="#8fa3b8" stroke-width="3"/>
+  <g stroke="#0b0f14" stroke-width="3"><circle cx="272" cy="190" r="7" fill="#8fa3b8"/><circle cx="294" cy="156.1" r="7" fill="#8fa3b8"/><circle cx="316" cy="134.1" r="7" fill="#8fa3b8"/><circle cx="338" cy="131.6" r="7" fill="#8fa3b8"/><circle cx="360" cy="149.5" r="7" fill="#8fa3b8"/><circle cx="382" cy="181.5" r="7" fill="#8fa3b8"/><circle cx="404" cy="216.6" r="7" fill="#8fa3b8"/><circle cx="426" cy="242.3" r="7" fill="#8fa3b8"/><circle cx="448" cy="249.8" r="7" fill="#8fa3b8"/><circle cx="470" cy="236.4" r="7" fill="#f2c14e"/><circle cx="492" cy="206.7" r="7" fill="#f2c14e"/><circle cx="514" cy="171.3" r="7" fill="#f2c14e"/></g>
+  <rect x="457" y="196" width="48" height="66" rx="6" fill="none" stroke="#f2c14e" stroke-width="4" stroke-dasharray="8 6"/>
+  <path d="M498 198 Q518 196 514 182" fill="none" stroke="#f2c14e" stroke-width="4" stroke-linecap="round"/><path d="M508 190 L514 181 L521 189" fill="none" stroke="#f2c14e" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M548 170 H564 L590 146 V234 L564 210 H548 Z" fill="#8fa3b8" stroke="#0b0f14" stroke-width="5" stroke-linejoin="round"/>
+  <path d="M604 168 Q616 190 604 212 M616 154 Q636 190 616 226" fill="none" stroke="#8fa3b8" stroke-width="4" stroke-linecap="round"/>
+  <text x="320" y="76" font-family="system-ui, sans-serif" font-weight="700" font-size="34" text-anchor="middle" fill="#f3ead8">e<tspan font-size="20" dy="8">n</tspan><tspan dy="-8"> = s·e</tspan><tspan font-size="20" dy="8">n−1</tspan><tspan dy="-8"> − p·e</tspan><tspan font-size="20" dy="8">n−2</tspan><tspan dy="-8"></tspan></text>
+</svg>

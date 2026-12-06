@@ -1,4 +1,4 @@
-// The grip along the top edge of the step column on a phone (steps.css),
+// The grip along the top edge of the idea column on a phone (idea.css),
 // which the reader drags, taps or keys to size the column. The imperative
 // half of sheet.ts: it holds the height the reader chose, keeps it for their
 // next visit, and asks the page to lay itself out again. The page reads
@@ -11,15 +11,15 @@ const STORAGE_KEY = "triangle-lab:steps-height";
 
 export class SheetGrip {
   readonly el: HTMLElement;
-  /** The height the reader chose, as a share of the window; null for the steps' own. */
+  /** The height the reader chose, as a share of the window; null for the column's own. */
   private share: number | null = readStored();
   private range: Range | null = null;
-  /** The steps' height as last laid out. */
+  /** The column's height as last laid out. */
   private shown = 0;
   private press: { id: number; startY: number; start: number; moved: boolean } | null = null;
 
   /**
-   * @param column The step column, which the grip heads.
+   * @param column The idea column, which the grip heads.
    * @param relayout Called whenever the chosen height changes.
    */
   constructor(column: HTMLElement, private readonly relayout: () => void) {
@@ -28,7 +28,7 @@ export class SheetGrip {
     el.tabIndex = 0;
     el.setAttribute("role", "separator");
     el.setAttribute("aria-orientation", "horizontal");
-    el.setAttribute("aria-label", "Resize the steps");
+    el.setAttribute("aria-label", "Resize the idea");
     el.title = "Drag to resize, tap to open or close";
     column.insertBefore(el, column.firstChild);
     this.el = el;
@@ -67,15 +67,15 @@ export class SheetGrip {
     });
   }
 
-  /** The height the reader chose for a window `windowHeight` tall, or null for the steps' own. */
+  /** The height the reader chose for a window `windowHeight` tall, or null for the column's own. */
   chosen(windowHeight: number): number | null {
     return fromShare(this.share, windowHeight);
   }
 
-  /** Follow the layout the page applied: the grip shows only while the steps are stacked. */
+  /** Follow the layout the page applied: the grip shows only while the column is stacked. */
   show(layout: ChromeLayout): void {
-    this.range = layout.stepsRange;
-    this.shown = layout.steps.height;
+    this.range = layout.columnRange;
+    this.shown = layout.column.height;
     this.el.hidden = this.range === null;
     if (!this.range) return;
     this.el.setAttribute("aria-valuemin", String(this.range.min));

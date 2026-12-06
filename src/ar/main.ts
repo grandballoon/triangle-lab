@@ -2,8 +2,7 @@
 // sheet that the learner places in the camera view as if it stood in the
 // room — slid, sized, spun and leaned in perspective — to lay it over real
 // things. Nothing is detected in the scene; the learner does the matching by
-// eye. The lesson is the lab's own module, drawn unchanged; its stages are
-// stepped through on the same sheet, which keeps its place between them.
+// eye. The lesson is the lab's own module, drawn unchanged.
 //
 // This file is the shell: it holds the pose and the lesson, turns pointers
 // into handle drags or sheet gestures, and draws each frame. Where the sheet
@@ -18,12 +17,12 @@ import { startHands } from "../hands/index.ts";
 import { C, Draw, toScreen, toStage, type View } from "../lab/draw.ts";
 import { sub, type Vec } from "../lab/geo.ts";
 import { drawGrips, pickRadius } from "../lab/grip.ts";
-import { Scene, STAGE, type Frame, type Handle, type HandPoints, type LessonBuilder, type LessonView } from "../lab/scene.ts";
+import { ideaOf, Scene, STAGE, type Frame, type Handle, type HandPoints, type LessonBuilder, type LessonView } from "../lab/scene.ts";
 import { SpriteCache } from "../lab/sprites.ts";
 import { capturePointer, releasePointer } from "../pointer.ts";
 import { chapters, hrefOf, lessons } from "../lessons.ts";
 import { camera, startWebcam } from "../webcam.ts";
-import { StepCard } from "./card.ts";
+import { IdeaCard } from "./card.ts";
 import { arSlugOf } from "./lessons.ts";
 import { PosePanel, type DragMode } from "./panel.ts";
 import {
@@ -50,7 +49,6 @@ const SHEET: Size = { width: 2 * STAGE.halfWidth * UNIT_PX, height: 2 * STAGE.ha
 const SHEET_VIEW: View = { scale: UNIT_PX, ox: SHEET.width / 2, oy: SHEET.height / 2, ...SHEET };
 // Canvases much wider than this cost more memory than they show.
 const MAX_CANVAS_PX = 4096;
-const STEP_FADE_SECONDS = 0.7;
 const WHEEL_ZOOM = 0.0015;
 const WHEEL_SPIN = 0.003;
 const NARROW = 700;
@@ -78,8 +76,6 @@ interface Loaded {
 }
 
 let lesson: Loaded | null = null;
-let step = 0;
-let stepShownAt = performance.now();
 const loadedAt = performance.now();
 let pose: Pose = initialPose(viewport(), SHEET);
 let mode: DragMode = "move";
@@ -115,21 +111,14 @@ function setPose(next: Pose): void {
 const topbar = byId("topbar");
 mountCameraSwitch(topbar);
 
-const card = new StepCard(
-  {
-    root: byId("card"),
-    toggle: byId<HTMLButtonElement>("card-toggle"),
-    body: byId("card-body"),
-    count: byId("stage-count"),
-    title: byId("stage-title"),
-    text: byId("stage-text"),
-    stages: byId("stages"),
-    readouts: byId("readouts"),
-    prev: byId<HTMLButtonElement>("prev"),
-    next: byId<HTMLButtonElement>("next"),
-  },
-  (to) => goTo(to),
-);
+const card = new IdeaCard({
+  root: byId("card"),
+  toggle: byId<HTMLButtonElement>("card-toggle"),
+  body: byId("card-body"),
+  title: byId("idea-title"),
+  text: byId("idea-text"),
+  readouts: byId("readouts"),
+});
 
 const panel = new PosePanel(
   byId("pose"),
@@ -150,9 +139,7 @@ const hands = startHands({
   multiPointer: true,
   camera,
   onAction: (action) => {
-    if (action === "next") goTo(step + 1);
-    else if (action === "previous") goTo(step - 1);
-    else if (action === "reset") reload();
+    if (action === "reset") reload();
   },
 });
 
@@ -174,8 +161,6 @@ async function open(): Promise<void> {
   document.title = `${entry.name} in AR · Triangle Lab`;
   document.documentElement.style.setProperty("--accent", entry.accent);
   lesson = { accent: entry.accent, build, ...built(entry.accent, build) };
-  card.show(lesson.view.steps);
-  goTo(0);
 }
 
 function built(accent: string, build: LessonBuilder): { scene: Scene; view: LessonView } {
@@ -183,18 +168,11 @@ function built(accent: string, build: LessonBuilder): { scene: Scene; view: Less
   return { scene, view: build(scene) };
 }
 
-/** Put the figure back as it started, at the same stage and place. */
+/** Put the figure back as it started, at the same place. */
 function reload(): void {
   if (!lesson) return;
   holds.clear();
   Object.assign(lesson, built(lesson.accent, lesson.build));
-}
-
-function goTo(to: number): void {
-  if (!lesson || to < 0 || to >= lesson.view.steps.length) return;
-  if (to !== step) stepShownAt = performance.now();
-  step = to;
-  card.mark(step);
 }
 
 // --- Frame ------------------------------------------------------------------------
@@ -222,14 +200,8 @@ function frame(now: number): void {
   }
 
   if (!lesson) return;
-  const fade = Math.min(1, (now - stepShownAt) / 1000 / STEP_FADE_SECONDS);
-  const eased = 1 - (1 - fade) ** 3;
-  const f: Frame = {
-    step,
-    at: (n) => (n < step ? 1 : n === step ? eased : 0),
-    time: (now - loadedAt) / 1000,
-    hands: handsOnSheet(),
-  };
+  card.show(ideaOf(lesson.view));
+  const f: Frame = { time: (now - loadedAt) / 1000, hands: handsOnSheet() };
 
   const g = new Draw(ctx, SHEET_VIEW, lesson.accent, { pictures: sprites });
   if (backing > 0) {
@@ -345,9 +317,7 @@ surface.addEventListener(
 
 window.addEventListener("keydown", (e) => {
   if (e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey) return;
-  if (e.key === "ArrowRight") goTo(step + 1);
-  else if (e.key === "ArrowLeft") goTo(step - 1);
-  else if (e.key === "r" || e.key === "R") reload();
+  if (e.key === "r" || e.key === "R") reload();
   else if (e.key === "0") pose = initialPose(viewport(), SHEET);
 });
 

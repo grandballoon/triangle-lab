@@ -6,8 +6,9 @@
 import type { Box, ChromeLayout } from "./layout.ts";
 
 export interface Arranged {
-  steps: HTMLElement;
+  column: HTMLElement;
   formulas?: HTMLElement | null;
+  key?: HTMLElement | null;
   controls?: HTMLElement | null;
 }
 
@@ -29,8 +30,12 @@ export class Arranger {
     if (layout.railBottom === null) root.style.removeProperty("--curriculum-bottom");
     else root.style.setProperty("--curriculum-bottom", `${layout.railBottom}px`);
 
-    place(this.el.steps, layout.steps);
+    place(this.el.column, layout.column);
     if (this.el.formulas && layout.formulas) place(this.el.formulas, layout.formulas);
+    if (this.el.key) {
+      this.el.key.hidden = layout.key === null;
+      if (layout.key) place(this.el.key, layout.key);
+    }
     const controls = this.el.controls;
     if (controls) {
       controls.style.left = `${layout.controls.x}px`;

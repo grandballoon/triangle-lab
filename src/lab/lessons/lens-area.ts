@@ -1,10 +1,11 @@
 // The lens where two circles overlap is two circular segments back to back on
 // the common chord. Each segment is a sector minus a triangle, so its area is
-// ½R²(θ − sin θ). The total is checked by slicing the lens into thin strips.
+// ½R²(θ − sin θ). The finished figure shows the chord, both sectors and both
+// triangles at once.
 
 import { C, tint } from "../draw.ts";
-import { add, angleOf, clamp, dist, fmt, normalize, perp, polar, scale, sub, vec, type Vec } from "../geo.ts";
-import { lesson } from "../scene.ts";
+import { angleOf, clamp, dist, fmt, polar, sub, vec, type Vec } from "../geo.ts";
+import { lesson, term } from "../scene.ts";
 import eclipseSunCoveredImage from "../../images/eclipse-sun-covered.svg";
 import sprinklersOverlapLensImage from "../../images/sprinklers-overlap-lens.svg";
 import vennToScaleImage from "../../images/venn-to-scale.svg";
@@ -18,8 +19,6 @@ const ONE = C.gold;
 const TWO = C.blue;
 
 const ARC_SAMPLES = 28;
-const STRIPS_SHOWN = 28;
-const STRIPS_SUMMED = 2000;
 
 function arcPoints(center: Vec, r: number, from: number, to: number): Vec[] {
   return Array.from({ length: ARC_SAMPLES + 1 }, (_, i) => polar(center, r, from + ((to - from) * i) / ARC_SAMPLES));
@@ -71,42 +70,12 @@ export default lesson((s) => {
     };
   }
 
-  /** Half the lens's width across the line of centres, `x` along it from O₁. */
-  const halfWidth = (x: number, R1: number, R2: number, d: number): number =>
-    Math.sqrt(Math.max(0, Math.min(R1 * R1 - x * x, R2 * R2 - (x - d) * (x - d))));
-
-  /** The lens's area by the midpoint rule: no sectors, no angles. */
-  function stripArea(R1: number, R2: number, d: number): number {
-    const from = d - R2;
-    const dx = (R1 - from) / STRIPS_SUMMED;
-    let sum = 0;
-    for (let i = 0; i < STRIPS_SUMMED; i++) sum += 2 * halfWidth(from + (i + 0.5) * dx, R1, R2, d) * dx;
-    return sum;
-  }
-
   return {
-    steps: [
-      {
-        title: "Two circles overlap",
-        text: "Drag $O_2$ and slide the radii. The shaded lens is the region inside both circles. Its edge is two arcs, so no single area formula fits it. How could you cut it into pieces you can measure?",
-      },
-      {
-        title: "Cut along the common chord",
-        text: "The circles cross at $P$ and $Q$. Chord $PQ$ belongs to both circles, and it cuts the lens into two circular segments, each one bounded by the chord and an arc of one circle.",
-      },
-      {
-        title: "A sector minus a triangle",
-        text: "The gold segment is sector $O_1PQ$ with triangle $O_1PQ$ removed. With central angle $\\theta_1$ in radians, the sector is $\\tfrac12 R_1^2\\theta_1$ and the triangle is $\\tfrac12 R_1^2\\sin\\theta_1$, leaving $\\tfrac12 R_1^2(\\theta_1 - \\sin\\theta_1)$.",
-      },
-      {
-        title: "The other segment",
-        text: "The blue segment comes from the second circle the same way: sector $O_2PQ$ minus triangle $O_2PQ$, which is $\\tfrac12 R_2^2(\\theta_2 - \\sin\\theta_2)$. The lens is the sum of the two segments.",
-      },
-      {
-        title: "Check by slicing",
-        text: "For an independent check, slice the lens into thin strips across the line of centres and add up their areas. With thousands of strips the total in the panel matches the formula.",
-      },
-    ],
+    idea: {
+      title: "The area of a lens",
+      text: "The circles cross at $P$ and $Q$, and the common chord $PQ$ cuts the lens into two circular segments, each bounded by the chord and an arc of one circle. The gold segment is the sector $O_1PQ$ with the triangle $O_1PQ$ taken away: with central angle $\\theta_1$ in radians, that is $\\tfrac12 R_1^2\\theta_1 - \\tfrac12 R_1^2\\sin\\theta_1 = \\tfrac12 R_1^2(\\theta_1 - \\sin\\theta_1)$. The blue segment is $\\tfrac12 R_2^2(\\theta_2 - \\sin\\theta_2)$ in the same way, and the lens is the two together.",
+    },
+
     likes: [
       {
         title: "Trimming a slice of pizza",
@@ -150,72 +119,46 @@ export default lesson((s) => {
       },
     ],
 
-    draw(g, f) {
-      const { R1, R2, d, dir, half1, half2, P, Q } = figure();
+    draw(g) {
+      const { R1, R2, dir, half1, half2, P, Q } = figure();
       const arc1 = arcPoints(O1, R1, dir - half1, dir + half1); // Q round to P, bulging toward O₂
       const arc2 = arcPoints(O2, R2, dir + Math.PI - half2, dir + Math.PI + half2); // P round to Q
 
       g.circle(O1, R1, { color: ONE, width: 2.5, fill: tint(ONE, 0.05) });
       g.circle(O2, R2, { color: TWO, width: 2.5, fill: tint(TWO, 0.05) });
-      g.polygon([...arc1, ...arc2], { fill: tint(g.accent, 0.3), color: g.accent, width: 3 });
+      g.polygon([...arc1, ...arc2], { fill: tint(g.accent, 0.3), color: g.accent, width: 3, term: "lens", feature: "area" });
 
-      if (f.at(2) > 0) {
-        const a = f.at(2);
-        g.sector(O1, R1, dir - half1, dir + half1, { fill: tint(ONE, 0.14), stroke: null, alpha: a });
-        g.polygon(arc1, { fill: tint(ONE, 0.45), stroke: null, alpha: a });
-        g.path([P, O1, Q], { color: ONE, width: 2.5, alpha: a });
-        g.angleMark(O1, dir - half1, dir + half1, { color: ONE, r: 24, label: "θ₁", square: false, alpha: a });
-      }
-      if (f.at(3) > 0) {
-        const a = f.at(3);
-        g.sector(O2, R2, dir + Math.PI - half2, dir + Math.PI + half2, { fill: tint(TWO, 0.14), stroke: null, alpha: a });
-        g.polygon(arc2, { fill: tint(TWO, 0.45), stroke: null, alpha: a });
-        g.path([P, O2, Q], { color: TWO, width: 2.5, alpha: a });
-        g.angleMark(O2, dir + Math.PI - half2, dir + Math.PI + half2, { color: TWO, r: 24, label: "θ₂", square: false, alpha: a });
-      }
-      if (f.at(4) > 0) {
-        const u = normalize(sub(O2, O1));
-        const n = perp(u);
-        const from = d - R2;
-        const dx = (R1 - from) / STRIPS_SHOWN;
-        for (let i = 0; i < STRIPS_SHOWN; i++) {
-          const h = halfWidth(from + (i + 0.5) * dx, R1, R2, d);
-          const left = add(O1, scale(u, from + i * dx));
-          const right = add(O1, scale(u, from + (i + 1) * dx));
-          g.polygon(
-            [add(left, scale(n, h)), add(right, scale(n, h)), sub(right, scale(n, h)), sub(left, scale(n, h))],
-            { color: C.ink, width: 1, fill: tint(C.ink, 0.12), alpha: f.at(4) },
-          );
-        }
-      }
-      if (f.at(1) > 0) {
-        const a = f.at(1);
-        g.segment(P, Q, { color: C.ink, width: 3, alpha: a });
-        g.point(P, { alpha: a });
-        g.point(Q, { alpha: a });
-        g.label(P, "P", { dy: 18, alpha: a });
-        g.label(Q, "Q", { dy: -18, alpha: a });
-      }
+      g.sector(O1, R1, dir - half1, dir + half1, { fill: tint(ONE, 0.14), stroke: null });
+      g.polygon(arc1, { fill: tint(ONE, 0.45), stroke: null, term: "gold", feature: "area" });
+      g.path([P, O1, Q], { color: ONE, width: 2.5 });
+      g.angleMark(O1, dir - half1, dir + half1, { color: ONE, r: 24, label: "θ₁", square: false });
+      g.sector(O2, R2, dir + Math.PI - half2, dir + Math.PI + half2, { fill: tint(TWO, 0.14), stroke: null });
+      g.polygon(arc2, { fill: tint(TWO, 0.45), stroke: null, term: "blue", feature: "area" });
+      g.path([P, O2, Q], { color: TWO, width: 2.5 });
+      g.angleMark(O2, dir + Math.PI - half2, dir + Math.PI + half2, { color: TWO, r: 24, label: "θ₂", square: false });
+
+      g.segment(P, Q, { color: C.ink, width: 3 });
+      g.point(P);
+      g.point(Q);
+      g.label(P, "P", { dy: 18 });
+      g.label(Q, "Q", { dy: -18 });
 
       g.point(O1, { color: ONE });
       g.label(O1, "O₁", { color: ONE, dx: -16, dy: -14 });
     },
 
     readout() {
-      const { R1, R2, d, theta1, theta2, segment1, segment2 } = figure();
-      const lens = segment1 + segment2;
-      const strips = stripArea(R1, R2, d);
+      const { theta1, theta2, segment1, segment2 } = figure();
       return [
         { label: "Central angles, in radians", tex: `\\theta_1 = ${fmt(theta1, 2)},\\quad \\theta_2 = ${fmt(theta2, 2)}` },
-        { label: "Gold segment", tex: `\\tfrac12 R_1^2(\\theta_1 - \\sin\\theta_1) = ${fmt(segment1, 2)}` },
-        { label: "Blue segment", tex: `\\tfrac12 R_2^2(\\theta_2 - \\sin\\theta_2) = ${fmt(segment2, 2)}` },
-        { label: "Lens, by the formula", tex: `\\text{gold} + \\text{blue} = ${fmt(lens, 2)}` },
-        {
-          label: "Lens, by adding strips",
-          tex: `\\text{area} \\approx ${fmt(strips, 2)}`,
-          tone: Math.abs(strips - lens) < 0.01 ? "good" : "warn",
-        },
+        { label: "Gold segment", tex: `\\tfrac12 R_1^2(\\theta_1 - \\sin\\theta_1) = ${term("gold", fmt(segment1, 2))}` },
+        { label: "Blue segment", tex: `\\tfrac12 R_2^2(\\theta_2 - \\sin\\theta_2) = ${term("blue", fmt(segment2, 2))}` },
       ];
+    },
+
+    key() {
+      const { segment1, segment2 } = figure();
+      return { label: "Area of the lens", tex: `\\text{gold} + \\text{blue} = ${term("lens", fmt(segment1 + segment2, 2))}` };
     },
   };
 });

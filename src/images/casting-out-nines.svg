@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360">
+  <rect width="640" height="360" fill="#131a23"/>
+  <rect x="90" y="30" width="460" height="300" rx="8" fill="#f3ead8" stroke="#0b0f14" stroke-width="6"/>
+  <g stroke="#8fa3b8" stroke-width="2" stroke-opacity="0.6"><path d="M110 90 H530"/><path d="M110 140 H530"/><path d="M110 190 H530"/><path d="M110 240 H530"/><path d="M110 290 H530"/></g>
+  <path d="M190 30 V330" stroke="#ef6b5b" stroke-width="3" stroke-opacity="0.7"/>
+  <g font-family="ui-monospace, Menlo, monospace" font-weight="700" font-size="40" text-anchor="end" fill="#0b0f14"><text x="330" y="80">3456</text><text x="330" y="130">+ 789</text><text x="330" y="230">4245</text></g>
+  <path d="M200 160 H335" stroke="#0b0f14" stroke-width="5" stroke-linecap="round"/>
+  <g font-family="system-ui, sans-serif" font-weight="700" font-size="30" fill="#c58a12"><text x="360" y="78">18 → 0</text><text x="360" y="128">24 → 6</text><text x="360" y="178">0 + 6 = 6</text><text x="360" y="228">15 → 6</text></g>
+  <path d="M352 238 H520 V146 H352 Z" fill="#f2c14e" fill-opacity="0.25" stroke="#f2c14e" stroke-width="4" stroke-dasharray="10 8" stroke-linejoin="round"/>
+  <path d="M400 278 L420 298 L456 258" fill="none" stroke="#2f9e6e" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

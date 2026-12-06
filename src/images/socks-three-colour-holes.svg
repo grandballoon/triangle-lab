@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360">
+  <rect width="640" height="360" fill="#131a23"/>
+  <rect x="64" y="86" width="132" height="92" rx="14" fill="#f2c14e" fill-opacity="0.2" stroke="#f2c14e" stroke-width="4" stroke-dasharray="10 8"/>
+  <g stroke="#0b0f14" stroke-width="5" stroke-linejoin="round">
+    <path transform="translate(80 110)" d="M0 0 H26 V44 L50 56 Q58 62 52 70 L46 74 L6 56 Q0 52 0 46 Z" fill="#e0685a"/>
+    <path transform="translate(132 104)" d="M0 0 H26 V44 L50 56 Q58 62 52 70 L46 74 L6 56 Q0 52 0 46 Z" fill="#e0685a"/>
+    <path transform="translate(300 110)" d="M0 0 H26 V44 L50 56 Q58 62 52 70 L46 74 L6 56 Q0 52 0 46 Z" fill="#5fb0e8"/>
+    <path transform="translate(490 110)" d="M0 0 H26 V44 L50 56 Q58 62 52 70 L46 74 L6 56 Q0 52 0 46 Z" fill="#7cc47f"/>
+    <rect x="60" y="170" width="140" height="130" rx="8" fill="#b07a45"/>
+    <rect x="250" y="170" width="140" height="130" rx="8" fill="#b07a45"/>
+    <rect x="440" y="170" width="140" height="130" rx="8" fill="#b07a45"/>
+    <rect x="100" y="222" width="60" height="18" rx="6" fill="#e0685a"/>
+    <rect x="290" y="222" width="60" height="18" rx="6" fill="#5fb0e8"/>
+    <rect x="480" y="222" width="60" height="18" rx="6" fill="#7cc47f"/>
+  </g>
+  <text x="130" y="70" font-family="system-ui, sans-serif" font-weight="700" font-size="26" text-anchor="middle" fill="#f2c14e">a pair</text>
+  <text x="320" y="338" font-family="system-ui, sans-serif" font-weight="700" font-size="24" text-anchor="middle" fill="#8fa3b8">4 socks, 3 colours</text>
+</svg>

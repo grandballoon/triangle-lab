@@ -1,10 +1,12 @@
 // Counting the diagonals of an n-gon: each vertex sends a diagonal to all but
 // three of the vertices (itself and its two neighbours), and adding that up
-// over every vertex counts each diagonal twice, so there are n(n − 3)/2.
+// over every vertex counts each diagonal twice, so there are n(n − 3)/2. The
+// finished figure draws every diagonal, lights one vertex's own, and rings
+// both ends of one of them to show it is counted from each.
 
 import { C, tint } from "../draw.ts";
 import { dist, regularPolygon, vec, type Vec } from "../geo.ts";
-import { lesson, type Readout } from "../scene.ts";
+import { lesson, term } from "../scene.ts";
 import chordClockIntervalsImage from "../../images/chord-clock-intervals.svg";
 import officeNetworkLinksImage from "../../images/office-network-links.svg";
 import roundRobinOctagonImage from "../../images/round-robin-octagon.svg";
@@ -28,20 +30,10 @@ export default lesson((s) => {
   const chosen = s.point(CENTER.x, CENTER.y + RADIUS, { color: CHOSEN, constrain: (p) => corners()[nearest(p)] });
 
   return {
-    steps: [
-      {
-        title: "Diagonals from one vertex",
-        text: "Drag the gold vertex around the polygon and slide $n$. Segments join it to the other $n - 1$ vertices: two are sides (blue), so the remaining $n - 3$ are diagonals (gold).",
-      },
-      {
-        title: "Every vertex does the same",
-        text: "Each of the $n$ vertices sends out $n - 3$ diagonals of its own. Adding them up vertex by vertex gives $n(n - 3)$.",
-      },
-      {
-        title: "Each one counted twice",
-        text: "That is too many. The pink diagonal was counted at one end and again at the other, and so was every diagonal. Halve the total: an $n$-gon has $\\tfrac{n(n-3)}{2}$ diagonals.",
-      },
-    ],
+    idea: {
+      title: "Counting diagonals",
+      text: "An $n$-gon has $\\tfrac{n(n-3)}{2}$ diagonals. Each vertex joins the other $n - 1$, but two of those segments are sides (blue), so the gold vertex sends out $n - 3$ diagonals (gold), and so does every vertex: $n(n - 3)$ in all. That counts every diagonal twice, once from each end, as the pink one ringed at both ends shows, so the total is halved.",
+    },
 
     likes: [
       {
@@ -87,7 +79,7 @@ export default lesson((s) => {
       },
     ],
 
-    draw(g, f) {
+    draw(g) {
       chosen.set(chosen); // follow its corner when n changes
       const pts = corners();
       const n = pts.length;
@@ -95,51 +87,44 @@ export default lesson((s) => {
       const isDiagonal = (i: number, j: number): boolean => (i - j + n) % n > 1 && (j - i + n) % n > 1;
 
       g.polygon(pts, { fill: "rgba(255, 255, 255, 0.05)" });
-
-      if (f.at(1) > 0) {
-        for (let i = 0; i < n; i++) {
-          for (let j = i + 1; j < n; j++) {
-            if (isDiagonal(i, j)) g.segment(pts[i], pts[j], { color: tint(g.accent, 0.7), width: 1.5, alpha: f.at(1) });
-          }
+      for (let i = 0; i < n; i++) {
+        for (let j = i + 1; j < n; j++) {
+          if (isDiagonal(i, j)) g.segment(pts[i], pts[j], { color: tint(g.accent, 0.7), width: 1.5, term: "diagonals" });
         }
       }
 
       g.segment(pts[k], pts[(k + 1) % n], { color: SIDES, width: 4 });
       g.segment(pts[k], pts[(k + n - 1) % n], { color: SIDES, width: 4 });
       for (let j = 0; j < n; j++) {
-        if (isDiagonal(k, j)) g.segment(pts[k], pts[j], { color: CHOSEN, width: 2.5 });
+        if (isDiagonal(k, j)) g.segment(pts[k], pts[j], { color: CHOSEN, width: 2.5, term: "fromOne" });
       }
 
-      if (f.at(2) > 0 && n > 3) {
+      if (n > 3) {
         const other = pts[(k + 2) % n];
-        g.segment(pts[k], other, { color: TWICE, width: 4.5, alpha: f.at(2) });
-        g.circle(pts[k], g.px(20), { color: TWICE, width: 2.5, alpha: f.at(2) });
-        g.circle(other, g.px(20), { color: TWICE, width: 2.5, alpha: f.at(2) });
+        g.segment(pts[k], other, { color: TWICE, width: 4.5 });
+        g.circle(pts[k], g.px(20), { color: TWICE, width: 2.5 });
+        g.circle(other, g.px(20), { color: TWICE, width: 2.5 });
       }
 
       for (const p of pts) g.point(p);
     },
 
-    readout(f) {
+    readout() {
       const n = sides.value;
-      let counted = 0;
-      for (let i = 0; i < n; i++) {
-        for (let j = i + 2; j < n; j++) if (!(i === 0 && j === n - 1)) counted++;
-      }
-      const rows: Readout[] = [
+      return [
         { label: "Sides", tex: `n = ${n}` },
-        { label: "Diagonals from one vertex", tex: `n - 3 = ${n} - 3 = ${n - 3}` },
+        { label: "Diagonals from one vertex", tex: `n - 3 = ${n} - 3 = ${n > 3 ? term("fromOne", String(n - 3)) : "0"}` },
+        { label: "Added over all vertices, each counted twice", tex: `n(n-3) = ${n} \\cdot ${n - 3} = ${n * (n - 3)}` },
       ];
-      if (f.step >= 1) {
-        rows.push({ label: "Added over all vertices", tex: `n(n-3) = ${n} \\cdot ${n - 3} = ${n * (n - 3)}` });
-      }
-      if (f.step >= 2) {
-        rows.push(
-          { label: "Diagonals", tex: `\\frac{n(n-3)}{2} = \\frac{${n * (n - 3)}}{2} = ${(n * (n - 3)) / 2}` },
-          { label: "Counted one by one", tex: `${counted}\\text{ diagonals}`, tone: "good" },
-        );
-      }
-      return rows;
+    },
+
+    key() {
+      const n = sides.value;
+      const count = (n * (n - 3)) / 2;
+      return {
+        label: "Diagonals",
+        tex: `\\frac{n(n-3)}{2} = \\frac{${n * (n - 3)}}{2} = ${n > 3 ? term("diagonals", String(count)) : "0"}`,
+      };
     },
   };
 });

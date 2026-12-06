@@ -1,11 +1,12 @@
 // Rationalizing a denominator. 1/√2 and √2/2 are one length, seen in a unit
 // square: the half-diagonal, which is the leg of a right isosceles triangle
-// with hypotenuse 1. Multiplying by √b/√b, or by a conjugate, rewrites any
-// such fraction without a root underneath.
+// with hypotenuse 1. Multiplying by √b/√b rewrites any such fraction without
+// a root underneath. The finished figure shows the square, its gold quarter
+// and the fraction picked on a number line.
 
 import { C, tint } from "../draw.ts";
 import { fmt, lerp, mid } from "../geo.ts";
-import { lesson, type Readout } from "../scene.ts";
+import { lesson, term } from "../scene.ts";
 import mainsVoltagePeakImage from "../../images/mains-voltage-peak.svg";
 import paperSizesImage from "../../images/paper-sizes.svg";
 
@@ -16,20 +17,16 @@ const LINE = { y: -3.7, x0: -6, perUnit: 3.2 };
 interface Fraction {
   /** What the fraction is, as written. */
   given: string;
-  /** Multiplied by a form of 1, step by step, to its root-free bottom. */
-  steps: string;
+  /** Multiplied by a form of 1, worked through to a root-free bottom. */
+  working: string;
   value: number;
-  /** Whether the bottom is a sum or difference, needing a conjugate. */
-  conjugate: boolean;
 }
 
 const FRACTIONS: Record<string, Fraction> = {
-  "1/√2": { given: "\\frac{1}{\\sqrt2}", steps: "\\frac{1}{\\sqrt2} \\cdot \\frac{\\sqrt2}{\\sqrt2} = \\frac{\\sqrt2}{2}", value: 1 / Math.SQRT2, conjugate: false },
-  "1/√3": { given: "\\frac{1}{\\sqrt3}", steps: "\\frac{1}{\\sqrt3} \\cdot \\frac{\\sqrt3}{\\sqrt3} = \\frac{\\sqrt3}{3}", value: 1 / Math.sqrt(3), conjugate: false },
-  "3/√6": { given: "\\frac{3}{\\sqrt6}", steps: "\\frac{3}{\\sqrt6} \\cdot \\frac{\\sqrt6}{\\sqrt6} = \\frac{3\\sqrt6}{6} = \\frac{\\sqrt6}{2}", value: 3 / Math.sqrt(6), conjugate: false },
-  "2/√8": { given: "\\frac{2}{\\sqrt8}", steps: "\\frac{2}{\\sqrt8} = \\frac{2}{2\\sqrt2} = \\frac{1}{\\sqrt2} = \\frac{\\sqrt2}{2}", value: 2 / Math.sqrt(8), conjugate: false },
-  "1/(1+√2)": { given: "\\frac{1}{1+\\sqrt2}", steps: "\\frac{1}{1+\\sqrt2} \\cdot \\frac{\\sqrt2-1}{\\sqrt2-1} = \\frac{\\sqrt2-1}{2-1} = \\sqrt2-1", value: 1 / (1 + Math.SQRT2), conjugate: true },
-  "1/(√3−√2)": { given: "\\frac{1}{\\sqrt3-\\sqrt2}", steps: "\\frac{1}{\\sqrt3-\\sqrt2} \\cdot \\frac{\\sqrt3+\\sqrt2}{\\sqrt3+\\sqrt2} = \\frac{\\sqrt3+\\sqrt2}{3-2} = \\sqrt3+\\sqrt2", value: 1 / (Math.sqrt(3) - Math.SQRT2), conjugate: true },
+  "1/√2": { given: "\\frac{1}{\\sqrt2}", working: "\\frac{1}{\\sqrt2} \\cdot \\frac{\\sqrt2}{\\sqrt2} = \\frac{\\sqrt2}{2}", value: 1 / Math.SQRT2 },
+  "1/√3": { given: "\\frac{1}{\\sqrt3}", working: "\\frac{1}{\\sqrt3} \\cdot \\frac{\\sqrt3}{\\sqrt3} = \\frac{\\sqrt3}{3}", value: 1 / Math.sqrt(3) },
+  "3/√6": { given: "\\frac{3}{\\sqrt6}", working: "\\frac{3}{\\sqrt6} \\cdot \\frac{\\sqrt6}{\\sqrt6} = \\frac{3\\sqrt6}{6} = \\frac{\\sqrt6}{2}", value: 3 / Math.sqrt(6) },
+  "2/√8": { given: "\\frac{2}{\\sqrt8}", working: "\\frac{2}{\\sqrt8} = \\frac{2}{2\\sqrt2} = \\frac{1}{\\sqrt2} = \\frac{\\sqrt2}{2}", value: 2 / Math.sqrt(8) },
 };
 const NAMES = Object.keys(FRACTIONS);
 
@@ -37,45 +34,29 @@ export default lesson((s) => {
   const pick = s.choice("Fraction", NAMES, "1/√2");
 
   return {
-    steps: [
-      {
-        title: "Two ways to write one number",
-        text: "$\\frac{1}{\\sqrt2}$ asks you to divide 1 by $1.41421\\ldots$, which is hard by hand. $\\frac{\\sqrt2}{2}$ only asks you to halve it: $0.70711\\ldots$. They are equal, and the square shows why.",
-      },
-      {
-        title: "Half a diagonal",
-        text: "A unit square's diagonals have length $\\sqrt2$ and cross at its centre, cutting it into four right isosceles triangles. The bottom one has hypotenuse 1, and its legs are half-diagonals, $\\frac{\\sqrt2}{2}$. But a leg times $\\sqrt2$ is the hypotenuse, so a leg is also $\\frac{1}{\\sqrt2}$.",
-      },
-      {
-        title: "Multiply by a form of 1",
-        text: "In general, multiply top and bottom by the root underneath: $\\frac{a}{\\sqrt{b}} = \\frac{a}{\\sqrt{b}} \\cdot \\frac{\\sqrt{b}}{\\sqrt{b}} = \\frac{a\\sqrt{b}}{b}$. The value cannot change, since $\\frac{\\sqrt{b}}{\\sqrt{b}} = 1$, and the root moves to the top. This is called rationalizing the denominator.",
-      },
-      {
-        title: "Conjugates",
-        text: "When the bottom is a sum like $1 + \\sqrt2$, multiplying by $\\sqrt2$ does not clear it. Multiply by its conjugate $\\sqrt2 - 1$ instead: $(\\sqrt2 + 1)(\\sqrt2 - 1) = 2 - 1 = 1$, because $(x + y)(x - y) = x^2 - y^2$ squares each root away. Pick a fraction with a sum underneath.",
-      },
-    ],
+    idea: {
+      title: "Rationalizing a denominator",
+      text: "The gold triangle is a quarter of a unit square, cut off by its diagonals: its hypotenuse is 1 and each leg is half a diagonal, $\\frac{\\sqrt2}{2}$. A leg times $\\sqrt2$ is the hypotenuse, so a leg is also $\\frac{1}{\\sqrt2}$, and the two forms are one number. In general $\\frac{a}{\\sqrt{b}} \\cdot \\frac{\\sqrt{b}}{\\sqrt{b}} = \\frac{a\\sqrt{b}}{b}$: multiplying by a form of 1 moves the root to the top without changing the value.",
+    },
 
-    draw(g, f) {
+    draw(g) {
       const square = [SQ, { x: SQ.x + U, y: SQ.y }, { x: SQ.x + U, y: SQ.y + U }, { x: SQ.x, y: SQ.y + U }];
       const centre = { x: SQ.x + U / 2, y: SQ.y + U / 2 };
-      const squareAlpha = f.step >= 2 ? 0.35 : 1;
 
-      g.polygon(square, { color: C.ink, width: 2.5, alpha: squareAlpha });
-      g.along(square[0], square[1], "1", { color: C.ink, size: 15, bold: true, offset: -16, alpha: squareAlpha });
-      if (f.step >= 1) {
-        const alpha = f.at(1) * squareAlpha;
-        g.segment(square[0], square[2], { color: C.dim, width: 1.5, dash: [5, 5], alpha });
-        g.segment(square[1], square[3], { color: C.dim, width: 1.5, dash: [5, 5], alpha });
-        g.polygon([square[0], square[1], centre], { color: C.gold, fill: tint(C.gold, 0.25), width: 3, alpha });
-        g.angle(square[0], centre, square[1], { color: C.gold, r: 14, alpha });
-        g.label(lerp(square[0], centre, 0.5), "√2/2", { color: C.gold, size: 14, bold: true, dx: -26, dy: 6, alpha });
-        g.label(lerp(square[1], centre, 0.5), "1/√2", { color: C.gold, size: 14, bold: true, dx: 26, dy: 6, alpha });
-        g.label(mid(square[2], square[3]), "diagonal √2", { color: C.dim, size: 13, dy: 14, alpha });
-      }
+      g.polygon(square, { color: C.ink, width: 2.5 });
+      g.along(square[0], square[1], "1", { color: C.ink, size: 15, bold: true, offset: -16 });
+      g.segment(square[0], square[2], { color: C.dim, width: 1.5, dash: [5, 5] });
+      g.segment(square[1], square[3], { color: C.dim, width: 1.5, dash: [5, 5] });
+      g.polygon([square[0], square[1], centre], { color: C.gold, fill: tint(C.gold, 0.25), width: 3 });
+      g.segment(square[0], centre, { color: C.gold, width: 3, term: "leg" });
+      g.segment(square[1], centre, { color: C.gold, width: 3, term: "leg" });
+      g.angle(square[0], centre, square[1], { color: C.gold, r: 14 });
+      g.label(lerp(square[0], centre, 0.5), "√2/2", { color: C.gold, size: 14, bold: true, dx: -26, dy: 6 });
+      g.label(lerp(square[1], centre, 0.5), "1/√2", { color: C.gold, size: 14, bold: true, dx: 26, dy: 6 });
+      g.label(mid(square[2], square[3]), "diagonal √2", { color: C.dim, size: 13, dy: 14 });
 
-      // The number line, with the fraction as given above it and as rewritten below.
-      const name = f.step >= 2 ? pick.value : "1/√2";
+      // The number line, with the fraction picked at its value.
+      const name = pick.value;
       const frac = FRACTIONS[name];
       const at = (v: number): { x: number; y: number } => ({ x: LINE.x0 + v * LINE.perUnit, y: LINE.y });
       g.segment(at(0), at(3.7), { color: C.dim, width: 2 });
@@ -83,29 +64,20 @@ export default lesson((s) => {
         g.segment({ x: at(k).x, y: LINE.y - 0.12 }, { x: at(k).x, y: LINE.y + 0.12 }, { color: C.dim, width: 2 });
         g.label(at(k), String(k), { color: C.dim, size: 12, dy: -18 });
       }
-      g.point(at(frac.value), { color: C.gold, r: 7 });
+      g.point(at(frac.value), { color: C.gold, r: 7, term: "value" });
       g.label(at(frac.value), `${name} ≈ ${fmt(frac.value, 3)}`, { color: C.gold, size: 14, bold: true, dy: 16 });
 
-      if (f.step >= 2) {
-        g.label({ x: 1.2, y: 2.4 }, "× 1, in disguise", { color: C.ink, size: 18, bold: true, align: "left", alpha: f.at(2) });
-        g.label({ x: 1.2, y: 1.3 }, frac.conjugate ? "use the conjugate" : "use the root below", { color: C.dim, size: 15, align: "left", alpha: f.at(2) });
-      }
+      g.label({ x: 1.2, y: 2.4 }, "× 1, in disguise", { color: C.ink, size: 18, bold: true, align: "left" });
+      g.label({ x: 1.2, y: 1.3 }, "multiply by the root below", { color: C.dim, size: 15, align: "left" });
     },
 
-    readout(f) {
-      if (f.step < 2) {
-        const rows: Readout[] = [{ label: "Divide by a root", tex: `\\frac{1}{\\sqrt2} = \\frac{1}{1.41421\\ldots} \\approx 0.7071` }];
-        rows.push({ label: "Halve a root", tex: `\\frac{\\sqrt2}{2} = \\frac{1.41421\\ldots}{2} \\approx 0.7071` });
-        if (f.step >= 1) rows.push({ label: "The leg, two ways", tex: `\\frac{1}{\\sqrt2} = \\frac{\\sqrt2}{2}`, tone: "good" });
-        return rows;
-      }
+    readout() {
       const frac = FRACTIONS[pick.value];
-      const rows: Readout[] = [
-        { label: "Given", tex: `${frac.given} \\approx ${fmt(frac.value, 4)}` },
-        { label: "Rewritten", tex: frac.steps, tone: "good" },
+      return [
+        { label: "The leg, two ways", tex: `${term("leg", "\\frac{1}{\\sqrt2}")} = \\frac{\\sqrt2}{2}`, tone: "good" },
+        { label: "Rewritten", tex: frac.working },
+        { label: "The fraction picked", tex: `${frac.given} \\approx ${term("value", fmt(frac.value, 4))}` },
       ];
-      if (frac.conjugate && f.step < 3) rows.push({ label: "Underneath is a sum", tex: "\\text{the next step clears it}", tone: "dim" });
-      return rows;
     },
 
     likes: [

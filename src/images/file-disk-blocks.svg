@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360">
+  <rect width="640" height="360" fill="#131a23"/>
+  <g stroke="#0b0f14" stroke-width="6" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M70 80 H164 L210 126 V280 H70 Z" fill="#f3ead8"/>
+    <path d="M164 80 V126 H210" fill="#8fa3b8"/>
+  </g>
+  <path d="M96 150 H184 M96 176 H184 M96 202 H184 M96 228 H160" stroke="#8fa3b8" stroke-width="6" stroke-linecap="round"/>
+  <path d="M236 180 H320" stroke="#f2c14e" stroke-width="5" stroke-linecap="round"/>
+  <path d="M336 180 L316 168 L316 192 Z" fill="#f2c14e" stroke="#f2c14e" stroke-width="3" stroke-linejoin="round"/>
+  <rect x="360" y="68" width="224" height="224" fill="#2a3340" stroke="#0b0f14" stroke-width="6"/>
+  <rect x="360" y="68" width="224" height="224" fill="#f2c14e" fill-opacity="0.2"/>
+  <path d="M374 68 V292 M360 82 H584 M388 68 V292 M360 96 H584 M402 68 V292 M360 110 H584 M416 68 V292 M360 124 H584 M430 68 V292 M360 138 H584 M444 68 V292 M360 152 H584 M458 68 V292 M360 166 H584 M472 68 V292 M360 180 H584 M486 68 V292 M360 194 H584 M500 68 V292 M360 208 H584 M514 68 V292 M360 222 H584 M528 68 V292 M360 236 H584 M542 68 V292 M360 250 H584 M556 68 V292 M360 264 H584 M570 68 V292 M360 278 H584" stroke="#0b0f14" stroke-width="2"/>
+  <rect x="360" y="68" width="14" height="14" fill="#f2c14e"/>
+  <rect x="360" y="68" width="224" height="224" fill="none" stroke="#f2c14e" stroke-width="4" stroke-dasharray="10 8" stroke-linejoin="round" stroke-linecap="round"/>
+  <g font-family="system-ui, sans-serif" font-weight="700" font-size="26" text-anchor="middle" fill="#f3ead8">
+    <text x="140" y="324">2²⁰ bytes</text><text x="472" y="330">256 blocks</text>
+  </g>
+</svg>

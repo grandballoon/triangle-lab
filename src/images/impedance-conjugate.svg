@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360">
+  <rect width="640" height="360" fill="#131a23"/>
+  <g fill="none" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M110 156 V90 H170 L178 74 L194 106 L210 74 L226 106 L242 74 L250 90 H290 V146 M290 238 V290 H110 V224" stroke="#0b0f14" stroke-width="12"/>
+    <path d="M110 156 V90 H170 L178 74 L194 106 L210 74 L226 106 L242 74 L250 90 H290 V146 M290 238 V290 H110 V224" stroke="#8fa3b8" stroke-width="5"/>
+    <path d="M290 146 C320 146 320 168 290 168 C320 168 320 190 290 190 C320 190 320 212 290 212 C320 212 320 238 290 238" stroke="#0b0f14" stroke-width="12"/>
+    <path d="M290 146 C320 146 320 168 290 168 C320 168 320 190 290 190 C320 190 320 212 290 212 C320 212 320 238 290 238" stroke="#d9a066" stroke-width="5"/>
+  </g>
+  <circle cx="110" cy="190" r="34" fill="#2a3340" stroke="#0b0f14" stroke-width="6"/>
+  <path d="M92 190 Q101 174 110 190 Q119 206 128 190" fill="none" stroke="#f3ead8" stroke-width="4" stroke-linecap="round"/>
+  <rect x="158" y="58" width="176" height="200" rx="12" fill="none" stroke="#f2c14e" stroke-width="4" stroke-dasharray="10 8" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M380 190 H600 M400 60 V320" stroke="#8fa3b8" stroke-width="3"/>
+  <path d="M400 190 L478 86" stroke="#f2c14e" stroke-width="5" stroke-linecap="round"/>
+  <path d="M400 190 L478 294" fill="none" stroke="#f2c14e" stroke-width="4" stroke-dasharray="10 8" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M478 86 V294" stroke="#8fa3b8" stroke-width="2" stroke-dasharray="6 6"/>
+  <g fill="#f2c14e" stroke="#0b0f14" stroke-width="3"><circle cx="478" cy="86" r="9"/><circle cx="478" cy="294" r="9"/></g>
+  <g font-family="system-ui, sans-serif" font-weight="700" font-size="26" fill="#f3ead8">
+    <text x="494" y="82">3 + 4j</text><text x="494" y="308">3 − 4j</text>
+  </g>
+</svg>

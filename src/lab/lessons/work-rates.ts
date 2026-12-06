@@ -1,14 +1,14 @@
 // Work problems. A pipe that fills a pool in 5 hours fills 1/5 of it each
 // hour, so the part filled grows along a straight line of slope 1/5. Two
-// pipes at once climb at the sum of their rates, and the pool is full when
-// the combined line reaches 1: rate × time = work, the same equation as rate ×
+// pipes at once climb at the sum of their rates, the gold line, and the pool
+// is full when it reaches 1: rate × time = work, the same equation as rate ×
 // time = distance.
 
 import { C } from "../draw.ts";
 import { fmt } from "../geo.ts";
 import { axes, onStage, type Graph } from "../kit/algebra.ts";
 import { texRatio } from "../kit/coordinates.ts";
-import { lesson, type Readout } from "../scene.ts";
+import { lesson, term, type Readout } from "../scene.ts";
 import rainBarrelLeakImage from "../../images/rain-barrel-leak.svg";
 import twoMowersLawnImage from "../../images/two-mowers-lawn.svg";
 import twoPrintersJobImage from "../../images/two-printers-job.svg";
@@ -28,26 +28,12 @@ export default lesson((s) => {
   const together = (): number => (a.value * b.value) / (a.value + b.value);
 
   return {
-    steps: [
-      {
-        title: "A rate is a part per hour",
-        text: "Pipe A fills the pool alone in $a$ hours, so each hour it fills $\\frac{1}{a}$ of it. The part filled grows along a straight line of slope $\\frac{1}{a}$, and reaches $1$, a full pool, after $a$ hours. Pipe B is the same with $b$.",
-      },
-      {
-        title: "Rates add",
-        text: "Open both. Each hour the pool gains A's part and B's part, so the gold line climbs at $\\frac{1}{a} + \\frac{1}{b}$ an hour, steeper than either alone.",
-      },
-      {
-        title: "Full means one",
-        text: "After $t$ hours together the part filled is $t\\left(\\frac{1}{a} + \\frac{1}{b}\\right)$. The pool is full when that equals $1$, so $t = \\frac{1}{1/a + 1/b} = \\frac{ab}{a + b}$: sooner than either pipe alone, but not twice as fast unless they match.",
-      },
-      {
-        title: "Working backwards",
-        text: "Often the time together is given and a rate is missing. Rates still add, so the missing one is a difference: $\\frac{1}{b} = \\frac{1}{t} - \\frac{1}{a}$. This is rate × time = distance again, with work in place of distance.",
-      },
-    ],
+    idea: {
+      title: "Rates add",
+      text: "Pipe A fills the pool alone in $a$ hours, so each hour it fills $\\frac{1}{a}$ of it, and the part filled climbs a line of slope $\\frac{1}{a}$; pipe B likewise climbs at $\\frac{1}{b}$. With both open the pool gains both parts each hour, so the gold line climbs at $\\frac{1}{a} + \\frac{1}{b}$. It reaches $1$, a full pool, at $t = \\frac{1}{1/a + 1/b} = \\frac{ab}{a + b}$: sooner than either pipe alone, but not twice as fast unless they match.",
+    },
 
-    draw(g, f) {
+    draw(g) {
       const at = (t: number, part: number) => onStage(GRAPH, { x: t, y: part });
       const rateA = 1 / a.value;
       const rateB = 1 / b.value;
@@ -57,52 +43,41 @@ export default lesson((s) => {
       g.segment(at(0, 1), at(LAST_HOUR, 1), { color: C.ink, width: 1.5, dash: [8, 6] });
       g.label(at(LAST_HOUR, 1), "full", { color: C.ink, size: 13, dy: 14, align: "right" });
 
-      const climb = (rate: number, color: string, alpha = 1): void => {
+      const climb = (rate: number, color: string): void => {
         const top = Math.min(LAST_HOUR, 1.9 / rate);
-        g.path([at(0, 0), at(top, rate * top)], { color, alpha });
+        g.path([at(0, 0), at(top, rate * top)], { color });
       };
       climb(rateB, PIPE_B);
       climb(rateA, PIPE_A);
+      climb(rateA + rateB, BOTH);
       // Each finishing time is marked on the full line, its caption above it
       // (A, then B a row higher) or, for both together, below it.
-      const full = (t: number, color: string, text: string, dy: number, alpha = 1): void => {
-        g.segment(at(t, 1), at(t, 0), { color, width: 1.5, dash: [4, 5], alpha });
-        g.point(at(t, 1), { color, r: 6, alpha });
-        g.label(at(t, 1), text, { color, size: 13, dy, alpha });
+      const full = (t: number, color: string, text: string, dy: number, id?: string): void => {
+        g.segment(at(t, 1), at(t, 0), { color, width: 1.5, dash: [4, 5] });
+        g.point(at(t, 1), { color, r: 6, term: id });
+        g.label(at(t, 1), text, { color, size: 13, dy });
       };
       full(a.value, PIPE_A, `A: ${a.value} h`, 18);
       if (b.value !== a.value) full(b.value, PIPE_B, `B: ${b.value} h`, 36);
-      if (f.at(1) > 0) {
-        climb(rateA + rateB, BOTH, f.at(1));
-        if (f.at(2) > 0) full(both, BOTH, `both: ${fmt(both, 2)} h`, -18, f.at(2));
-      }
+      full(both, BOTH, `both: ${fmt(both, 2)} h`, -18, "both");
     },
 
-    readout(f) {
+    readout() {
       const [A, B] = [a.value, b.value];
       const rows: Readout[] = [
         { label: "A's rate", tex: `\\frac{1}{${A}}\\ \\text{of the pool an hour}` },
         { label: "B's rate", tex: `\\frac{1}{${B}}\\ \\text{of the pool an hour}` },
+        { label: "Together", tex: `\\frac{1}{${A}} + \\frac{1}{${B}} = ${texRatio(A + B, A * B)}\\ \\text{an hour}` },
       ];
-      if (f.step >= 1) {
-        rows.push({ label: "Together", tex: `\\frac{1}{${A}} + \\frac{1}{${B}} = ${texRatio(A + B, A * B)}\\ \\text{an hour}` });
-      }
-      if (f.step >= 2) {
-        rows.push({
-          label: "Full",
-          tex: `t \\cdot ${texRatio(A + B, A * B)} = 1 \\;\\Rightarrow\\; t = ${texRatio(A * B, A + B)} \\approx ${fmt(together(), 2)}\\ \\text{h}`,
-          tone: "good",
-        });
-      }
-      if (f.step >= 3) {
-        const t = texRatio(A * B, A + B);
-        rows.push({
-          label: "B's time from the others",
-          tex: `\\frac{1}{b} = \\frac{1}{${t}} - \\frac{1}{${A}} = \\frac{1}{${B}}`,
-          tone: "good",
-        });
-      }
       return rows;
+    },
+
+    key() {
+      const [A, B] = [a.value, b.value];
+      return {
+        label: "Full, with both open",
+        tex: `t = \\frac{${A} \\cdot ${B}}{${A} + ${B}} = ${term("both", fmt(together(), 2))}\\ \\text{h}`,
+      };
     },
 
     likes: [

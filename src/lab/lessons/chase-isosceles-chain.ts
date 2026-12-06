@@ -1,17 +1,19 @@
 // An angle chase. Four equal links zigzag between the sides of an angle at B:
-// BQ = QP = PA = AC, with Q and A on one side, P and C on the other. If
-// triangle ABC is isosceles (BA = BC), how big is the angle at B?
+// BQ = QP = PA = AC, with Q and A on one side, P and C on the other, and
+// triangle ABC is isosceles (BA = BC). The finished figure marks the chase.
 //
 // Writing b for the angle at B, isosceles triangles and exterior angles give
 // b at P, 2b at Q and A, and 3b at P and C. BA = BC then makes the angle at A
 // equal to 3b as well, so b + 3b + 3b = 180° and b = 180°/7.
 //
 // The k-th point of such a zigzag lies at distance d·sin(kb)/sin(b) from B
-// (d the link length), which is how the figure is built for any b.
+// (d the link length), which is how the figure is built for any b: the slider
+// opens the zigzag, which settles on the answer when near it, and the chain
+// b, 2b, 3b holds all the way along.
 
 import { C, tint } from "../draw.ts";
-import { angleAt, dist, fmt, mix, polar, toDeg, toRad, vec } from "../geo.ts";
-import { lesson, type Readout } from "../scene.ts";
+import { angleAt, dist, fmt, polar, toDeg, toRad, vec } from "../geo.ts";
+import { lesson, term, type Readout } from "../scene.ts";
 import cornerReflectorMirrorsImage from "../../images/corner-reflector-mirrors.svg";
 import periscopeMirrorsImage from "../../images/periscope-mirrors.svg";
 
@@ -36,50 +38,23 @@ export default lesson((s) => {
     width: 5,
     min: MIN_DEG,
     max: MAX_DEG,
-    value: 21,
+    value: toDeg(ANSWER),
     format: () => "",
   });
 
-  const figure = (settle: number) => {
+  const figure = () => {
     const chosen = toRad(apex.value);
-    const picked = Math.abs(chosen - ANSWER) < MAGNET ? ANSWER : chosen;
-    const b = mix(picked, ANSWER, settle);
+    const b = Math.abs(chosen - ANSWER) < MAGNET ? ANSWER : chosen;
     const link = (LONGER_LEG * Math.sin(b)) / Math.max(Math.sin(3 * b), Math.sin(4 * b));
     const at = (k: number) => polar(B, (link * Math.sin(k * b)) / Math.sin(b), k % 2 ? b / 2 : -b / 2);
     return { b, Q: at(1), P: at(2), A: at(3), Cc: at(4) };
   };
 
   return {
-    steps: [
-      {
-        title: "The puzzle",
-        text: "Four equal gold links zigzag out from $B$: $BQ = QP = PA = AC$. Slide the angle at $B$ until triangle $ABC$ is isosceles, with $BA = BC$. Exactly what angle does that take? Step on to chase it.",
-      },
-      {
-        title: "Isosceles triangle",
-        text: "Call the angle at $B$ simply $b$. Since $QB = QP$, triangle $BQP$ is isosceles and its base angles match: $\\angle QPB = b$.",
-      },
-      {
-        title: "Exterior angle",
-        text: "$\\angle AQP$ is an exterior angle of triangle $BQP$, so it equals the sum of the two far interior angles: $\\angle AQP = b + b = 2b$.",
-      },
-      {
-        title: "Isosceles triangle again",
-        text: "$PQ = PA$ makes triangle $QPA$ isosceles, so the angle at $A$ copies the one at $Q$: $\\angle PAQ = 2b$.",
-      },
-      {
-        title: "Exterior angle again",
-        text: "$\\angle APC$ is an exterior angle of triangle $ABP$, whose far interior angles are $b$ at $B$ and $2b$ at $A$: $\\angle APC = b + 2b = 3b$.",
-      },
-      {
-        title: "One more isosceles triangle",
-        text: "$AP = AC$ makes triangle $PAC$ isosceles, so the angle at $C$ copies the one at $P$: $\\angle ACB = 3b$. All of this holds wherever the slider is.",
-      },
-      {
-        title: "Angles of a triangle",
-        text: "Now use $BA = BC$: the base angles of triangle $ABC$ match, so $\\angle BAC = 3b$ too. Its three angles give $b + 3b + 3b = 180^\\circ$, so $b = \\tfrac{180^\\circ}{7} \\approx 25.7^\\circ$ — the figure settles there.",
-      },
-    ],
+    idea: {
+      title: "A chain of equal links",
+      text: "Four equal gold links zigzag out from $B$, $BQ = QP = PA = AC$, and each link closes an isosceles triangle whose exterior angle feeds the next. Calling the angle at $B$ simply $b$, that chain gives $b$ at $P$, then $2b$ at $Q$ and at $A$, then $3b$ at $P$ and at $C$, for any opening. When triangle $ABC$ is isosceles, $BA = BC$, its angle at $A$ matches the $3b$ at $C$, so $b + 3b + 3b = 180^\\circ$ and $b = \\tfrac{180^\\circ}{7} \\approx 25.7^\\circ$.",
+    },
 
     likes: [
       {
@@ -115,17 +90,14 @@ export default lesson((s) => {
       },
     ],
 
-    draw(g, f) {
-      const { Q, P, A, Cc } = figure(f.at(6));
-      // The slider has nothing to say once the last step fixes the angle.
-      apex.knob.enabled = f.step < 6;
-      const now = (n: number): number => (f.step === n ? f.at(n) : 0);
+    draw(g) {
+      const { b, Q, P, A, Cc } = figure();
+      const solved = Math.abs(7 * b - Math.PI) < 1e-9;
 
-      g.polygon([B, Q, P], { fill: tint(ONE, 0.2), stroke: null, alpha: now(1) + now(2) });
-      g.polygon([Q, P, A], { fill: tint(TWO, 0.2), stroke: null, alpha: now(3) });
-      g.polygon([B, P, A], { fill: tint(THREE, 0.14), stroke: null, alpha: now(4) });
-      g.polygon([P, A, Cc], { fill: tint(THREE, 0.2), stroke: null, alpha: now(5) });
-      g.polygon([B, A, Cc], { fill: tint(g.accent, 0.12), stroke: null, alpha: f.step === 0 ? 1 : now(6) });
+      g.polygon([B, A, Cc], { fill: tint(g.accent, 0.1), stroke: null });
+      g.polygon([B, Q, P], { fill: tint(ONE, 0.16), stroke: null });
+      g.polygon([Q, P, A], { fill: tint(TWO, 0.16), stroke: null });
+      g.polygon([P, A, Cc], { fill: tint(THREE, 0.16), stroke: null });
 
       g.segment(B, A);
       g.segment(B, Cc);
@@ -134,13 +106,13 @@ export default lesson((s) => {
         g.ticks(p, q, 1, { color: LINK });
       }
 
-      g.angle(A, B, Cc, { color: ONE, r: 64, label: f.step === 0 ? "?" : "b" });
-      if (f.at(1) > 0) g.angle(Q, P, B, { color: ONE, r: 34, label: "b", alpha: f.at(1) });
-      if (f.at(2) > 0) g.angle(A, Q, P, { color: TWO, r: 26, label: "2b", alpha: f.at(2) });
-      if (f.at(3) > 0) g.angle(Q, A, P, { color: TWO, r: 30, label: "2b", alpha: f.at(3) });
-      if (f.at(4) > 0) g.angle(A, P, Cc, { color: THREE, r: 24, label: "3b", alpha: f.at(4) });
-      if (f.at(5) > 0) g.angle(A, Cc, P, { color: THREE, r: 24, label: "3b", alpha: f.at(5) });
-      if (f.at(6) > 0) g.angle(B, A, Cc, { color: THREE, r: 52, label: "3b", alpha: f.at(6) });
+      g.angle(A, B, Cc, { color: ONE, r: 64, label: "b", term: "b" });
+      g.angle(Q, P, B, { color: ONE, r: 34, label: "b" });
+      g.angle(A, Q, P, { color: TWO, r: 26, label: "2b" });
+      g.angle(Q, A, P, { color: TWO, r: 30, label: "2b" });
+      g.angle(A, P, Cc, { color: THREE, r: 24, label: "3b" });
+      g.angle(A, Cc, P, { color: THREE, r: 24, label: "3b" });
+      g.angle(B, A, Cc, { color: THREE, r: 52, label: solved ? "3b" : true });
 
       g.point(B, { label: "B" });
       g.point(Q, { label: "Q" });
@@ -151,28 +123,34 @@ export default lesson((s) => {
       g.point(Cc);
     },
 
-    readout(f) {
-      const { b, Q, P, A, Cc } = figure(f.at(6));
+    readout() {
+      const { b, Q, P, A, Cc } = figure();
       const deg = (a: number): string => `${fmt(toDeg(a), 1)}^\\circ`;
       const isosceles = Math.abs(dist(B, A) - dist(B, Cc)) < 1e-6;
       const rows: Readout[] = [
         {
-          label: isosceles ? "Legs — isosceles" : "Legs — not isosceles yet",
+          label: isosceles ? "Legs — isosceles" : "Legs — not isosceles",
           tex: `BA = ${fmt(dist(B, A), 2)},\\quad BC = ${fmt(dist(B, Cc), 2)}`,
           tone: isosceles ? "good" : "warn",
         },
+        { label: "At P", tex: `\\angle QPB = b = ${deg(angleAt(Q, P, B))}` },
+        { label: "At Q (and at A)", tex: `\\angle AQP = 2b = ${deg(angleAt(A, Q, P))}` },
+        { label: "At P (and at C)", tex: `\\angle APC = 3b = ${deg(angleAt(A, P, Cc))}` },
+        {
+          label: "Triangle ABC",
+          tex: `b + 3b + \\angle BAC = ${deg(b)} + ${deg(3 * b)} + ${deg(angleAt(B, A, Cc))} = 180^\\circ`,
+        },
       ];
-      if (f.step >= 1) rows.push({ label: "At P", tex: `\\angle QPB = b = ${deg(angleAt(Q, P, B))}` });
-      if (f.step >= 2) rows.push({ label: "At Q (and at A)", tex: `\\angle AQP = 2b = ${deg(angleAt(A, Q, P))}` });
-      if (f.step >= 4) rows.push({ label: "At P (and at C)", tex: `\\angle APC = 3b = ${deg(angleAt(A, P, Cc))}` });
-      if (f.step >= 6) {
-        const solved = Math.abs(7 * b - Math.PI) < 1e-9;
-        rows.push(
-          { label: "At A, matching C", tex: `\\angle BAC = 3b = ${deg(angleAt(B, A, Cc))}`, tone: solved ? "good" : "plain" },
-          { label: "Triangle ABC", tex: `b + 3b + 3b = 7b = ${deg(7 * b)}`, tone: solved ? "good" : "warn" },
-        );
-      }
       return rows;
+    },
+
+    key() {
+      const { b } = figure();
+      const solved = Math.abs(7 * b - Math.PI) < 1e-9;
+      const value = term("b", `${fmt(toDeg(b), 1)}^\\circ`);
+      return solved
+        ? { label: "Angle at B, legs equal: 180° ÷ 7", tex: `b = ${value}`, tone: "good" }
+        : { label: "Angle at B, legs not equal", tex: `b = ${value}`, tone: "warn" };
     },
   };
 });

@@ -10,7 +10,7 @@ import type { Review } from "./check.ts";
 import type { Attempt, Card } from "./deck.ts";
 import { button, el, row } from "./dom.ts";
 import { submitsOnEnter, touchFirst } from "./keys.ts";
-import { placeLabel, questionHtml, stepLabel } from "./labels.ts";
+import { placeLabel, questionHtml, ideaLabel } from "./labels.ts";
 import { readAsItStands, type Editor } from "./session.ts";
 import { GRADE_LABEL, saidSheet, writingSheet } from "./sheet.ts";
 import { mendLink } from "./signin.ts";
@@ -176,7 +176,7 @@ function editorForm(
 /** Writing a new question from the one being checked, saved at the same lesson step. */
 function newQuestion(held: HeldSitting, e: Editor, card: Card, act: (fn: () => void) => () => void): HTMLElement {
   const section = el("div", "rc-yours rc-new");
-  section.append(el("h3", "", `New question · ${stepLabel(card)}`), editorForm(held, e, "New question", act));
+  section.append(el("h3", "", `New question · ${ideaLabel(card)}`), editorForm(held, e, "New question", act));
   if (held.sitting!.written.length > 0) section.append(writtenList(held));
   return section;
 }

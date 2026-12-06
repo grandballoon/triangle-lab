@@ -1,7 +1,8 @@
 // What each transformation leaves alone. One triangle, five transformations
-// to choose from, all steered by the same two points O and H; the panel tests
-// collinearity, lengths, angles, area and orientation on the actual numbers
-// of the original and its image.
+// to choose from, all steered by the same two points O and H; each choice is
+// a finished picture whose idea says what that transformation keeps, and the
+// panel tests collinearity, lengths, angles, area and orientation on the
+// actual numbers of the original and its image.
 
 import { C, type Draw } from "../draw.ts";
 import {
@@ -42,7 +43,7 @@ import {
   type Mapping,
   type Triple,
 } from "../kit/transformations.ts";
-import { lesson, type Readout } from "../scene.ts";
+import { lesson, type Idea, type Readout } from "../scene.ts";
 import floorPlanProtractorImage from "../../images/floor-plan-protractor.svg";
 import leftRightSolesImage from "../../images/left-right-soles.svg";
 import webImageResizeImage from "../../images/web-image-resize.svg";
@@ -56,6 +57,29 @@ const FACTOR_STEP = 0.05;
 const ORIGIN = vec(0, 0);
 /** Below this a turn is too small to mark. */
 const SMALL_ANGLE = 0.02;
+
+const IDEAS: Record<Kind, Idea> = {
+  translation: {
+    title: "What a translation keeps",
+    text: "A translation slides every point by the arrow from $O$ to $H$, and keeps everything on the list: $M'$ stays on $A'B'$, so lines stay lines, and lengths, angles, area and the way round all survive. The image is congruent, only moved.",
+  },
+  rotation: {
+    title: "What a rotation keeps",
+    text: "A rotation about $O$, through the marked angle from the dashed ray to $OH$, keeps everything on the list: lines stay lines, and lengths, angles, area and the way round all survive. The image is congruent, only turned.",
+  },
+  reflection: {
+    title: "What a reflection keeps",
+    text: "A reflection in the line through $O$ and $H$ keeps lines, lengths, angles and area, so the image is congruent. It changes one thing on the list: $A \\to B \\to C$ and $A' \\to B' \\to C'$ run opposite ways round, so a reflection reverses orientation.",
+  },
+  distortion: {
+    title: "What a distortion keeps",
+    text: "A distortion stretches by the factor $k$ in the direction of $OH$, away from the line through $O$ at right angles to it. It still sends straight lines to straight lines, so $M'$ stays on $A'B'$, and it keeps the way round, but it keeps neither lengths nor angles, and the area is multiplied by $k$.",
+  },
+  dilation: {
+    title: "What a dilation keeps",
+    text: "A dilation from $O$ by the factor $k$ that $H$ sets multiplies every length by $k$ but keeps every angle and the way round, so the image is similar, not congruent. Lines stay lines, and the area is multiplied by $k^2$.",
+  },
+};
 
 export default lesson((s) => {
   const kind = s.choice<Kind>("Transformation", KINDS);
@@ -124,20 +148,7 @@ export default lesson((s) => {
   }
 
   return {
-    steps: [
-      {
-        title: "What survives?",
-        text: "Choose a transformation, then drag $O$ and $H$ to steer it: $H$ is the tip of the slide, the angle of the turn, a second point of the mirror, or the factor $k$. The panel checks five properties on the real numbers.",
-      },
-      {
-        title: "The three rigid motions",
-        text: "Translations, rotations and reflections keep every length, so they keep angles and area too: the image is congruent. Only the reflection changes anything on the list — it reverses the orientation.",
-      },
-      {
-        title: "Shape without size",
-        text: "A dilation changes lengths and area but keeps every angle, so the image is similar. A distortion keeps neither lengths nor angles. Yet both still send straight lines to straight lines.",
-      },
-    ],
+    idea: () => IDEAS[kind.value],
     likes: [
       {
         title: "Rearranging furniture",

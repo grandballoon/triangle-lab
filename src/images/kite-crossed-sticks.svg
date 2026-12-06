@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360">
+  <rect width="640" height="360" fill="#131a23"/>
+  <g stroke="#0b0f14" stroke-width="6" stroke-linejoin="round"><path d="M320 40 L230 130 L320 130 Z" transform="translate(-12 -12)" fill="#ef6b5b"/><path d="M320 40 L410 130 L320 130 Z" transform="translate(12 -12)" fill="#f3ead8"/><path d="M230 130 L320 310 L320 130 Z" transform="translate(-12 12)" fill="#f3ead8"/><path d="M410 130 L320 310 L320 130 Z" transform="translate(12 12)" fill="#ef6b5b"/></g>
+  <g fill="none" stroke="#f2c14e" stroke-width="4" stroke-dasharray="10 8" stroke-linejoin="round"><path d="M320 40 L230 130 L320 130 Z" transform="translate(-12 -12)"/><path d="M320 40 L410 130 L320 130 Z" transform="translate(12 -12)"/><path d="M230 130 L320 310 L320 130 Z" transform="translate(-12 12)"/><path d="M410 130 L320 310 L320 130 Z" transform="translate(12 12)"/></g>
+  <g fill="none" stroke-linecap="round"><path d="M320 30 V320 M220 130 H420" stroke="#0b0f14" stroke-width="14"/><path d="M320 30 V320 M220 130 H420" stroke="#b07a45" stroke-width="6"/></g>
+  <path d="M342 130 V108 H320" fill="none" stroke="#f2c14e" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+  <g font-family="system-ui, sans-serif" font-weight="700" stroke="#0b0f14" stroke-width="6" paint-order="stroke" font-size="30" text-anchor="middle" fill="#f2c14e"><text x="356" y="300">90</text><text x="460" y="140">60</text></g>
+</svg>

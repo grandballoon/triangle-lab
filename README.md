@@ -5,7 +5,8 @@ Interactive geometry lessons you learn with your hands.
 Each lesson is a single screen holding one idea, and every idea is something you do rather than something you read.
 You pinch a vertex in mid-air and drag it until the angle snaps to right.
 You swing a point around a circle and watch a product of two lengths refuse to change.
-You step through a proof one construction at a time, and each new line fades in over the figure you were just holding.
+Each figure is finished: the idea and the construction that shows why it holds are drawn at once, and stay true however you move them.
+Type a new value into any number the figure shows, and the figure reshapes itself to match.
 
 The lessons draw over a live webcam feed, mirrored, so the geometry sits over your own image and your own hands.
 On a phone you can switch to the camera on the back and lay the figures over the room around you, or turn the camera off and see only the figures.
@@ -39,8 +40,8 @@ The overlay exists only on the dev server and on staging (see "Staging"), and is
 
 ### Editing a lesson's copy
 
-Under `npm run dev` and on staging, every lesson page's step column has a Copy tab beside its steps.
-It shows the lesson's copy as its source writes it, `$…$` LaTeX and all: each step's title and text, what its idea is like, and what it is used for.
+Under `npm run dev` and on staging, every lesson page's idea column has a Copy tab beside its idea.
+It shows the lesson's copy as its source writes it, `$…$` LaTeX and all: its idea's title and text, what it is like, and what it is used for.
 Edit any field, and the text is typeset below it as the page will show it; drafts are kept in the browser until saved, so a reload loses none.
 Check with Claude (or Command-Enter) has Claude fact-check the copy as it stands, searching the web for its real-world claims: a summary heads the tab, and each remark is highlighted on the words it is about, with a fix to apply where it has one.
 Save (or Command-S) writes every change at once into the lesson's source (`src/directions.ts` and `src/asides.ts` for a standalone page, `src/lab/lessons/<slug>.ts` for a lab lesson), and the page reloads with them.
@@ -51,7 +52,7 @@ Changed copy makes that lesson's syllabus entry stale, so run `/syllabus` before
 
 ### Drafting a lesson's new text
 
-Under `npm run dev` and on staging, every lesson page's step column also has a Draft tab, for writing the lesson's text anew by hand.
+Under `npm run dev` and on staging, every lesson page's idea column also has a Draft tab, for writing the lesson's text anew by hand.
 What you have written in the lesson's Explain tab shows above the draft, to write from.
 Write in Markdown, with `$…$` LaTeX: a line starting with `#` is a heading, a blank line starts a new paragraph, and the draft is typeset below as you type.
 The draft is kept in the browser until saved, so a reload loses none.
@@ -68,8 +69,8 @@ Hold a hand up to the camera and a ring cursor follows it.
 | Grab and drag a point | Pinch thumb and index together on it, move, then open your fingers. |
 | Press a button | Pinch and release on it. |
 | Turn a 3D solid | Pinch empty space and drag. |
-| Go to the next proof step | Hold a thumbs-up until the ring around the cursor completes. |
-| Go back a step | Hold up two fingers the same way. |
+| Go to the next lesson | Hold a thumbs-up until the ring around the cursor completes. |
+| Go back a lesson | Hold up two fingers the same way. |
 
 Both hands work at once in the lab lessons, so you can hold two vertices at the same time.
 
@@ -78,19 +79,19 @@ Everything above is configurable from the status pill labelled "Hands" (top righ
 - turn tracking on or off, or restrict it to one hand;
 - grab with a pinch or with a closed fist;
 - how far apart the fingers may be for a pinch to count, and how heavily the cursor is steadied;
-- which held pose (thumbs-up, two fingers, open palm, point, fist) triggers next step, previous step, reset, and showing or hiding the formula band, and how long it must be held;
+- which held pose (thumbs-up, two fingers, open palm, point, fist) triggers next lesson, previous lesson, reset, and showing or hiding the formula band, and how long it must be held;
 - whether to draw the tracked hand skeleton.
 
 Settings are saved in the browser and shared by every lesson.
 The hand-tracking model and its runtime are downloaded from public CDNs the first time tracking starts, so that first start needs a network connection.
 
-The keyboard also works in lab lessons: `←` and `→` step through a proof and roll over into the neighbouring lesson, `R` resets, `F` shows or hides the formulas.
+The keyboard also works in lab lessons: `←` and `→` go to the neighbouring lesson, `R` resets, `F` shows or hides the formulas.
 
 ## Placing a figure in the room
 
 A lab lesson can also be opened in AR, from the "View in AR" pill in its top bar; for now only Tangent Meets Chord, in Angles, has one.
 The AR page puts the lesson's figure on a flat sheet over the camera view and lets you stand that sheet up in the room in perspective, so you can lay a circle over a plate or a tangent along a table edge and see the theorem on real things.
-Nothing in the room is detected: you line the sheet up by eye, and it stays where you put it while you step through the lesson's stages.
+Nothing in the room is detected: you line the sheet up by eye, and it stays where you put it.
 On a phone, switch to the camera on the back.
 
 | To… | Do this |
@@ -102,7 +103,6 @@ On a phone, switch to the camera on the back.
 | Set it exactly | Use the Tilt, Turn, Spin and Size sliders in "Place the sheet". |
 | Match the camera's perspective | The Lens slider is the camera's field of view: lower for a zoomed-in camera, higher for a wide one. |
 | Lay the figure alone over the room | The Sheet slider fades the tinted, ruled backing, down to nothing at 0%; the figure stays as it is. |
-| Go to a stage | Press its number on the card, or `←` / `→`, or the hand poses. |
 | Clear the card off the figure | Press the caret in its corner; it folds to the caret, and the caret opens it again. |
 
 "Face me" stands the sheet square to the screen again, and "Reset" (or `0`) puts it back where it started.
@@ -112,10 +112,10 @@ On a phone, switch to the camera on the back.
 
 While you work through a lesson, you can note a question you want to be able to answer later from memory.
 Press the question pill in the top bar, or `Q`, write the question and press Enter (on a phone, Enter starts a new line and the Save button saves).
-It is saved with the lesson and the step you were on.
+It is saved with the lesson and the idea it showed.
 
 The recall page (linked from the menu, `recall.html`) asks your questions back once they are due.
-Answer each from memory first, writing it down or not, then check: your last answer is there to unfold, and "Check in the lesson" opens the lesson at the step the question came from.
+Answer each from memory first, writing it down or not, then check: your last answer is there to unfold, and "Check in the lesson" opens the lesson the question came from.
 Your question, your answer and Claude's reading go with you, in a sheet beside the lesson where you can keep correcting the answer and noting new questions; "Back to review" picks the review up where you left it.
 Your answer stays in the same box, open to correct, until you have it right.
 Then say how it went: got it right first time, fixed it once corrected, or still struggling.
@@ -300,26 +300,42 @@ The staging workflow uses the same `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUN
 
 ## Lessons
 
-132 lessons in fourteen chapters, read in order.
-Thirteen of the original triangle lessons are standalone pages; the rest are lab lessons with a scrolling column of proof steps and a live formula band.
-Both kinds share the step column, and the standalone pages with live numbers (the triangle inequality, the Pythagorean theorem, congruent and similar triangles, and the four trigonometry pages) show them in the same formula band.
-In a lab lesson, pointing at a symbol in a formula highlights what it stands for in the figure.
+289 lessons in twenty-nine chapters, read in order.
+Thirteen of the original triangle lessons are standalone pages; the rest are lab lessons, each one finished figure beside a statement of its idea and a live formula band.
+Both kinds share the idea column, and the standalone pages with live numbers (the triangle inequality, the Pythagorean theorem, congruent and similar triangles, and the four trigonometry pages) show them in the same formula band.
+In a lab lesson, pointing at a symbol in a formula highlights what it stands for in the figure, and pressing such a number lets you type a new value for it: the figure moves to make it so.
+A lesson that hinges on one number or ratio shows it large beside the figure, where it can be typed into too.
 
 | Chapter | Lessons |
 | --- | --- |
-| Circles (4) | Parts of a Circle · Rolling Out Pi · Area of a Circle · Tangent Circles |
-| Angles (12) | Kinds of Angle · Your Hand, a Protractor · Vertical Angles · Parallels and a Transversal · Angles of a Triangle · The Exterior Angle · Arcs, Sectors, Segments · The Inscribed Angle · The Angle in a Semicircle · Where Two Chords Cross · Two Secants From Outside · Tangent Meets Chord |
-| Triangles (35) | Angles · Equilateral · Isosceles · Scalene · Perimeter · Semiperimeter · Medians · Centroid · Angle Bisectors · The Incircle · The Circumcircle · Altitudes · The Triangle Inequality · The Pythagorean Theorem · Four Triangles in a Square · Too Big, Too Small · Pythagorean Triples · Congruent Triangles · AAS, HL, LL and SA · Base Angles · Chords and the Centre · Similar Triangles · Three Tests for Similarity · Altitude to the Hypotenuse · The Angle Bisector Theorem · Naming the Ratios · Folding the Square · Folding the Equilateral · The Whole Table · Identities from One Triangle · Half Base Times Height · Two Sides and an Angle · Inradius Times Semiperimeter · Spotting a Right Triangle · The Parallel Line Trick |
-| Quadrilaterals (9) | Angles of a Quadrilateral · The Median of a Trapezoid · The Isosceles Trapezoid · Inside a Parallelogram · Area of a Parallelogram · Four Equal Sides · Rectangles and Squares · Diagonals Decide · The Midpoint Parallelogram |
-| Polygons (5) | Counting Diagonals · Interior Angle Sum · Exterior Angle Sum · Apothem and Circumradius · The Regular Hexagon |
+| Circles (6) | Parts of a Circle · Rolling Out Pi · Area of a Circle · The Best Use of a Fence · Tangent Circles · Three Circles in a Huddle |
+| Angles (16) | Kinds of Angle · Degrees and Radians · Your Hand, a Protractor · Complements and Supplements · Vertical Angles · Parallels and a Transversal · Angles of a Triangle · The Exterior Angle · Arcs and Sectors · The Circular Segment · The Inscribed Angle · The Angle in a Semicircle · Where Two Chords Cross · Two Secants From Outside · Tangent Meets Chord · Writing a Proof |
+| Triangles (31) | Angles · Equilateral · Isosceles · Scalene · Perimeter · Semiperimeter · Medians · Centroid · Angle Bisectors · The Incircle · The Circumcircle · Altitudes · The Triangle Inequality · The Pythagorean Theorem · Four Triangles in a Square · Too Big, Too Small · Pythagorean Triples · Congruent Triangles · AAS, HL, LL and SA · Base Angles · Chords and the Centre · Equal Chords, Equal Arcs · Similar Triangles · Three Tests for Similarity · Altitude to the Hypotenuse · The Angle Bisector Theorem · Every Test, One Triangle · Half Base Times Height · Inradius Times Semiperimeter · Spotting a Right Triangle · The Parallel Line Trick |
+| Trigonometry (8) | Naming the Ratios · Folding the Square · Folding the Equilateral · The Whole Table · Identities from One Triangle · From Circle to Waves · Past a Right Angle · Two Sides and an Angle |
+| Quadrilaterals (11) | Angles of a Quadrilateral · The Median of a Trapezoid · Area of a Trapezoid · The Isosceles Trapezoid · Inside a Parallelogram · Area of a Parallelogram · Area From the Diagonals · Four Equal Sides · Rectangles and Squares · Diagonals Decide · The Midpoint Parallelogram |
+| Polygons (7) | Counting Diagonals · Interior Angle Sum · Exterior Angle Sum · Apothem and Circumradius · Area of a Regular Polygon · The Regular Hexagon · The Hexagon's Short Diagonal |
 | Angle Chasing (3) | A Chain of Equal Links · Square Meets Triangle · Trisected Corners |
-| Areas (9) | Scale Factor Squared · The Midpoint Triangle · Same Base, Same Altitude · Six Equal Pieces · Areas Between Diagonals · Octagon From a Square · The Crescent and the Triangle · Four Leaves in a Square · Leaves Between Circles |
-| Coordinates (9) | Two Addresses for a Point · Rise over Run · The Equation of a Line · Parallel and Perpendicular Slopes · The Distance Formula · Midpoints and Fractions of the Way · The Equation of a Circle · Where a Line Meets a Circle · The Centroid by Coordinates |
-| Linear Equations (7) | Keep It Balanced · What Makes It Linear · Substitution · Elimination · Rate Times Time · The Average Speed Trap · Working Together |
-| Quadratic Equations (7) | Why Squares Appear · Roots From Factors · Completing the Square · The Quadratic Formula · Squaring Adds Answers · Hidden Quadratics · Beyond Quadratics |
-| Power of a Point (6) | Crossing Chords · Tangent and Secant · Two Equal Tangents · The Power of a Point · Tangents to the Incircle · Four Sides Round a Circle |
-| Three Dimensions (11) | Lines and Planes · Slicing a Sphere · Inside a Cube · The Diagonal of a Box · The Painted Cube · Unrolling a Can · Pyramids · Unrolling a Cone · Volume of a Tetrahedron · Volume of an Octahedron · The Five Regular Solids |
-| Transformations (8) | Slide by an Arrow · Turn About a Point · Flip Over a Mirror · Through a Point · Stretch and Squeeze · Grow From a Centre · What Survives? · Symmetries of a Polygon |
+| Areas (11) | Scale Factor Squared · The Midpoint Triangle · Same Base, Same Altitude · Six Equal Pieces · Areas Between Diagonals · A Diagonal Through a Midpoint · Octagon From a Square · The Area of a Ring · The Crescent and the Triangle · Four Leaves in a Square · Leaves Between Circles |
+| Coordinates (10) | Two Addresses for a Point · Rise over Run · The Equation of a Line · Parallel and Perpendicular Slopes · The Distance Formula · Midpoints and Fractions of the Way · The Equation of a Circle · A Circle's General Form · Where a Line Meets a Circle · The Centroid by Coordinates |
+| Exponents & Logarithms (12) | Counting Factors · Dividing Powers · Zero and Negative Powers · Powers of Powers · Powers of Products · Roots as Powers · Simplifying Square Roots · Rationalizing Denominators · Conjugates · Logarithms · Logs of Products · Changing the Base |
+| Complex Numbers (8) | The Square Root of −1 · Powers of i · Square Roots of Negatives · Adding on the Plane · Multiplying Complex Numbers · The Conjugate · Dividing Complex Numbers · Square Roots of Complex Numbers |
+| Linear Equations (8) | Keep It Balanced · No Answer, or Every Answer · What Makes It Linear · Substitution · Elimination · Rate Times Time · The Average Speed Trap · Working Together |
+| Proportions (8) | Direct Variation · Inverse Variation · Working with Proportions · Dividing in a Ratio · Conversion Factors · Square Units · Percent · Percent Changes Multiply |
+| Using the Integers (12) | Division with Remainder · Primes and Factorization · The Sieve · Factor Trees · Common Factors and Multiples · Euclid's Algorithm · Number Bases · Converting Between Bases · Clock Arithmetic · Sums and Products on a Clock · Powers in Cycles · Divisibility Tricks |
+| Special Factorizations (8) | Squaring a Sum · Squaring a Difference · Difference of Squares · Odd Numbers Make Squares · Sums and Differences of Cubes · Completing the Rectangle · Sums and Products · Power Sums |
+| What Numbers Really Are (7) | Closing the Gaps · Lowest Terms · The Mediant · Repeating Decimals · Decimals That Stop · The Square Root of 2 · Closing In on √2 |
+| Quadratic Equations (8) | Why Squares Appear · Roots From Factors · Completing the Square · The Quadratic Formula · Squaring Adds Answers · Hidden Quadratics · Beyond Quadratics · Fewer Crossings Than the Degree |
+| Sequences and Series (12) | Arithmetic Series · Geometric Series · Infinite Geometric Series · Sums That Settle · Repeating Decimals as Series · Σ Notation · Splitting a Σ · The Sum of the Squares · Sequences by Rule · Following a Cobweb · The Fibonacci Numbers · Sequences and Means |
+| Functions (11) | Inputs and Outputs · Composition · Graphs and the Vertical Line Test · Domain and Range · Even and Odd Functions · Even Part Plus Odd Part · Absolute Value and Pieces · Functions in Pieces · The Floor Function · The Fractional Part · Transforming a Graph |
+| Learning to Count (10) | The Multiplication Principle · Counting Divisors · Divisors in Pairs · Permutations and Factorials · Standing Together · Overcounting and Choosing · Rows with Repeats · Counting What You Don't Want · Pascal's Triangle · The Binomial Theorem |
+| Statistics and Probability (9) | Mean, Median and Mode · Equally Likely Outcomes · Multiplying Probabilities · Drawing Without Replacing · Casework · Weighing Cases · Odds and Probability · Expected Value · Expectations Add |
+| Inequalities (8) | Linear Inequalities · Quadratic Inequalities · Absolute Value Inequalities · The Trivial Inequality · Two Squares and Twice the Product · The Least Value of a Quadratic · Arithmetic and Geometric Means · Largest Product for a Fixed Sum |
+| Prove It (8) | Proof in Words · Infinitely Many Primes · Converses and Contrapositives · If and Only If · Induction · The Pigeonhole Principle · Choosing the Holes · Convincing but Wrong |
+| Operations and Relations (6) | Operations as Tables · Closure · Commutative and Associative · Identities and Inverses · Relations as Arrows · Equivalence Classes |
+| Sets (6) | Sets and Membership · Union, Intersection, Complement · De Morgan's Laws · Counting with Two Circles · Three Circles · Subsets |
+| Power of a Point (7) | Crossing Chords · Tangent and Secant · Two Equal Tangents · The Power of a Point · Tangents to the Incircle · The Inradius of a Right Triangle · Four Sides Round a Circle |
+| Three Dimensions (21) | Lines and Planes · Perpendicular to a Plane · The Distance to a Plane · Skew Lines · Slicing a Sphere · Inside a Cube · A Triangle in a Cube · Wrapping and Filling a Cube · The Diagonal of a Box · The Painted Cube · Unrolling a Can · Base Times Height · The Ant on the Can · Pyramids · The Slant Height · Unrolling a Cone · Volume of a Cone · Volume of a Tetrahedron · Volume of an Octahedron · The Five Regular Solids · Euler's Formula |
+| Transformations (10) | Slide by an Arrow · Turn About a Point · Lines Stay Lines · Flip Over a Mirror · Through a Point · Stretch and Squeeze · Grow From a Centre · What Survives? · Symmetries of a Polygon · Proof by Turning |
 | Potpourri (7) | The Shortest Detour · A Belt on Two Wheels · Incentre Meets Arc Midpoint · The Area of a Lens · Folding a Corner · Viviani's Theorem · Crossed Ladders |
 
 ## Layout
@@ -356,14 +372,17 @@ The menu (`src/index.ts`) and the pager (`src/pager.ts`) both render from that o
 
 ### Adding a lab lesson
 
-1. Create `src/lab/lessons/<slug>.ts`, default-exporting `lesson((s) => ({ steps, likes, uses, draw, readout }))`.
+1. Create `src/lab/lessons/<slug>.ts`, default-exporting `lesson((s) => ({ idea, likes, uses, draw, readout, key }))`; `key` is optional.
 2. Add an entry with `lab: true` to the chapter's file in `src/chapters/`.
 
 That is all: the menu card, the pager links and the page appear on their own, and `npm test` exercises the new lesson automatically.
-`src/lab/lessons/triangle-angle-sum.ts` is a good model for a stepped proof, and `src/lab/lessons/box-diagonal.ts` for a 3D figure with sliders.
+`src/lab/lessons/exterior-angle.ts` is a good model for a finished proof figure with a key number, and `src/lab/lessons/box-diagonal.ts` for a 3D figure with sliders.
 
-Every lesson says what it is for (`uses`: concrete real-world applications, with small worked numbers where they help), under the step column's first tab, which a lesson opens on; and, after its steps, what its idea is like (`likes`: an everyday activity whose structure matches it, saying which part is which).
-Names, angles, variables and numbers in the step text and formulas lead to the figure on their own: pointing at `AB` draws a line to segment AB, as long as the figure labels its points A and B.
+A lesson illustrates one idea with a finished figure: `draw` draws everything the idea needs, its justification included, at once, and the idea's text states it plainly rather than setting the reader a problem.
+A second idea is a second lesson.
+
+Every lesson says what it is for (`uses`: concrete real-world applications, with small worked numbers where they help), under the idea column's first tab, which a lesson opens on; and, after its idea, what it is like (`likes`: an everyday activity whose structure matches it, saying which part is which).
+Names, angles, variables and numbers in the idea and formulas lead to the figure on their own: pointing at `AB` draws a line to segment AB, as long as the figure labels its points A and B.
 Pointing at a term also lights the feature it names on the figure, each kind its own way: a point, a segment, a midpoint and its equal halves, an angle's wedge, a polygon, or an area written `[ABC]`.
 Where that is not enough, a lesson can mark a symbol in its formulas with `term(id, tex)` and pass the same `term: id` to the figure marks it stands for, so pointing at it also highlights those marks.
 A mark lights its own shape; add `feature: "area"` (or `"point"`, `"midpoint"`, `"circle"`) where it stands for another kind of feature, such as a shaded region meant as its area.
@@ -426,12 +445,11 @@ These pictures are separate from the reader's own background photo (`src/backdro
 
 1. Add an entry (without `lab`) to a chapter file in `src/chapters/`.
 2. Create `<slug>.html` next to `index.html`, loading `src/<slug>.ts` and then `src/page.ts`, with a `#stage` rule that fills the box `page.ts` publishes as `--stage-left`, `--stage-top`, `--stage-width` and `--stage-height` (copy one of the existing pages).
-3. Write its numbered directions in `src/directions.ts`.
+3. State its idea in `src/directions.ts`.
    Say what its idea is like and what it is for in its entry in `src/asides.ts`.
 4. Register the slug in `vite.config.ts`.
 
 A standalone lesson with live numbers calls `formulaBand()` from `src/chrome.ts` once at start-up and passes it fresh rows each frame; its rows are best built in `src/readouts.ts`, where they can be tested.
-A lesson that changes with the steps reads `currentStep()` from the same module, as `src/pythagoras.ts` does.
 
 ## A note on sources
 

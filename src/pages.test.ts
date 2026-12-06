@@ -2,7 +2,7 @@
 // its canvas's box, and a canvas only fills the window when its stylesheet
 // says so: insets alone leave it at the 300x150 default, which jsdom cannot
 // show because it does no layout. Each also carries the chrome page.ts builds,
-// with written directions for its step column, and its asides after them.
+// with its idea, stated whole, for its idea column, and its asides after it.
 
 import { describe, expect, it } from "vitest";
 import { asides } from "./asides.ts";
@@ -39,19 +39,19 @@ describe("standalone pages", () => {
   });
 
   it.each(slugs)("%s runs its lesson before the page chrome", (slug) => {
-    // chrome.ts: page.ts reads whether the lesson asked for a formula band.
+    // chrome.ts: page.ts reads whether the lesson asked for a formula band or a key number.
     const scripts = [...(pages[`../${slug}.html`] ?? "").matchAll(/<script[^>]*src="([^"]+)"/g)].map((m) => m[1]);
     expect(scripts.at(-1)).toBe("/src/page.ts");
     expect(scripts.length).toBeGreaterThan(1);
   });
 
-  it.each(slugs)("%s has directions that typeset", (slug) => {
-    const steps = directions[slug] ?? [];
-    expect(steps.length).toBeGreaterThan(0);
-    for (const step of steps) {
-      expect(step.title).not.toBe("");
-      richHtml(step.text, true, linkTex);
-    }
+  it.each(slugs)("%s states its idea whole, in text that typesets", (slug) => {
+    const idea = directions[slug];
+    expect(idea).toBeDefined();
+    expect(idea.title.trim()).not.toBe("");
+    expect(idea.title).not.toContain("$");
+    expect(idea.text.trim()).not.toBe("");
+    richHtml(idea.text, true, linkTex);
   });
 
   it.each(slugs)("%s says what its idea is like and what it is for", (slug) => {
@@ -68,20 +68,7 @@ describe("standalone pages", () => {
     for (const { title, tags } of uses) expect(tagFaults(tags), title).toEqual([]);
   });
 
-  it("brings in the Pythagoras proof at the step that scrubs it", () => {
-    // pythagoras.ts PROOF_STEP.
-    expect(directions.pythagoras[2].title).toBe("Scrub the proof");
-  });
-
-  it("gives congruence an intro and then one step per test, which a phone shows alone", () => {
-    // congruence.ts shown(): step n > 0 shows cell n − 1.
-    const steps = directions.congruence;
-    expect(steps).toHaveLength(5);
-    expect(steps.slice(1, 4).map((s) => s.title.split(":")[0])).toEqual(["SSS", "SAS", "ASA"]);
-    expect(steps[4].title).toContain("SSA");
-  });
-
-  it("has directions and asides only for standalone lessons", () => {
+  it("has ideas and asides only for standalone lessons", () => {
     expect(Object.keys(directions).sort()).toEqual([...slugs].sort());
     expect(Object.keys(asides).sort()).toEqual([...slugs].sort());
   });

@@ -1,28 +1,22 @@
-// The semiperimeter of a triangle, defined by walking half of it: a knob
-// starts at A and is dragged round the edge to a gold mark halfway round,
-// where it catches. The distance walked is the semiperimeter, s = p / 2.
+// The semiperimeter of a triangle: half the distance round its edge. The
+// edge from A to the gold mark halfway round is lit, the rest of the way
+// back to A is the other, equal half, and the key number is s = p / 2.
 
 import { C as COLOR } from "../draw.ts";
 import { fmt } from "../geo.ts";
 import { edgeAt, perimeterOf, walkedPath } from "../kit/triangle-parts.ts";
-import { CAPTION_AT, edgeWalker, labelSides, stageTriangle } from "../kit/triangle-stage.ts";
-import { lesson } from "../scene.ts";
+import { CAPTION_AT, labelSides, stageTriangle } from "../kit/triangle-stage.ts";
+import { lesson, term } from "../scene.ts";
 import heronPlotImage from "../../images/heron-plot.svg";
 
-const HALF = 0.5;
-
 export default lesson((s) => {
-  s.terms("Term", ["semiperimeter"]);
   const t = stageTriangle(s);
-  const walk = edgeWalker(s, t, [HALF]);
 
   return {
-    steps: [
-      {
-        title: "Walk halfway round",
-        text: "Drag the knob from $A$ along the edge until it catches on the gold mark, halfway round. The distance walked is the semiperimeter, $s$: half of the perimeter, $s = \\frac{a + b + c}{2}$. Drag the corners and the mark moves to stay halfway.",
-      },
-    ],
+    idea: {
+      title: "The semiperimeter",
+      text: "The semiperimeter $s$ is half of the perimeter, $s = \\frac{a + b + c}{2}$. The lit edge runs from $A$ halfway round the triangle, to the gold mark; the dim edge from there back to $A$ is the other half, just as long. However the corners move, the mark stays halfway round.",
+    },
 
     likes: [
       {
@@ -45,24 +39,22 @@ export default lesson((s) => {
     ],
 
     draw(g) {
-      walk.follow();
       const corners = t.corners();
       const p = perimeterOf(corners);
-      const there = walk.walked() === HALF;
       g.polygon(corners, { color: COLOR.dim, width: 2.5, fill: "rgba(255, 255, 255, 0.04)" });
-      g.path(walkedPath(corners, Math.min(walk.walked(), HALF) * p), { color: g.accent, width: 5 });
+      g.path(walkedPath(corners, p / 2), { color: g.accent, width: 5, term: "semi" });
       labelSides(g, corners, (name, length) => `${name} = ${fmt(length, 2)}`);
-      g.point(edgeAt(corners, HALF * p), { color: COLOR.gold, r: there ? 9 : 6, label: "halfway" });
+      g.point(edgeAt(corners, p / 2), { color: COLOR.gold, r: 8, label: "halfway" });
       g.label(CAPTION_AT, "Semiperimeter: half the distance round, s = (a + b + c) / 2.", { size: 16 });
     },
 
     readout() {
+      return [{ label: "Perimeter", tex: `p = a + b + c = ${fmt(perimeterOf(t.corners()), 2)}` }];
+    },
+
+    key() {
       const p = perimeterOf(t.corners());
-      const there = walk.walked() === HALF;
-      return [
-        { label: "Walked so far", tex: `${fmt(walk.walked() * p, 2)}` },
-        { label: "Semiperimeter", tex: `s = \\frac{a + b + c}{2} = \\frac{${fmt(p, 2)}}{2} = ${fmt(p / 2, 2)}`, tone: there ? "good" : "dim" },
-      ];
+      return { label: "Semiperimeter", tex: `s = \\frac{p}{2} = ${term("semi", fmt(p / 2, 2))}` };
     },
   };
 });

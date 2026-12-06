@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360">
+  <rect width="640" height="360" fill="#131a23"/>
+  <g fill="#f3ead8"><circle cx="560" cy="60" r="3"/><circle cx="420" cy="40" r="2"/><circle cx="600" cy="150" r="2"/><circle cx="400" cy="320" r="2"/></g>
+  <circle cx="200" cy="190" r="150" fill="#e8913a" stroke="#0b0f14" stroke-width="6"/>
+  <circle cx="500" cy="190" r="16" fill="#5fb0e8" stroke="#0b0f14" stroke-width="4"/>
+  <path d="M492 184 Q500 178 506 186 Q500 196 494 192 Z" fill="#5fbf72"/>
+  <path d="M56 190 H344 M478 190 H522" fill="none" stroke="#f2c14e" stroke-width="4" stroke-dasharray="10 8" stroke-linejoin="round" stroke-linecap="round"/>
+  <g font-family="system-ui, sans-serif" font-weight="700" font-size="30" text-anchor="middle">
+    <text x="200" y="170" fill="#131a23">10⁹ m</text><text x="500" y="156" fill="#f3ead8">10⁷ m</text>
+    <text x="480" y="300" font-size="26" fill="#f2c14e">10⁹ ÷ 10⁷ = 10²</text>
+  </g>
+</svg>

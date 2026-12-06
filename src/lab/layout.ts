@@ -5,14 +5,16 @@
 //
 // There are two arrangements.
 //
-//   wide     The step column runs down the right, the formula band along the
-//            bottom, and the figure sits between them under the top bar.
+//   wide     The idea column runs down the right, the formula band along the
+//            bottom, and the figure sits between them under the top bar,
+//            with the lesson's key number, if it has one, in a strip down its
+//            left.
 //   stacked  A phone held upright: the top bar takes two rows (pager, then
-//            title), and the formula band and the steps are stacked along the
-//            bottom at full width. The steps show one at a time (steps.ts),
-//            in as little height as their tallest step needs, or as tall as
-//            the reader has dragged them (sheet.ts), and the figure gets
-//            everything else.
+//            title), and the formula band and the idea column are stacked
+//            along the bottom at full width, the column in as little height
+//            as the idea needs (idea.ts), or as tall as the reader has dragged
+//            it (sheet.ts). The key number takes a strip over the figure, and
+//            the figure gets everything else.
 //
 // The top bar itself is laid out in CSS (nav.css), which keys its stacked
 // rows off the `data-layout` attribute arrange.ts sets on <html>; the
@@ -39,17 +41,19 @@ export interface LayoutInput {
   formulas: boolean;
   /** Whether the lesson has a row of controls under the top bar (lab lessons only). */
   controls: boolean;
+  /** Whether the lesson shows a key number beside its figure. */
+  key?: boolean;
   /**
-   * Height the stacked step list needs for its tallest step (steps.ts
-   * `pagedHeight`), 0 before it has been measured, or Infinity for as
-   * much as the layout allows.
+   * Height the stacked idea column needs (idea.ts `naturalHeight`), 0
+   * before it has been measured, or Infinity for as much as the layout
+   * allows.
    */
-  steps: number;
+  column: number;
   /**
-   * Height the reader dragged the stacked steps to (sheet.ts), or null for
-   * the height `steps` asks. Kept within `ChromeLayout.stepsRange`.
+   * Height the reader dragged the stacked column to (sheet.ts), or null for
+   * the height `column` asks. Kept within `ChromeLayout.columnRange`.
    */
-  chosenSteps?: number | null;
+  chosenColumn?: number | null;
 }
 
 export interface ChromeLayout {
@@ -58,9 +62,11 @@ export interface ChromeLayout {
   compact: boolean;
   /** Gap between the chrome and the window's edges, and between pieces of chrome. */
   edge: number;
-  steps: Box;
-  /** The heights the stacked steps may be dragged between; null when wide. */
-  stepsRange: { min: number; max: number } | null;
+  column: Box;
+  /** The heights the stacked column may be dragged between; null when wide. */
+  columnRange: { min: number; max: number } | null;
+  /** The lesson's key number, or null when it has none. */
+  key: Box | null;
   /** The formula band, or null while it is not shown. */
   formulas: Box | null;
   /** Where the row of lesson controls starts and how wide it may run; its height is its own. */
@@ -96,8 +102,11 @@ const FORMULA_BAND_HEIGHT = { regular: 116, compact: 88 } as const;
 /** What a standalone lesson keeps clear at the top of its canvas (each lesson's TOP_MARGIN). */
 const LESSON_TOP_MARGIN = 64;
 
+/** The key number's strip: its width beside the figure when wide, its height over it when stacked. */
+const KEY = { width: 200, height: 64 } as const;
+
 const WIDE = {
-  /** Top of the step column, just under the pager row. */
+  /** Top of the idea column, just under the pager row. */
   columnTop: 60,
   /** Bottom of the top bar and the lab's controls row (lab.css #controls). */
   top: 104,
@@ -110,17 +119,17 @@ const STACKED = {
   bar: 76,
   /** Height of the lab's controls row under it, gap included (lab.css #controls). */
   controls: 44,
-  /** The steps never shrink below this, so the pager row and a few lines show. */
-  minSteps: 96,
-  /** Nor, unless dragged taller, more than this share of the window; a longer step scrolls. */
-  maxStepsShare: 0.34,
-  /** However tall the steps are dragged, the figure keeps this much height. */
+  /** The column never shrinks below this, so a few lines show. */
+  minColumn: 96,
+  /** Nor, unless dragged taller, more than this share of the window; a longer idea scrolls. */
+  maxColumnShare: 0.34,
+  /** However tall the column is dragged, the figure keeps this much height. */
   minFigure: 120,
 } as const;
 
 const PANEL_WIDTH = { min: 250, max: 340, share: 0.25 } as const;
 
-/** How wide the step column is in a wide window this many CSS pixels across. */
+/** How wide the idea column is in a wide window this many CSS pixels across. */
 function panelWidth(windowWidth: number): number {
   const { min, max, share } = PANEL_WIDTH;
   return Math.round(Math.min(max, Math.max(min, windowWidth * share)));
@@ -128,12 +137,12 @@ function panelWidth(windowWidth: number): number {
 
 export function layoutChrome(input: LayoutInput): ChromeLayout {
   // A phone on its side is narrow too, but stacking there would leave the
-  // figure a sliver between the bar and the steps; it gets the column instead.
+  // figure a sliver between the bar and the column; it gets the column instead.
   const upright = input.height >= input.width;
   return input.width < STACK_BELOW_WIDTH && upright ? stacked(input) : wide(input);
 }
 
-function wide({ width, height, rail, formulas }: LayoutInput): ChromeLayout {
+function wide({ width, height, rail, formulas, key = false }: LayoutInput): ChromeLayout {
   const compact = height < COMPACT_BELOW_HEIGHT;
   const edge = compact ? EDGE.compact : EDGE.regular;
   const bandHeight = compact ? FORMULA_BAND_HEIGHT.compact : FORMULA_BAND_HEIGHT.regular;
@@ -142,50 +151,58 @@ function wide({ width, height, rail, formulas }: LayoutInput): ChromeLayout {
   const floor = (band?.y ?? height) - edge;
 
   const panel = panelWidth(width);
-  const steps = box(width - edge - panel, WIDE.columnTop, panel, floor - WIDE.columnTop);
-  const right = steps.x - edge;
+  const column = box(width - edge - panel, WIDE.columnTop, panel, floor - WIDE.columnTop);
+  const right = column.x - edge;
+  const left = edge + rail;
+  const keyBox = key ? box(left, WIDE.top, KEY.width, floor - WIDE.top) : null;
   return {
     mode: "wide",
     compact,
     edge,
-    steps,
-    stepsRange: null,
+    column,
+    columnRange: null,
+    key: keyBox,
     formulas: band,
-    controls: { x: edge + rail, y: WIDE.columnTop, width: right - edge - rail },
+    controls: { x: left, y: WIDE.columnTop, width: right - left },
     railBottom: band ? height - floor : null,
-    figure: span(edge + rail, WIDE.top, right, floor),
+    figure: span(keyBox ? keyBox.x + keyBox.width + edge : left, WIDE.top, right, floor),
     // Without a band the canvas runs to the bottom of the window, as it
-    // always has: altitudes.ts writes its scroll hint along that edge.
-    canvas: span(rail, WIDE.bar - LESSON_TOP_MARGIN, right, band ? floor : height),
+    // always has: altitudes.ts writes its scroll hint along that edge. A
+    // key number takes its strip off the canvas's left.
+    canvas: span(keyBox ? keyBox.x + keyBox.width : rail, WIDE.bar - LESSON_TOP_MARGIN, right, band ? floor : height),
   };
 }
 
-function stacked({ width, height, formulas, controls, steps: wanted, chosenSteps = null }: LayoutInput): ChromeLayout {
+function stacked({ width, height, formulas, controls, key = false, column: wanted, chosenColumn = null }: LayoutInput): ChromeLayout {
   const edge = EDGE.compact;
   const bandHeight = FORMULA_BAND_HEIGHT.compact;
   const top = STACKED.bar + (controls ? STACKED.controls : 0);
   const inner = width - 2 * edge;
+  const keyBox = key ? box(edge, top, inner, KEY.height) : null;
+  const figureTop = keyBox ? keyBox.y + keyBox.height : top;
 
-  // Dragged up, the steps stop where the figure would get too small to use.
-  const above = top + STACKED.minFigure + edge + (formulas ? bandHeight + edge : 0);
-  const range = { min: STACKED.minSteps, max: Math.max(STACKED.minSteps, height - edge - above) };
-  const asked = chosenSteps ?? Math.min(height * STACKED.maxStepsShare, wanted);
-  const stepsHeight = Math.round(Math.min(range.max, Math.max(range.min, asked)));
-  const steps = box(edge, height - edge - stepsHeight, inner, stepsHeight);
-  const band = formulas ? box(edge, steps.y - edge - bandHeight, inner, bandHeight) : null;
-  const floor = (band ?? steps).y - edge;
+  // Dragged up, the column stops where the figure would get too small to use.
+  const above = figureTop + STACKED.minFigure + edge + (formulas ? bandHeight + edge : 0);
+  const range = { min: STACKED.minColumn, max: Math.max(STACKED.minColumn, height - edge - above) };
+  const asked = chosenColumn ?? Math.min(height * STACKED.maxColumnShare, wanted);
+  const columnHeight = Math.round(Math.min(range.max, Math.max(range.min, asked)));
+  const column = box(edge, height - edge - columnHeight, inner, columnHeight);
+  const band = formulas ? box(edge, column.y - edge - bandHeight, inner, bandHeight) : null;
+  const floor = (band ?? column).y - edge;
   return {
     mode: "stacked",
     compact: true,
     edge,
-    steps,
-    stepsRange: range,
+    column,
+    columnRange: range,
+    key: keyBox,
     formulas: band,
     controls: { x: edge, y: STACKED.bar, width: inner },
     // Floating over everything, the rail may run the window's full height.
     railBottom: edge,
-    figure: span(edge, top, width - edge, floor),
-    canvas: span(0, STACKED.bar - LESSON_TOP_MARGIN, width, floor),
+    figure: span(edge, figureTop, width - edge, floor),
+    // A key number takes its strip off the canvas's top.
+    canvas: span(0, (keyBox ? figureTop : STACKED.bar) - LESSON_TOP_MARGIN, width, floor),
   };
 }
 

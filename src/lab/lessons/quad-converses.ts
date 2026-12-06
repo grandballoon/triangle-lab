@@ -3,12 +3,13 @@
 // point and pulled in or out. Three switches impose "bisect each other",
 // "perpendicular" and "equal"; whatever freedom is left shows which shape the
 // conditions really force — and that perpendicular diagonals alone do not make
-// a rhombus, though they do still give the area ½·d₁·d₂.
+// a rhombus, though they do still give the area ½·d₁·d₂. The finished figure
+// shades the triangles that prove whichever shape the diagonals now make.
 
 import { C, tint } from "../draw.ts";
 import { angleOf, clamp, dist, fmt, len, polar, polygonArea, sub, toDeg, toRad, vec, wrapAngle, type Vec } from "../geo.ts";
 import { eq, same } from "../kit/quadrilaterals.ts";
-import { lesson, type Handle, type Readout } from "../scene.ts";
+import { lesson, type Handle, type Idea, type Readout } from "../scene.ts";
 import kiteSailImage from "../../images/kite-sail.svg";
 import stringCrossBedImage from "../../images/string-cross-bed.svg";
 
@@ -29,6 +30,19 @@ interface Kind {
   name: string;
   color: string;
 }
+
+const FORCED = "The two diagonals decide the shape: whether they bisect each other, cross at right angles and are equal is all it takes.";
+
+/** Why diagonals like these force the shape named `kind`, said of the shaded triangles. */
+const WHY: Record<string, string> = {
+  parallelogram: "Diagonals that bisect each other make a parallelogram. The green triangles $APB$ and $CPD$ have $PA = PC$, $PB = PD$ and equal vertical angles at $P$, so they are congruent (SAS), giving $\\angle PAB = \\angle PCD$ and $AB \\parallel CD$; in the same way $BC \\parallel DA$.",
+  rhombus: "Diagonals that bisect each other at right angles make a rhombus. The four pink triangles round $P$ are right triangles with legs $PA = PC$ and $PB = PD$, so they are congruent and their hypotenuses, the four sides, are equal.",
+  rectangle: "Equal diagonals that bisect each other make a rectangle. Then $PA = PB = PC = PD$, so the four blue triangles round $P$ are isosceles, and each corner is one base angle from each of two neighbouring triangles: the four corners are equal, $90^\\circ$ each.",
+  square: "Equal diagonals that bisect each other at right angles make a square: the four triangles round $P$ are congruent isosceles right triangles, so the sides are equal, as in a rhombus, and the corners are right angles, as in a rectangle.",
+  kite: "A diagonal that is the perpendicular bisector of the other makes a kite, but not a rhombus: the sides pair up only next to each other. The diagonals still cross at right angles, so the shaded triangles $ABC$ and $ADC$ stand on $AC$ with heights $PB$ and $PD$, and the area is $\\tfrac12 AC\\,(PB + PD) = \\tfrac12 d_1 d_2$.",
+  perpendicular: "Perpendicular diagonals alone do not make a rhombus, nor even a kite, with $P$ off centre. Still, the shaded triangles $ABC$ and $ADC$ stand on $AC$ with heights $PB$ and $PD$, so the area is $\\tfrac12 AC\\,(PB + PD) = \\tfrac12 d_1 d_2$.",
+  quadrilateral: "Diagonals that neither bisect each other nor cross at right angles force nothing special: any quadrilateral can have them.",
+};
 
 export default lesson((s) => {
   const bisect = s.toggle("Bisect each other");
@@ -152,28 +166,13 @@ export default lesson((s) => {
   };
 
   return {
-    steps: [
-      {
-        title: "Build it from the diagonals",
-        text: "Drag the ends of the two diagonals: swing them about $P$, pull them longer or shorter. Then turn on one or more of the three conditions and wiggle whatever still moves — the name shows which shape those conditions force.",
-      },
-      {
-        title: "Bisecting gives a parallelogram",
-        text: "Switch on only “Bisect each other”. Triangles $APB$ and $CPD$ have $PA = PC$, $PB = PD$ and equal vertical angles at $P$, so they are congruent (SAS). Then $\\angle PAB = \\angle PCD$, so $AB \\parallel CD$; likewise $BC \\parallel DA$.",
-      },
-      {
-        title: "Add perpendicular: a rhombus",
-        text: "Now add “Perpendicular”. The four triangles around $P$ are right triangles with legs $PA = PC$ and $PB = PD$, so all four are congruent (LL) and their hypotenuses — the four sides — are equal.",
-      },
-      {
-        title: "Or add equal: a rectangle",
-        text: "Swap “Perpendicular” for “Equal lengths”. Now $PA = PB = PC = PD$: four isosceles triangles. Each corner is one base angle from each of two neighbouring triangles, which makes all four corners equal — $90^\\circ$ each. All three switches together: a square.",
-      },
-      {
-        title: "Perpendicular alone is not enough",
-        text: "Leave only “Perpendicular” on and pull one end so $P$ is off-centre: no rhombus. Still, triangles $ABC$ and $ADC$ stand on the base $AC$ with heights $PB$ and $PD$, so the area is $\\tfrac12 AC\\,(PB + PD) = \\tfrac12 d_1 d_2$.",
-      },
-    ],
+    idea: (): Idea => {
+      settle();
+      const m = measure();
+      const kind = classify(m).name;
+      const why = WHY[kind === "quadrilateral" && m.right ? "perpendicular" : kind];
+      return { title: "What the diagonals force", subtitle: `Now: a ${kind}`, text: `${FORCED} ${why}` };
+    },
 
     likes: [
       {
@@ -209,41 +208,33 @@ export default lesson((s) => {
       },
     ],
 
-    draw(g, f) {
+    draw(g) {
       settle();
       const m = measure();
       const { A, B, Cc, D } = m;
       const kind = classify(m);
       const quad: Vec[] = [A, B, Cc, D];
-      const only = (n: number): number => (f.step === n ? f.at(n) : 0);
 
       g.polygon(quad, { fill: tint(kind.color, 0.1), stroke: null });
 
-      // Each step shades the triangles its argument is about, once its condition holds.
-      if (only(1) > 0 && m.bisecting) {
-        g.polygon([A, P, B], { fill: tint(C.green, 0.3), stroke: null, alpha: only(1) });
-        g.polygon([Cc, P, D], { fill: tint(C.green, 0.3), stroke: null, alpha: only(1) });
-      }
-      if (only(2) > 0 && m.bisecting && m.right) {
-        quad.forEach((p, i) => {
-          g.polygon([p, P, quad[(i + 1) % 4]], {
-            fill: tint(C.pink, i % 2 ? 0.16 : 0.32),
-            stroke: null,
-            alpha: only(2),
-          });
-        });
-      }
-      if (only(3) > 0 && m.bisecting && m.equalLong) {
+      // Shade the triangles that show why the diagonals force this shape.
+      if (m.bisecting && m.equalLong) {
         quad.forEach((p, i) => {
           const q = quad[(i + 1) % 4];
-          g.polygon([p, P, q], { fill: tint(C.blue, i % 2 ? 0.14 : 0.28), stroke: null, alpha: only(3) });
-          g.angle(P, p, q, { color: C.blue, r: 26, alpha: only(3) });
-          g.angle(P, q, p, { color: C.blue, r: 26, alpha: only(3) });
+          g.polygon([p, P, q], { fill: tint(m.right ? C.gold : C.blue, i % 2 ? 0.14 : 0.28), stroke: null });
+          g.angle(P, p, q, { color: C.blue, r: 26 });
+          g.angle(P, q, p, { color: C.blue, r: 26 });
         });
-      }
-      if (only(4) > 0 && m.right) {
-        g.polygon([A, B, Cc], { fill: tint(D2, 0.28), stroke: null, alpha: only(4) });
-        g.polygon([A, D, Cc], { fill: tint(D2, 0.14), stroke: null, alpha: only(4) });
+      } else if (m.bisecting && m.right) {
+        quad.forEach((p, i) => {
+          g.polygon([p, P, quad[(i + 1) % 4]], { fill: tint(C.pink, i % 2 ? 0.16 : 0.32), stroke: null });
+        });
+      } else if (m.bisecting) {
+        g.polygon([A, P, B], { fill: tint(C.green, 0.3), stroke: null });
+        g.polygon([Cc, P, D], { fill: tint(C.green, 0.3), stroke: null });
+      } else if (m.right) {
+        g.polygon([A, B, Cc], { fill: tint(D2, 0.28), stroke: null });
+        g.polygon([A, D, Cc], { fill: tint(D2, 0.14), stroke: null });
       }
 
       g.polygon(quad, { color: kind.color, width: 4 });

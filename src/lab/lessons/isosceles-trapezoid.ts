@@ -1,7 +1,8 @@
 // An isosceles trapezoid three ways: equal legs, equal base angles and equal
 // diagonals all arrive together. Sliding the top base shows the three
-// comparisons flip at the same moment; the proof drops the two altitudes and
-// reads the equalities off two pairs of congruent right triangles.
+// comparisons flip at the same moment. The finished figure drops the two
+// altitudes, so the equalities can be read off two pairs of right triangles
+// that are congruent exactly when the top base is centred.
 
 import { C, tint } from "../draw.ts";
 import { angleAt, clamp, dist, fmt, toDeg, vec } from "../geo.ts";
@@ -15,7 +16,7 @@ const TOP_MIN = -0.4;
 const TOP_MAX = 3.4;
 const RIGHT = 7.2;
 // Each altitude lands at least this far inside the bottom base, so the right
-// triangles of the proof never collapse.
+// triangles never collapse.
 const OVERHANG = 0.8;
 const MIN_TOP = 1.2;
 // How close to symmetric the top base must be before it clicks into place.
@@ -31,31 +32,17 @@ export default lesson((s) => {
   const Cc = s.point(6, BASE_Y, { label: "C" });
   const A = s.point(-2.2, 2.4, { label: "A" });
   const B = s.point(4.2, 2.4, { label: "B" });
-  // From the first proof step on, the legs are held equal: B mirrors A.
-  let isosceles = false;
-
   Cc.constrain = (p) => vec(clamp(p.x, Math.max(B.x, -A.x) + OVERHANG, RIGHT), BASE_Y);
   // A and B share the top base, so lifting either one lifts the other with it.
   A.constrain = (p) => {
-    const x = clamp(p.x, -Cc.x + OVERHANG, isosceles ? -MIN_TOP / 2 : B.x - MIN_TOP);
+    const x = clamp(p.x, -Cc.x + OVERHANG, B.x - MIN_TOP);
     B.y = clamp(p.y, TOP_MIN, TOP_MAX);
-    if (isosceles) B.x = -x;
-    return vec(x, B.y);
+    return vec(Math.abs(x + B.x) < SNAP && -B.x <= B.x - MIN_TOP ? -B.x : x, B.y);
   };
   B.constrain = (p) => {
     A.y = clamp(p.y, TOP_MIN, TOP_MAX);
-    if (isosceles) return vec(-A.x, A.y);
     const x = clamp(p.x, A.x + MIN_TOP, Cc.x - OVERHANG);
     return vec(Math.abs(x + A.x) < SNAP && -A.x >= A.x + MIN_TOP ? -A.x : x, A.y);
-  };
-
-  const settle = (step: number): void => {
-    isosceles = step > 0;
-    B.enabled = !isosceles;
-    if (isosceles) {
-      A.x = Math.min(A.x, -MIN_TOP / 2);
-      B.x = -A.x;
-    }
   };
 
   const measure = () => {
@@ -72,28 +59,10 @@ export default lesson((s) => {
   };
 
   return {
-    steps: [
-      {
-        title: "Three things that happen together",
-        text: "Slide $A$ or $B$ along the top base and compare the legs, the base angles and the diagonals in the panel. Bring the top base to the middle until it clicks: all three pairs become equal at once.",
-      },
-      {
-        title: "Equal legs, two altitudes",
-        text: "Now keep the legs equal: $AD = BC$. Drop altitudes $AX$ and $BY$ to the bottom base. They span the same pair of parallel lines, so $AX = BY$.",
-      },
-      {
-        title: "Hypotenuse and leg",
-        text: "Right triangles $AXD$ and $BYC$ have equal hypotenuses and one pair of equal legs, so they are congruent (HL). Hence $DX = YC$ and $\\angle D = \\angle C$ — and their supplements $\\angle A$ and $\\angle B$ match too.",
-      },
-      {
-        title: "The diagonals",
-        text: "In right triangles $AXC$ and $BYD$: $AX = BY$, and $XC = XY + YC = XY + DX = DY$. Two legs match, so the triangles are congruent (LL) and their hypotenuses agree: $AC = BD$.",
-      },
-      {
-        title: "And back again",
-        text: "Run it in reverse. Equal diagonals make $AXC \\cong BYD$ by HL, so $XC = DY$, then $DX = YC$, then $AXD \\cong BYC$ by LL: equal legs. Equal base angles give $AXD \\cong BYC$ directly.",
-      },
-    ],
+    idea: {
+      title: "Legs, base angles and diagonals",
+      text: "Equal legs, equal base angles and equal diagonals come together in a trapezoid: any one of them brings the other two, and with the top base off centre all three fail at once. The green altitudes $AX$ and $BY$ span the same parallels, so $AX = BY$. With equal legs the gold right triangles $AXD$ and $BYC$ are congruent (HL), giving $DX = YC$ and $\\angle D = \\angle C$; then $XC = DY$, so the blue right triangles $AXC$ and $BYD$ are congruent (LL) and $AC = BD$. The same triangles, read the other way, turn equal diagonals or equal base angles back into equal legs.",
+    },
 
     likes: [
       {
@@ -109,7 +78,7 @@ export default lesson((s) => {
     uses: [
       {
         title: "Checking a tapered frame by its diagonals",
-        text: "A builder setting out an isosceles trapezoid, such as a tapered window frame or raised bed, measures the two diagonals. The last step says this is enough: if the bases are parallel and the diagonals agree, the legs are equal and the base angles match, so the frame is symmetric without a protractor in sight.",
+        text: "A builder setting out an isosceles trapezoid, such as a tapered window frame or raised bed, measures the two diagonals. Reading the right triangles backwards says this is enough: if the bases are parallel and the diagonals agree, the legs are equal and the base angles match, so the frame is symmetric without a protractor in sight.",
         tags: ["carpentry", "building", "trade-tricks"],
         image: {
           src: taperedWindowDiagonalsImage,
@@ -129,8 +98,7 @@ export default lesson((s) => {
       },
     ],
 
-    draw(g, f) {
-      settle(f.step);
+    draw(g) {
       const m = measure();
       const { D, X, Y } = m;
       const equal = same(m.legs[0], m.legs[1]);
@@ -139,49 +107,40 @@ export default lesson((s) => {
       g.chevrons(A, B, 1, { color: C.dim });
       g.chevrons(D, Cc, 1, { color: C.dim });
 
-      if (f.at(2) > 0) {
-        const a = f.at(2) * (1 - 0.8 * f.at(3));
-        g.polygon([A, X, D], { fill: tint(LEG, 0.22), stroke: null, alpha: a });
-        g.polygon([B, Y, Cc], { fill: tint(LEG, 0.22), stroke: null, alpha: a });
-        g.ticks(D, X, 2, { color: C.ink, alpha: f.at(2) });
-        g.ticks(Y, Cc, 2, { color: C.ink, alpha: f.at(2) });
-      }
-      if (f.at(3) > 0) {
-        g.polygon([A, X, Cc], { fill: tint(DIAGONAL, 0.16), stroke: null, alpha: f.at(3) });
-        g.polygon([B, Y, D], { fill: tint(DIAGONAL, 0.16), stroke: null, alpha: f.at(3) });
-      }
+      g.polygon([A, X, Cc], { fill: tint(DIAGONAL, 0.1), stroke: null });
+      g.polygon([B, Y, D], { fill: tint(DIAGONAL, 0.1), stroke: null });
+      g.polygon([A, X, D], { fill: tint(LEG, 0.22), stroke: null });
+      g.polygon([B, Y, Cc], { fill: tint(LEG, 0.22), stroke: null });
 
-      g.segment(A, Cc, { color: DIAGONAL, width: f.step >= 3 ? 3.5 : 2 });
-      g.segment(B, D, { color: DIAGONAL, width: f.step >= 3 ? 3.5 : 2 });
+      g.segment(A, Cc, { color: DIAGONAL, width: 3 });
+      g.segment(B, D, { color: DIAGONAL, width: 3 });
       g.segment(A, D, { color: LEG, width: 4 });
       g.segment(B, Cc, { color: LEG, width: 4 });
       if (equal) {
         g.ticks(A, D, 1, { color: LEG });
         g.ticks(B, Cc, 1, { color: LEG });
+        g.ticks(D, X, 2, { color: C.ink });
+        g.ticks(Y, Cc, 2, { color: C.ink });
       }
-      g.angle(Cc, D, A, { color: ANGLE, fill: true, r: 30, label: f.step === 0 });
-      g.angle(B, Cc, D, { color: ANGLE, fill: true, r: 30, label: f.step === 0 });
+      g.angle(Cc, D, A, { color: ANGLE, fill: true, r: 30, label: true });
+      g.angle(B, Cc, D, { color: ANGLE, fill: true, r: 30, label: true });
 
-      if (f.at(1) > 0) {
-        const a = f.at(1);
-        g.segment(A, X, { color: ALTITUDE, width: 2.5, dash: [6, 5], alpha: a });
-        g.segment(B, Y, { color: ALTITUDE, width: 2.5, dash: [6, 5], alpha: a });
-        g.ticks(A, X, 3, { color: ALTITUDE, alpha: a });
-        g.ticks(B, Y, 3, { color: ALTITUDE, alpha: a });
-        g.angle(A, X, D, { color: ALTITUDE, r: 14, width: 2, alpha: a });
-        g.angle(B, Y, Cc, { color: ALTITUDE, r: 14, width: 2, alpha: a });
-        g.point(X, { color: ALTITUDE, alpha: a });
-        g.label(X, "X", { color: ALTITUDE, dy: -18, alpha: a });
-        g.point(Y, { color: ALTITUDE, alpha: a });
-        g.label(Y, "Y", { color: ALTITUDE, dy: -18, alpha: a });
-      }
+      g.segment(A, X, { color: ALTITUDE, width: 2.5, dash: [6, 5] });
+      g.segment(B, Y, { color: ALTITUDE, width: 2.5, dash: [6, 5] });
+      g.ticks(A, X, 3, { color: ALTITUDE });
+      g.ticks(B, Y, 3, { color: ALTITUDE });
+      g.angle(A, X, D, { color: ALTITUDE, r: 14, width: 2 });
+      g.angle(B, Y, Cc, { color: ALTITUDE, r: 14, width: 2 });
+      g.point(X, { color: ALTITUDE });
+      g.label(X, "X", { color: ALTITUDE, dy: -18 });
+      g.point(Y, { color: ALTITUDE });
+      g.label(Y, "Y", { color: ALTITUDE, dy: -18 });
 
       g.point(D, { color: g.accent });
       g.label(D, "D", { color: g.accent, dx: -16, dy: 14, bold: true });
     },
 
-    readout(f) {
-      settle(f.step);
+    readout() {
       const m = measure();
       const compare = (label: string, left: string, right: string, values: number[], unit = "") => {
         const equal = same(values[0], values[1]);

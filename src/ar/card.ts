@@ -1,37 +1,25 @@
-// The AR page's step card: which stage of the figure is on the sheet, what it
-// says, and the lesson's live formulas, with a button for each stage and for
-// the one before and after. It folds to a caret, so it leaves the figure clear.
-// It only shows; the page owns the current step.
+// The AR page's idea card: the lesson's idea, stated whole, and its live
+// formulas. It folds to a caret, so it leaves the figure clear.
 
 import { richHtml, texHtml } from "../lab/math.ts";
-import type { Readout, Step } from "../lab/scene.ts";
+import type { Idea, Readout } from "../lab/scene.ts";
 
 export interface CardElements {
   root: HTMLElement;
   toggle: HTMLButtonElement;
   body: HTMLElement;
-  count: HTMLElement;
   title: HTMLElement;
   text: HTMLElement;
-  stages: HTMLElement;
   readouts: HTMLElement;
-  prev: HTMLButtonElement;
-  next: HTMLButtonElement;
 }
 
-export class StepCard {
-  private steps: readonly Step[] = [];
-  private shownStep = -1;
+export class IdeaCard {
   /** Typeset formulas by their source, since most do not change frame to frame. */
   private readonly typeset = new Map<string, string>();
   private shownRows = "";
+  private shownIdea = "";
 
-  constructor(
-    private readonly el: CardElements,
-    private readonly go: (step: number) => void,
-  ) {
-    el.prev.addEventListener("click", () => this.go(this.shownStep - 1));
-    el.next.addEventListener("click", () => this.go(this.shownStep + 1));
+  constructor(private readonly el: CardElements) {
     el.toggle.addEventListener("click", () => this.setOpen(el.body.hidden));
     this.setOpen(true);
   }
@@ -40,36 +28,16 @@ export class StepCard {
     this.el.body.hidden = !open;
     this.el.root.classList.toggle("folded", !open);
     this.el.toggle.setAttribute("aria-expanded", String(open));
-    this.el.toggle.setAttribute("aria-label", open ? "Hide the stage's text" : "Show the stage's text");
+    this.el.toggle.setAttribute("aria-label", open ? "Hide the idea" : "Show the idea");
   }
 
-  show(steps: readonly Step[]): void {
-    this.steps = steps;
-    this.shownStep = -1;
-    this.el.stages.replaceChildren(
-      ...steps.map((step, i) => {
-        const b = document.createElement("button");
-        b.type = "button";
-        b.className = "chip stage";
-        b.textContent = String(i + 1);
-        b.title = step.title;
-        b.setAttribute("aria-label", `Stage ${i + 1}: ${step.title}`);
-        b.addEventListener("click", () => this.go(i));
-        return b;
-      }),
-    );
-  }
-
-  mark(step: number): void {
-    if (step === this.shownStep) return;
-    this.shownStep = step;
-    const s = this.steps[step];
-    this.el.count.textContent = `Stage ${step + 1} of ${this.steps.length}`;
-    this.el.title.textContent = s.title;
-    this.el.text.innerHTML = richHtml(s.text);
-    this.el.prev.disabled = step === 0;
-    this.el.next.disabled = step === this.steps.length - 1;
-    [...this.el.stages.children].forEach((b, i) => b.setAttribute("aria-pressed", String(i === step)));
+  /** Show `idea`, typesetting it only when it changed. */
+  show(idea: Idea): void {
+    const key = `${idea.title}\n${idea.text}`;
+    if (key === this.shownIdea) return;
+    this.shownIdea = key;
+    this.el.title.textContent = idea.title;
+    this.el.text.innerHTML = richHtml(idea.text);
   }
 
   readouts(rows: readonly Readout[]): void {

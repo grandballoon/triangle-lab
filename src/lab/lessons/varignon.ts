@@ -2,14 +2,16 @@
 // appears. Each of its sides is a midsegment of a triangle cut off by a
 // diagonal, so it is parallel to that diagonal and half as long. Perpendicular
 // diagonals therefore make it a rectangle, and its area is always half the
-// quadrilateral's.
+// quadrilateral's. The finished figure draws both diagonals beside the sides
+// of EFGH that copy them, and tints the four corners cut away.
 
 import { C, tint } from "../draw.ts";
 import { angleAt, centroid, dist, fmt, lineLine, mid, perp, polygonArea, project, add, sub, toDeg, type Vec } from "../geo.ts";
 import { freeQuad, GLASS, isConvexQuad, same } from "../kit/quadrilaterals.ts";
-import { lesson } from "../scene.ts";
+import { lesson, term } from "../scene.ts";
 import boardDiamondImage from "../../images/board-diamond.svg";
 import meshCellCentreImage from "../../images/mesh-cell-centre.svg";
+import quiltSquareInSquareImage from "../../images/quilt-square-in-square.svg";
 
 const AC = C.gold;
 const BD = C.blue;
@@ -28,7 +30,7 @@ export default lesson((s) => {
     ],
     {
       labels: ["A", "B", "C", "D"],
-      // Convex, so that the four corner triangles of the area step lie inside.
+      // Convex, so that the four corner triangles cut away lie inside.
       ok: isConvexQuad,
       // The spot on the perpendicular from the opposite corner to the other diagonal.
       snap: (i, p) => {
@@ -49,28 +51,10 @@ export default lesson((s) => {
   };
 
   return {
-    steps: [
-      {
-        title: "Join the midpoints",
-        text: "$E$, $F$, $G$, $H$ are the midpoints of the sides. Drag the corners into any convex quadrilateral you like, however lopsided, and watch the inner figure: its opposite sides stay parallel and equal.",
-      },
-      {
-        title: "A midsegment",
-        text: "Draw diagonal $AC$. In triangle $ABC$, $EF$ joins the midpoints of two sides, so it is parallel to the third side and half as long: $EF \\parallel AC$ and $EF = \\tfrac12 AC$.",
-      },
-      {
-        title: "And another",
-        text: "Triangle $ACD$ gives the same for $HG$: parallel to $AC$ and half of it. So $EF$ and $HG$ are parallel and equal, which makes $EFGH$ a parallelogram.",
-      },
-      {
-        title: "The other diagonal",
-        text: "Likewise $FG$ and $EH$ are parallel to $BD$ and half of it. The sides of $EFGH$ run along the two diagonals' directions, so its angle at $E$ equals the angle between them. Make the diagonals perpendicular: a rectangle.",
-      },
-      {
-        title: "Half the area",
-        text: "Triangle $EBF$ is a half-scale copy of $ABC$: a quarter of its area. With $HDG$ and $ACD$, the gold corners total $\\tfrac14[ABCD]$; so do the blue ones, using $BD$. Half is cut away, and half remains.",
-      },
-    ],
+    idea: {
+      title: "The midpoint parallelogram",
+      text: "Join the midpoints $E$, $F$, $G$, $H$ of the sides of any quadrilateral, however lopsided, and they make a parallelogram with half its area. In triangle $ABC$ the midsegment $EF$ is parallel to $AC$ and half as long, and in triangle $ACD$ so is $HG$; likewise $FG$ and $EH$ are half-length copies of $BD$. So the opposite sides of $EFGH$ are parallel and equal, and its angle at $E$ is the angle between the diagonals: perpendicular diagonals make it a rectangle. Each tinted corner is a half-scale copy of a triangle cut off by a diagonal, a quarter of its area, so the gold corners are a quarter of $ABCD$, the blue ones another quarter, and half is left.",
+    },
 
     likes: [
       {
@@ -80,6 +64,10 @@ export default lesson((s) => {
       {
         title: "Trimming the corners of a pastry",
         text: "Roll out any four-sided sheet of pastry, then trim its four corners by cutting straight between the middles of neighbouring sides. The trimmings at $B$ and $D$ are half-scale copies of triangles $ABC$ and $ACD$, each with a quarter of its area, so together they are a quarter of the sheet; the trimmings at $A$ and $C$ are another quarter. The scraps and the piece you keep weigh the same.",
+      },
+      {
+        title: "Folding napkin corners to the middle",
+        text: "Fold all four corners of a square napkin into the centre and you get a smaller square standing on its point, with its corners at the middles of the old sides. Each fold lays a corner triangle exactly over an inside one, so the new square is two layers thick and has half the napkin's area.",
       },
     ],
 
@@ -104,52 +92,45 @@ export default lesson((s) => {
           alt: "A rectangular wooden board with a lighter diamond marked out by joining the midpoints of its sides, the darker corner offcuts around it.",
         },
       },
+      {
+        title: "Square in a square",
+        text: "Quilters call the midpoint figure of a square a square-in-a-square block: a square set on its point inside a bigger one, its corners at the middles of the sides. The four corner triangles are cut as isosceles right triangles, and together they take up exactly half the block.",
+        tags: ["fiber-arts"],
+        image: {
+          src: quiltSquareInSquareImage,
+          caption: "A square-in-a-square quilt block: the four corner triangles are isosceles right triangles, and together they make up exactly half the block.",
+          alt: "A quilt block with four coloured corner triangles around a square set on its point, its corners at the middles of the sides, each half-side marked equal.",
+        },
+      },
     ],
 
-    draw(g, f) {
+    draw(g) {
       const { E, F, G, H, X, right } = measure();
       const inner = [E, F, G, H];
 
-      g.polygon(Q, { fill: GLASS, color: C.dim, width: 2.5 });
+      g.polygon(Q, { fill: GLASS, color: C.dim, width: 2.5, term: "outer" });
+      g.polygon([E, B, F], { fill: tint(AC, 0.3), stroke: null });
+      g.polygon([H, D, G], { fill: tint(AC, 0.3), stroke: null });
+      g.polygon([H, A, E], { fill: tint(BD, 0.3), stroke: null });
+      g.polygon([F, Cc, G], { fill: tint(BD, 0.3), stroke: null });
 
-      if (f.at(4) > 0) {
-        const a = f.at(4);
-        g.polygon([E, B, F], { fill: tint(AC, 0.3), stroke: null, alpha: a });
-        g.polygon([H, D, G], { fill: tint(AC, 0.3), stroke: null, alpha: a });
-        g.polygon([H, A, E], { fill: tint(BD, 0.3), stroke: null, alpha: a });
-        g.polygon([F, Cc, G], { fill: tint(BD, 0.3), stroke: null, alpha: a });
-      }
-      const halves = f.at(1) * (1 - f.at(3));
-      if (halves > 0) {
-        g.polygon([A, B, Cc], { fill: tint(AC, 0.1), stroke: null, alpha: halves });
-        if (f.at(2) > 0) g.polygon([A, Cc, D], { fill: tint(AC, 0.1), stroke: null, alpha: f.at(2) * halves });
-      }
+      g.polygon(inner, { fill: tint(g.accent, 0.14), color: g.accent, width: 3.5, term: "inner" });
 
-      g.polygon(inner, { fill: tint(g.accent, 0.14), color: g.accent, width: 3.5 });
-
-      if (f.at(1) > 0) {
-        const a = f.at(1);
-        g.segment(A, Cc, { color: AC, width: 2.5, dash: [8, 6], alpha: a });
-        g.chevrons(A, Cc, 1, { color: AC, alpha: a });
-        g.segment(E, F, { color: AC, width: 4.5, alpha: a });
-        g.chevrons(E, F, 1, { color: AC, alpha: a });
+      g.segment(A, Cc, { color: AC, width: 2.5, dash: [8, 6] });
+      g.chevrons(A, Cc, 1, { color: AC });
+      g.segment(B, D, { color: BD, width: 2.5, dash: [8, 6] });
+      g.chevrons(B, D, 2, { color: BD });
+      for (const [p, q] of [[E, F], [H, G]] as const) {
+        g.segment(p, q, { color: AC, width: 4.5 });
+        g.chevrons(p, q, 1, { color: AC });
       }
-      if (f.at(2) > 0) {
-        g.segment(H, G, { color: AC, width: 4.5, alpha: f.at(2) });
-        g.chevrons(H, G, 1, { color: AC, alpha: f.at(2) });
+      for (const [p, q] of [[F, G], [E, H]] as const) {
+        g.segment(p, q, { color: BD, width: 4.5 });
+        g.chevrons(p, q, 2, { color: BD });
       }
-      if (f.at(3) > 0) {
-        const a = f.at(3);
-        g.segment(B, D, { color: BD, width: 2.5, dash: [8, 6], alpha: a });
-        g.chevrons(B, D, 2, { color: BD, alpha: a });
-        for (const [p, q] of [[F, G], [E, H]] as const) {
-          g.segment(p, q, { color: BD, width: 4.5, alpha: a });
-          g.chevrons(p, q, 2, { color: BD, alpha: a });
-        }
-        // EF runs along XC and EH along XD, so these two angles are equal.
-        g.angle(Cc, X, D, { color: TURN, fill: true, r: 22, label: !right, alpha: a });
-        g.angle(F, E, H, { color: TURN, fill: true, r: 22, label: !right, alpha: a });
-      }
+      // EF runs along XC and EH along XD, so these two angles are equal.
+      g.angle(Cc, X, D, { color: TURN, fill: true, r: 22, label: !right });
+      g.angle(F, E, H, { color: TURN, fill: true, r: 22, label: !right });
 
       const sides: [Vec, Vec, Vec][] = [[A, E, B], [B, F, Cc], [Cc, G, D], [D, H, A]];
       sides.forEach(([p, m, q], i) => {
@@ -164,13 +145,11 @@ export default lesson((s) => {
         g.label(p, name, { color: g.accent, dx: (out.x / l) * 17, dy: (out.y / l) * 17, bold: true });
       }
 
-      if (right && f.step === 3) g.label({ x: 0, y: 4.6 }, "rectangle", { color: TURN, size: 20, bold: true });
+      if (right) g.label({ x: 0, y: 4.6 }, "rectangle", { color: TURN, size: 20, bold: true });
     },
 
     readout() {
       const { E, F, G, H, crossing, right } = measure();
-      const outer = polygonArea(Q);
-      const innerArea = polygonArea([E, F, G, H]);
       return [
         {
           label: "Along AC",
@@ -188,13 +167,16 @@ export default lesson((s) => {
           tone: right ? "good" : "plain",
         },
         { label: "Inner figure", tex: right ? "\\text{rectangle}" : "\\text{parallelogram}", tone: right ? "good" : "plain" },
-        { label: "Areas", tex: `[ABCD] = ${fmt(outer)},\\quad [EFGH] = ${fmt(innerArea)}` },
-        {
-          label: "Ratio",
-          tex: `\\frac{[EFGH]}{[ABCD]} = ${fmt(outer > 1e-9 ? innerArea / outer : 0, 3)}`,
-          tone: "good",
-        },
       ];
+    },
+
+    key() {
+      const { E, F, G, H } = measure();
+      return {
+        label: "Midpoint parallelogram over the whole",
+        tex: `\\frac{[EFGH]}{[ABCD]} = \\frac{${term("inner", fmt(polygonArea([E, F, G, H])))}}{${term("outer", fmt(polygonArea(Q)))}} = \\tfrac12`,
+        tone: "good",
+      };
     },
   };
 });

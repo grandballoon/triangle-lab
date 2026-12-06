@@ -1,7 +1,8 @@
 // Constraints · One — The Triangle Inequality.
 //
-// Three triangles. Click any side to select it: the side lights up, both of its
-// endpoints grow knobs, and a dotted circle appears around each end — the
+// Three triangles, one side always selected (the first triangle's, at
+// first; click another side to select it instead): the side is lit, both of
+// its endpoints carry knobs, and a dotted circle runs around each end — the
 // locus that end can travel while the side keeps its length. Grab a knob and
 // the side rotates rigidly about its other endpoint, the third side
 // stretching or shrinking after it. Two small red dots on the active circle
@@ -110,7 +111,7 @@ let H = 0;
 const showFormulas = formulaBand();
 
 // The one selected side, page-wide; the panel reads from it.
-let sel: { li: number; side: number } | null = null;
+let sel: { li: number; side: number } = { li: 0, side: 0 };
 // A live drag: which end of the selected side is being swung.
 let drag: { li: number; side: number; movEnd: 0 | 1; snapped: boolean } | null = null;
 
@@ -207,7 +208,7 @@ canvas.addEventListener("pointerdown", (e) => {
   const p = pointer(e);
 
   // A knob on the selected side gets first claim on the pointer.
-  if (sel) {
+  {
     const { li, side } = sel;
     const knobs = [0, 1].map((end) => toScreen(lessons[li], lessons[li].verts[(side + end) % 3]));
     const end = nearest(p, knobs, grabRadius(e.pointerType, GRAB_RADIUS));
@@ -220,8 +221,8 @@ canvas.addEventListener("pointerdown", (e) => {
     }
   }
 
-  // Otherwise (re)select whichever side sits under the pointer; empty space
-  // clears the selection.
+  // Otherwise select whichever side sits under the pointer; empty space
+  // leaves the selection as it is.
   let best: { li: number; side: number } | null = null;
   let bestD = grabRadius(e.pointerType, PICK_RADIUS);
   lessons.forEach((l, li) => {
@@ -233,7 +234,7 @@ canvas.addEventListener("pointerdown", (e) => {
       }
     }
   });
-  sel = best;
+  if (best) sel = best;
 });
 
 canvas.addEventListener("pointermove", (e) => {
@@ -295,12 +296,12 @@ function render(): void {
 function renderLesson(l: Lesson, li: number): void {
   const v = l.verts;
   const s = v.map((p) => toScreen(l, p));
-  const selectedHere = sel !== null && sel.li === li;
+  const selectedHere = sel.li === li;
   const draggingHere = drag !== null && drag.li === li;
   const slack = minSlack(l);
 
   // The dotted circles — the heart of the visualization — go under the body.
-  if (selectedHere && sel) drawCircles(l, sel.side, draggingHere ? drag : null);
+  if (selectedHere) drawCircles(l, sel.side, draggingHere ? drag : null);
 
   drawBody(s);
 
@@ -311,7 +312,7 @@ function renderLesson(l: Lesson, li: number): void {
   for (let k = 0; k < 3; k++) {
     const a = s[k];
     const b = s[(k + 1) % 3];
-    if (selectedHere && sel && k === sel.side) {
+    if (selectedHere && k === sel.side) {
       strokeSegment(a, b, ACCENT, 4);
     } else if (k === changingEdge) {
       strokeSegment(a, b, CHANGING, 4);
@@ -323,7 +324,7 @@ function renderLesson(l: Lesson, li: number): void {
   drawSideLabels(l, s, selectedHere ? sel : null, changingEdge);
   drawVertexLabels(s);
 
-  if (selectedHere && sel) {
+  if (selectedHere) {
     for (const end of [0, 1] as const) {
       const idx = (sel.side + end) % 3;
       const active = draggingHere && drag !== null && drag.movEnd === end;
@@ -483,7 +484,6 @@ function flattenTint(slack: number): string {
 /** The selected triangle's side lengths for the formula band. Edges (c, a, b)
  *  run 0, 1, 2 round the triangle. */
 function readouts(): Readout[] {
-  if (!sel) return inequalityReadouts(null);
   const l = lessons[sel.li];
   return inequalityReadouts({ name: l.name, a: edgeLen(l, 1), b: edgeLen(l, 2), c: edgeLen(l, 0) });
 }

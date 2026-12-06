@@ -1,14 +1,13 @@
-// The vocabulary of a circle, one part at a time. Each step names one part,
-// lights it on a circle of its own, and defines it under the figure; the row
-// of names above the figure goes to a part's step. Only the points a part is
-// made from are on show for it: A sets the radius, P and Q ride the circle
-// where two points of it are needed, and V where the inscribed angle needs a
-// third.
+// The vocabulary of a circle, one part at a time. The row of names above the
+// figure picks a part, which is lit on a circle of its own and defined in the
+// idea and under the figure. Only the points a part is made from are on show
+// for it: A sets the radius, P and Q ride the circle where two points of it
+// are needed, and V where the inscribed angle needs a third.
 
 import { C, tint } from "../draw.ts";
 import { add, angleAt, angleOf, dist, fmt, inRing, onCircle, perp, polar, sub, TAU, toDeg, vec, wrapAngle } from "../geo.ts";
 import { arcPoints, onCircleClearOf } from "../kit/circles.ts";
-import { lesson, term, type Handle, type Readout } from "../scene.ts";
+import { lesson, term, type Handle, type Idea, type Readout } from "../scene.ts";
 import beltTwoWheelsImage from "../../images/belt-two-wheels.svg";
 import pizzaSliceSectorImage from "../../images/pizza-slice-sector.svg";
 import stringFlowerBedImage from "../../images/string-flower-bed.svg";
@@ -51,6 +50,58 @@ const CAPTION: Record<Part, string> = {
   "inscribed angle": "Inscribed angle: an angle with its vertex on the circle, between two chords.",
 };
 
+/** What each part is, said of the figure that lights it. */
+const IDEAS: Record<Part, Idea> = {
+  radius: {
+    title: "Radius",
+    text: "Every point of a circle is the same distance from its centre $O$, and that distance is the radius $r$: here the segment $OA$. However big the circle, one radius sets its whole size.",
+  },
+  diameter: {
+    title: "Diameter",
+    text: "A diameter is a chord through the centre $O$. It is two radii laid end to end, so it is always $2r$ long, and it is the longest chord the circle has.",
+  },
+  circumference: {
+    title: "Circumference",
+    text: "The circumference is the distance all the way round the circle. It is always $\\pi$ times the diameter, so $C = \\pi d = 2\\pi r$.",
+  },
+  area: {
+    title: "Area",
+    text: "The area of a circle is the space it encloses, the shaded disc. It grows with the square of the radius: $A = \\pi r^2$.",
+  },
+  chord: {
+    title: "Chord",
+    text: "A chord is a segment joining two points of the circle, here $PQ$. No chord is longer than a diameter, which is the chord through the centre.",
+  },
+  secant: {
+    title: "Secant",
+    text: "A secant is a whole line that cuts through the circle, crossing it at exactly two points, here $P$ and $Q$, and running on past it both ways.",
+  },
+  tangent: {
+    title: "Tangent",
+    text: "A tangent is a line that touches the circle at one point alone, here $P$, without crossing it. It always stands at a right angle to the radius $OP$ drawn to that point.",
+  },
+  arc: {
+    title: "Arc",
+    text: "An arc is a piece of the circle between two of its points. $P$ and $Q$ split the circle into two arcs, the shorter minor arc and the longer major arc, and the two together make the whole $360^\\circ$.",
+  },
+  sector: {
+    title: "Sector",
+    text: "A sector is the slice of a circle between two radii, $OP$ and $OQ$, and the arc they cut off, the way a slice of pizza is cut from the middle.",
+  },
+  segment: {
+    title: "Circular segment",
+    text: "A circular segment is the region between a chord and its arc: the chord $PQ$ trims it off the circle on the side of the minor arc.",
+  },
+  "central angle": {
+    title: "Central angle",
+    text: "A central angle has its vertex at the centre and two radii for its sides, here $\\angle POQ$. It opens onto the minor arc $PQ$, and its measure is that arc's measure.",
+  },
+  "inscribed angle": {
+    title: "Inscribed angle",
+    text: "An inscribed angle has its vertex on the circle itself and two chords for its sides, here $\\angle PVQ$. It opens onto the arc $PQ$ across the circle from $V$.",
+  },
+};
+
 /** The draggable points each part is made from. */
 const POINTS: Record<Part, readonly ("A" | "P" | "Q" | "V")[]> = {
   radius: ["A"],
@@ -81,7 +132,7 @@ export default lesson((s) => {
     color: C.ink,
     constrain: onCircleClearOf(O, radius, () => [angleOf(sub(P, O)), angleOf(sub(Q, O))], MIN_ARC),
   });
-  const part = s.terms("Part", PARTS);
+  const part = s.choice("Part", PARTS);
   const handles: Record<"A" | "P" | "Q" | "V", Handle> = { A, P, Q, V };
 
   /** Bring P, Q and V back onto the circle after A has changed its size, and show only the part's own points. */
@@ -105,56 +156,7 @@ export default lesson((s) => {
 
   return {
     // One a part, in the order of PARTS.
-    steps: [
-      {
-        title: "Radius",
-        text: "Drag $A$ to grow or shrink the circle. Every point of the circle is the same distance from the centre $O$, and that distance is the radius $r$.",
-      },
-      {
-        title: "Diameter",
-        text: "Drag $A$ round the circle. The diameter through it always passes through $O$, and is always $2r$ long.",
-      },
-      {
-        title: "Circumference",
-        text: "Drag $A$ to resize the circle and watch the distance round it change. It is always $\\pi$ times the diameter.",
-      },
-      {
-        title: "Area",
-        text: "Drag $A$ to resize the circle. The space inside it grows with the square of the radius.",
-      },
-      {
-        title: "Chord",
-        text: "Drag $P$ and $Q$ round the circle. The segment joining them is a chord, and it is never longer than a diameter.",
-      },
-      {
-        title: "Secant",
-        text: "Drag $P$ and $Q$. The line through them runs on past the circle both ways, crossing it at exactly those two points.",
-      },
-      {
-        title: "Tangent",
-        text: "Drag $P$ round the circle. The tangent there touches the circle at $P$ alone, and stands at a right angle to the radius $OP$.",
-      },
-      {
-        title: "Arc",
-        text: "Drag $P$ and $Q$. They split the circle into two arcs: the shorter minor arc and the longer major arc.",
-      },
-      {
-        title: "Sector",
-        text: "Drag $P$ and $Q$. The radii to them and the minor arc between them close off a slice of the circle.",
-      },
-      {
-        title: "Circular segment",
-        text: "Drag $P$ and $Q$. The chord between them trims off a region of the circle on the side of the minor arc.",
-      },
-      {
-        title: "Central angle",
-        text: "Drag $P$ and $Q$. The angle $POQ$ has its vertex at the centre, and opens onto the minor arc $PQ$.",
-      },
-      {
-        title: "Inscribed angle",
-        text: "Drag $V$ round the circle, and $P$ and $Q$. The angle $PVQ$ has its vertex on the circle itself, and opens onto the arc $PQ$ across from it.",
-      },
-    ],
+    idea: () => IDEAS[part.value],
 
     likes: [
       {

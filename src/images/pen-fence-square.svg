@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360">
+  <rect width="640" height="360" fill="#131a23"/>
+  <g fill="#3d6b45" stroke-linejoin="round">
+    <path d="M70 140 H280 V210 H70 Z M400 105 H540 V245 H400 Z" stroke="#0b0f14" stroke-width="16"/>
+    <path d="M70 140 H280 V210 H70 Z M400 105 H540 V245 H400 Z" stroke="#d9a066" stroke-width="7"/>
+  </g>
+  <rect x="400" y="105" width="140" height="140" fill="#f2c14e" fill-opacity="0.2" stroke="#f2c14e" stroke-width="4" stroke-dasharray="10 8"/>
+  <g fill="#b07a45" stroke="#0b0f14" stroke-width="4">
+    <rect x="62" y="132" width="16" height="16" rx="3"/><rect x="272" y="132" width="16" height="16" rx="3"/><rect x="62" y="202" width="16" height="16" rx="3"/><rect x="272" y="202" width="16" height="16" rx="3"/>
+    <rect x="392" y="97" width="16" height="16" rx="3"/><rect x="532" y="97" width="16" height="16" rx="3"/><rect x="392" y="237" width="16" height="16" rx="3"/><rect x="532" y="237" width="16" height="16" rx="3"/>
+  </g>
+  <g font-family="system-ui, sans-serif" font-weight="700" text-anchor="middle">
+    <text x="175" y="184" font-size="26" fill="#f3ead8">75 m²</text>
+    <text x="470" y="186" font-size="32" fill="#f2c14e">100 m²</text>
+    <text x="175" y="122" font-size="20" fill="#8fa3b8">15 m</text>
+    <text x="44" y="182" font-size="20" fill="#8fa3b8">5 m</text>
+    <text x="470" y="86" font-size="20" fill="#8fa3b8">10 m</text>
+    <text x="584" y="182" font-size="20" fill="#8fa3b8">10 m</text>
+    <text x="320" y="322" font-size="24" fill="#8fa3b8">both use 40 m of fence</text>
+  </g>
+</svg>

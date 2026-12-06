@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360">
+  <rect width="640" height="360" fill="#131a23"/>
+  <rect y="320" width="640" height="40" fill="#5a4632"/>
+  <rect x="60" y="60" width="240" height="240" fill="#c8714f" stroke="#0b0f14" stroke-width="6" stroke-linejoin="round"/>
+  <path d="M60 100 H300 M60 140 H300 M60 180 H300 M60 220 H300 M60 260 H300 M100 60 V100 M180 60 V100 M260 60 V100 M140 100 V140 M220 100 V140 M100 140 V180 M180 140 V180 M260 140 V180 M140 180 V220 M220 180 V220 M100 220 V260 M180 220 V260 M260 220 V260 M140 260 V300 M220 260 V300" stroke="#0b0f14" stroke-width="3" opacity="0.7"/>
+  <path d="M60 300 L300 60" stroke="#f2c14e" stroke-width="5" stroke-dasharray="12 9" stroke-linecap="round"/>
+  <g fill="#b07a45" stroke="#0b0f14" stroke-width="4"><circle cx="60" cy="300" r="10"/><circle cx="300" cy="60" r="10"/></g>
+  <path transform="translate(-76 -50)" d="M180 196 Q160 176 172 152 Q178 166 186 162 Q182 144 196 132 Q194 156 204 170 Q208 186 180 196 Z" fill="#f2c14e" stroke="#0b0f14" stroke-width="4" stroke-linejoin="round"/>
+  <g font-family="system-ui, sans-serif" font-weight="700" text-anchor="middle">
+    <text x="470" y="132" font-size="24" fill="#8fa3b8">diagonal = side ×</text>
+    <text x="470" y="184" font-size="40" fill="#f2c14e">577/408</text>
+    <text x="470" y="250" font-size="24" fill="#eef4fb">577² − 2 · 408² = 1</text>
+  </g>
+</svg>

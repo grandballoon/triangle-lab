@@ -218,9 +218,30 @@ export const both = (...cs: Constraint[]): Constraint => (p) => cs.reduce((q, c)
 
 // --- Formatting ------------------------------------------------------------
 
+/**
+ * While set, `fmt` prints every number to many places, so a formula can be
+ * read back as the value it stands for (`exactly`).
+ */
+let exact = false;
+
+/**
+ * Run `read` with every number `fmt` prints given to nine places rather than
+ * rounded for show: how the formula band's numbers are measured when the
+ * reader types one in (retarget.ts), without each lesson saying how.
+ */
+export function exactly<T>(read: () => T): T {
+  const was = exact;
+  exact = true;
+  try {
+    return read();
+  } finally {
+    exact = was;
+  }
+}
+
 /** A number for display: fixed decimals, no trailing zeros, no "-0". */
 export function fmt(value: number, digits = 1): string {
-  const s = value.toFixed(digits);
+  const s = value.toFixed(exact ? 9 : digits);
   const trimmed = s.includes(".") ? s.replace(/\.?0+$/, "") : s;
   return trimmed === "-0" ? "0" : trimmed;
 }

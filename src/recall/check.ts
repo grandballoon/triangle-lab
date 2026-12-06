@@ -19,7 +19,7 @@ import { signedOut } from "./sync.ts";
 /** What the page sends to have an answer checked. */
 export interface CheckRequest {
   question: string;
-  /** Where the question was asked: "Triangles · Medians · Step 2: Find the centroid". */
+  /** Where the question was asked: "Triangles · Medians · The centroid". */
   where: string;
   /** The learner's answer, as written; never empty. */
   answer: string;

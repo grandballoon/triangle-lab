@@ -1,12 +1,14 @@
 // Where a line meets a circle. A common point satisfies both equations, so
 // substituting the line into the circle leaves a quadratic in one variable.
 // Its discriminant counts the meeting points — two, one (a tangent) or none —
-// and its roots are their coordinates.
+// and its roots are their coordinates. The finished figure marks each
+// meeting point and its root on the axis, and the key number is the
+// discriminant.
 
 import { C, tint } from "../draw.ts";
 import { both, fmt, inBox, snapToGrid, type Vec } from "../geo.ts";
 import { keepApart, lattice, num, pair, plane, texPoint, texShiftSquared, texSum } from "../kit/coordinates.ts";
-import { lesson, type Readout } from "../scene.ts";
+import { lesson, term, type Readout } from "../scene.ts";
 import droneNoFlyZoneImage from "../../images/drone-no-fly-zone.svg";
 import moonOccultationImage from "../../images/moon-occultation.svg";
 import rayTraceBallImage from "../../images/ray-trace-ball.svg";
@@ -72,28 +74,10 @@ export default lesson((s) => {
   keepApart(A, B, lattice);
 
   return {
-    steps: [
-      {
-        title: "Cross, touch or miss",
-        text: "Drag $A$ and $B$ to move the line, and $O$ to move the circle. Count the points they share. Can you make the line just touch the circle?",
-      },
-      {
-        title: "Substitute the line",
-        text: "A shared point satisfies both equations at once. The line gives $y$ in terms of $x$; put that in place of $y$ in the circle's equation and only $x$ is left. (For a vertical line, $x$ is known and $y$ is left.)",
-      },
-      {
-        title: "A quadratic decides",
-        text: "Multiplied out, it is a quadratic $au^2 + bu + c = 0$. Its discriminant $D = b^2 - 4ac$ counts the solutions: two if $D > 0$, exactly one if $D = 0$ — the line is tangent — and none if $D < 0$.",
-      },
-      {
-        title: "Solve, then go back",
-        text: "The quadratic formula gives the solutions, marked on the axis in line with each meeting point. Put each one back into the line's equation for the other coordinate.",
-      },
-      {
-        title: "Other pairs of curves",
-        text: "Two different lines: eliminating $y$ leaves a linear equation, so they share one point, or none if parallel. Two circles: subtracting their equations cancels the squares and leaves a line, so again $0$, $1$ or $2$ points.",
-      },
-    ],
+    idea: {
+      title: "A line meets a circle",
+      text: "A point the line and the circle share satisfies both equations, so putting the line's $y = mx + n$ into the circle's equation leaves a quadratic in $x$ alone (in $y$ for an upright line). Its discriminant $D = b^2 - 4ac$ counts the gold meeting points: two when $D > 0$, one when $D = 0$ and the line is tangent, none when $D < 0$. The roots are the coordinates marked on the axis in line with each meeting point, and the line's equation gives the other coordinate.",
+    },
 
     likes: [
       {
@@ -138,7 +122,7 @@ export default lesson((s) => {
       },
     ],
 
-    draw(g, f) {
+    draw(g) {
       const found = meet(A, B, O);
       const [first, second] = found.points;
 
@@ -147,13 +131,11 @@ export default lesson((s) => {
       g.line(A, B, { color: C.cyan });
       if (second) g.segment(first, second, { color: MEET, width: 5 });
 
-      if (f.at(3) > 0) {
-        // Each root is the shadow of a meeting point on the unknown's axis.
-        for (const p of found.points) {
-          const shadow = found.unknown === "x" ? { x: p.x, y: 0 } : { x: 0, y: p.y };
-          g.segment(p, shadow, { color: MEET, width: 2, dash: [5, 5], alpha: f.at(3) });
-          g.point(shadow, { color: MEET, r: 5, alpha: f.at(3) });
-        }
+      // Each root is the shadow of a meeting point on the unknown's axis.
+      for (const p of found.points) {
+        const shadow = found.unknown === "x" ? { x: p.x, y: 0 } : { x: 0, y: p.y };
+        g.segment(p, shadow, { color: MEET, width: 2, dash: [5, 5] });
+        g.point(shadow, { color: MEET, r: 5 });
       }
       found.points.forEach((p, i) => {
         g.point(p, { color: MEET, r: 7 });
@@ -162,48 +144,26 @@ export default lesson((s) => {
         g.label(p, pair(p, 2), { color: MEET, size: 13, dx: right ? 14 : -14, dy: 18, align: right ? "left" : "right" });
       });
 
-      const status = f.step >= 2 ? `D ${found.discriminant > 0 ? ">" : found.discriminant < 0 ? "<" : "="} 0: ` : "";
-      g.label({ x: -7.7, y: 4.5 }, status + COUNT[found.points.length], {
+      const D = found.discriminant;
+      g.label({ x: -7.7, y: 4.5 }, `D ${D > 0 ? ">" : D < 0 ? "<" : "="} 0: ${COUNT[found.points.length]}`, {
         color: found.points.length ? MEET : C.dim,
         size: 18,
         bold: true,
         align: "left",
+        term: "D",
       });
       g.label(O, `R = ${num(R)}`, { color: g.accent, dx: -18, dy: -18, align: "right", size: 13 });
     },
 
-    readout(f) {
+    readout() {
       const found = meet(A, B, O);
       const u = found.unknown;
-      const D = found.discriminant;
-      const line: Readout = { label: "Line", tex: found.lineTex };
-      const circle: Readout = {
-        label: "Circle",
-        tex: `${texShiftSquared("x", O.x)} + ${texShiftSquared("y", O.y)} = ${R * R}`,
-      };
-      const substituted: Readout = { label: `Substituted: only ${u} is left`, tex: found.substitutedTex };
-      const quadratic: Readout = {
-        label: `Quadratic in ${u}`,
-        tex: `${texSum([[found.a, `${u}^2`], [found.b, u], [found.c, ""]])} = 0`,
-      };
-      const discriminant: Readout = {
-        label: "Discriminant",
-        tex: `D = (${fmt(found.b, 2)})^2 - 4(${fmt(found.a, 2)})(${fmt(found.c, 2)}) = ${fmt(D, 2)}`,
-        tone: D > 0 ? "plain" : D === 0 ? "good" : "warn",
-      };
-      const count: Readout = {
-        label: "Shared points",
-        tex: `${found.points.length}`,
-        tone: found.points.length ? "plain" : "dim",
-      };
-
-      if (f.step === 0) return [line, circle, count];
-      if (f.step === 1) return [line, circle, substituted];
-      if (f.step === 2) return [substituted, quadratic, discriminant, count];
       const roots = found.points.map((p) => fmt(u === "x" ? p.x : p.y, 2));
-      return [
-        quadratic,
-        discriminant,
+      const rows: Readout[] = [
+        { label: "Line", tex: found.lineTex },
+        { label: "Circle", tex: `${texShiftSquared("x", O.x)} + ${texShiftSquared("y", O.y)} = ${R * R}` },
+        { label: `Substituted: only ${u} is left`, tex: found.substitutedTex },
+        { label: `Quadratic in ${u}`, tex: `${texSum([[found.a, `${u}^2`], [found.b, u], [found.c, ""]])} = 0` },
         found.points.length
           ? { label: "Quadratic formula", tex: `${u} = \\frac{-b \\pm \\sqrt{D}}{2a} = ${roots.join(",\\ ")}` }
           : { label: "Quadratic formula", tex: "\\sqrt{D}\\ \\text{is not real: no solution}", tone: "warn" },
@@ -213,6 +173,17 @@ export default lesson((s) => {
           tone: found.points.length ? "good" : "dim",
         },
       ];
+      return rows;
+    },
+
+    key() {
+      const found = meet(A, B, O);
+      const D = found.discriminant;
+      return {
+        label: `Discriminant: ${COUNT[found.points.length]}`,
+        tex: `D = (${fmt(found.b, 2)})^2 - 4(${fmt(found.a, 2)})(${fmt(found.c, 2)}) = ${term("D", fmt(D, 2))}`,
+        tone: D === 0 ? "good" : D < 0 ? "warn" : "plain",
+      };
     },
   };
 });

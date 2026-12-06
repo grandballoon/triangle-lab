@@ -89,7 +89,7 @@ import {
   placeLabel,
   questionHtml,
   sourceHref,
-  stepLabel,
+  ideaLabel,
   whenLabel,
 } from "./labels.ts";
 import { progress, suggestedGrade, type Session } from "./session.ts";
@@ -450,7 +450,7 @@ function cardItem(card: Card, now: number): HTMLLIElement {
   const tried = card.attempts.length;
   const meta = el("div", "rc-meta");
   meta.append(
-    el("span", "", stepLabel(card)),
+    el("span", "", ideaLabel(card)),
     el("span", card.due <= now ? "rc-due" : "", whenLabel(card.due, now)),
     el("span", "", tried === 0 ? "not yet answered" : `answered ${tried} time${tried === 1 ? "" : "s"}`),
   );

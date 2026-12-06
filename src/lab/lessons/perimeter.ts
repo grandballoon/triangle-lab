@@ -1,29 +1,23 @@
-// The perimeter of a triangle, defined by walking it: a knob starts at A and
-// is dragged round the edge, past B and C and home to A, and the edge it has
-// covered lights up as it goes. Once round, the distance walked is the
-// perimeter, p = a + b + c.
+// The perimeter of a triangle: the distance all the way round its edge. The
+// whole edge is lit, each side labelled with its length, and the key number
+// is their sum, p = a + b + c.
 
-import { C as COLOR } from "../draw.ts";
 import { fmt } from "../geo.ts";
-import { perimeterOf, walkedPath } from "../kit/triangle-parts.ts";
-import { CAPTION_AT, edgeWalker, labelSides, stageTriangle } from "../kit/triangle-stage.ts";
-import { lesson } from "../scene.ts";
+import { perimeterOf } from "../kit/triangle-parts.ts";
+import { CAPTION_AT, labelSides, stageTriangle } from "../kit/triangle-stage.ts";
+import { lesson, term } from "../scene.ts";
 import buntingFlagBindingImage from "../../images/bunting-flag-binding.svg";
 import fencingPlotImage from "../../images/fencing-plot.svg";
 import quiltBindingImage from "../../images/quilt-binding.svg";
 
 export default lesson((s) => {
-  s.terms("Term", ["perimeter"]);
   const t = stageTriangle(s);
-  const walk = edgeWalker(s, t);
 
   return {
-    steps: [
-      {
-        title: "Walk all the way round",
-        text: "Drag the knob from $A$ along the edge, past $B$ and $C$ and back to $A$. The edge you have walked lights up, one side at a time. Once you are home, the distance walked is the perimeter, $p = a + b + c$. Drag the corners to try another triangle.",
-      },
-    ],
+    idea: {
+      title: "The perimeter",
+      text: "The perimeter of a triangle is the distance all the way round its edge: from $A$ to $B$, on to $C$ and back to $A$. The lit edge is that whole walk, so its length is the three sides added together, $p = a + b + c$. However the corners move, the perimeter is the sum of the three labelled sides.",
+    },
 
     likes: [
       {
@@ -66,23 +60,14 @@ export default lesson((s) => {
     ],
 
     draw(g) {
-      walk.follow();
       const corners = t.corners();
-      const home = walk.walked() === 1;
-      g.polygon(corners, { color: COLOR.dim, width: 2.5, fill: "rgba(255, 255, 255, 0.04)" });
-      g.path(walkedPath(corners, walk.walked() * perimeterOf(corners)), { color: g.accent, width: 5 });
-      labelSides(g, corners, (name, length) => `${name} = ${fmt(length, 2)}`, home ? g.accent : COLOR.dim);
+      g.polygon(corners, { color: g.accent, width: 5, fill: "rgba(255, 255, 255, 0.04)", term: "perimeter" });
+      labelSides(g, corners, (name, length) => `${name} = ${fmt(length, 2)}`, g.accent);
       g.label(CAPTION_AT, "Perimeter: the distance all the way round, p = a + b + c.", { size: 16 });
     },
 
-    readout() {
-      const corners = t.corners();
-      const p = perimeterOf(corners);
-      const home = walk.walked() === 1;
-      return [
-        { label: "Walked so far", tex: `${fmt(walk.walked() * p, 2)}` },
-        { label: "Perimeter", tex: `p = a + b + c = ${fmt(p, 2)}`, tone: home ? "good" : "dim" },
-      ];
+    key() {
+      return { label: "Perimeter", tex: `p = a + b + c = ${term("perimeter", fmt(perimeterOf(t.corners()), 2))}` };
     },
   };
 });

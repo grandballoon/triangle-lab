@@ -1,5 +1,5 @@
 // Finding a lesson's copy in source and rewriting it, on small sources
-// written here and on every real lesson: each step, likeness and use a
+// written here and on every real lesson: each idea, likeness and use a
 // learner sees must be found in its file as it reads on screen, so the
 // editor can change it.
 
@@ -9,23 +9,23 @@ import { asides } from "../../asides.ts";
 import asidesSource from "../../asides.ts?raw";
 import { directions } from "../../directions.ts";
 import directionsSource from "../../directions.ts?raw";
-import { Scene, type LessonBuilder } from "../../lab/scene.ts";
+import { ideaOf, Scene, type LessonBuilder } from "../../lab/scene.ts";
 import { lessons } from "../../lessons.ts";
-import type { EntryEdit } from "./wire.ts";
+import { SECTIONS, type EntryEdit } from "./wire.ts";
 import { ASIDES_FILE, DIRECTIONS_FILE, encode, entriesIn, entryName, filesOf, homesOf, lessonOf, listing, rewriteEntry, rewriteFile, type Home } from "./source.ts";
 
 describe("homesOf", () => {
   it("finds a lab lesson's module for all its copy", () => {
     const home = { file: "src/lab/lessons/slope.ts", path: null };
-    expect(homesOf("/lab.html?lesson=slope")).toEqual({ steps: home, likes: home, uses: home });
-    expect(homesOf("/lab.html?lesson=box-diagonal#step-2")?.steps.file).toBe("src/lab/lessons/box-diagonal.ts");
+    expect(homesOf("/lab.html?lesson=slope")).toEqual({ idea: home, likes: home, uses: home });
+    expect(homesOf("/lab.html?lesson=box-diagonal")?.idea.file).toBe("src/lab/lessons/box-diagonal.ts");
     expect(lessonOf("/lab.html?lesson=slope")).toEqual({ slug: "slope", lab: true });
   });
 
   it("finds a standalone page's directions and asides", () => {
     const homes = homesOf("/angles.html")!;
     expect(homes).toEqual({
-      steps: { file: DIRECTIONS_FILE, path: ["directions", "angles"] },
+      idea: { file: DIRECTIONS_FILE, path: ["directions", "angles"] },
       likes: { file: ASIDES_FILE, path: ["asides", "angles", "likes"] },
       uses: { file: ASIDES_FILE, path: ["asides", "angles", "uses"] },
     });
@@ -45,14 +45,14 @@ const LAB: Home = { file: "lesson.ts", path: null };
 const LESSON = `import { lesson } from "../scene.ts";
 const extra = { title: "Kept", text: "From a variable" };
 export default lesson(() => ({
-  // steps: ["not this"]
-  steps: [
+  // idea: { title: "not this" }
+  idea: { title: "The idea", text: "It holds." },
+  likes: [
     { title: "First", text: "Drag $A$." },
     { title: 'Second', text: \`Then \\\\angle\` },
     { title: \`Built \${1}\`, text: "Computed title" },
     extra,
   ],
-  likes: [{ title: "A ramp", text: "It rises." }],
   uses: [],
   draw() {},
 }));
@@ -60,18 +60,18 @@ export default lesson(() => ({
 
 describe("entriesIn", () => {
   it("lists a lab module's sections as written, and which fields are plain literals", () => {
-    expect(listing(entriesIn(LESSON, LAB, "steps"))).toEqual([
+    expect(listing(entriesIn(LESSON, LAB, "idea"))).toEqual([{ title: "The idea", text: "It holds." }]);
+    expect(listing(entriesIn(LESSON, LAB, "likes"))).toEqual([
       { title: "First", text: "Drag $A$." },
       { title: "Second", text: "Then \\angle" },
       { title: null, text: "Computed title" },
       { title: null, text: null },
     ]);
-    expect(listing(entriesIn(LESSON, LAB, "likes"))).toEqual([{ title: "A ramp", text: "It rises." }]);
     expect(entriesIn(LESSON, LAB, "uses")).toEqual([]);
   });
 
   it("records each literal's span and quote", () => {
-    const [first, second] = entriesIn(LESSON, LAB, "steps");
+    const [first, second] = entriesIn(LESSON, LAB, "likes");
     const at = LESSON.indexOf(`"Drag $A$."`);
     expect(first.text).toEqual({ start: at, end: at + `"Drag $A$."`.length, quote: '"', value: "Drag $A$." });
     expect(second.title?.quote).toBe("'");
@@ -131,7 +131,7 @@ describe("encode", () => {
 
 describe("rewriteEntry", () => {
   const edit = (over: Partial<EntryEdit>): EntryEdit => ({
-    section: "steps",
+    section: "likes",
     index: 0,
     was: { title: "First", text: "Drag $A$." },
     to: { text: "Drag $B$ instead." },
@@ -149,10 +149,10 @@ describe("rewriteEntry", () => {
       changed: true,
       source: LESSON.replace(`'Second'`, `'It\\'s second'`).replace("`Then \\\\angle`", "`Then \\\\beta`"),
     });
-    expect(rewriteEntry(LESSON, LAB, edit({ section: "likes", was: { title: "A ramp", text: "It rises." }, to: { title: "A wheelchair ramp" } }))).toEqual({
+    expect(rewriteEntry(LESSON, LAB, edit({ section: "idea", was: { title: "The idea", text: "It holds." }, to: { title: "The whole idea" } }))).toEqual({
       ok: true,
       changed: true,
-      source: LESSON.replace(`"A ramp"`, `"A wheelchair ramp"`),
+      source: LESSON.replace(`"The idea"`, `"The whole idea"`),
     });
   });
 
@@ -168,44 +168,44 @@ describe("rewriteEntry", () => {
   it("refuses an entry that has changed, a field built in code, and an entry it cannot tell apart", () => {
     expect(rewriteEntry(LESSON, LAB, edit({ was: { title: "First", text: "Old" } }))).toEqual({
       ok: false,
-      error: "Step 1 has changed in the source since it was shown. Reload the page.",
+      error: "Likeness 1 has changed in the source since it was shown. Reload the page.",
     });
     expect(rewriteEntry(LESSON, LAB, edit({ index: 2, was: { title: null, text: "Computed title" }, to: { title: "Third" } }))).toEqual({
       ok: false,
-      error: "The title of step 3 is built in code; edit it by hand.",
+      error: "The title of likeness 3 is built in code; edit it by hand.",
     });
     const twice = LESSON.replace(`{ title: 'Second', text: \`Then \\\\angle\` }`, `{ title: "First", text: "Drag $A$." }`);
-    expect(rewriteEntry(twice, LAB, edit({ index: 3 }))).toEqual({ ok: false, error: "Several entries read as step 4 does; edit it by hand." });
+    expect(rewriteEntry(twice, LAB, edit({ index: 3 }))).toEqual({ ok: false, error: "Several entries read as likeness 4 does; edit it by hand." });
     expect(rewriteEntry(twice, LAB, edit({ index: 1 }))).toMatchObject({ ok: true, changed: true });
   });
 
   it("rewrites one page's entries and no other's", () => {
     const source = `export const directions = {
-  a: [{ title: "Same", text: "Same text" }],
-  b: [{ title: "Same", text: "Same text" }],
+  a: { title: "Same", text: "Same text" },
+  b: { title: "Same", text: "Same text" },
 };`;
     const home: Home = { file: "directions.ts", path: ["directions", "b"] };
     const result = rewriteEntry(source, home, edit({ was: { title: "Same", text: "Same text" }, to: { text: "Changed" } }));
-    expect(result.ok && result.source).toBe(source.replace(`b: [{ title: "Same", text: "Same text" }]`, `b: [{ title: "Same", text: "Changed" }]`));
+    expect(result.ok && result.source).toBe(source.replace(`b: { title: "Same", text: "Same text" }`, `b: { title: "Same", text: "Changed" }`));
   });
 
   it("names entries as the author sees them", () => {
-    expect([entryName("steps", 0), entryName("likes", 1), entryName("uses", 2)]).toEqual(["step 1", "likeness 2", "use 3"]);
+    expect([entryName("idea", 0), entryName("likes", 1), entryName("uses", 2)]).toEqual(["the idea", "likeness 2", "use 3"]);
   });
 });
 
 describe("rewriteFile", () => {
   const homes = homesOf("/angles.html")!;
-  const directionsFile = `export const directions = { angles: [{ title: "Drag", text: "Move it." }] };`;
+  const directionsFile = `export const directions = { angles: { title: "Angles", text: "Move it." } };`;
   const asidesFile = `export const asides = { angles: { likes: [{ title: "Door", text: "Opens." }], uses: [{ title: "Roofs", text: "Pitch." }] } };`;
   const edits: EntryEdit[] = [
-    { section: "steps", index: 0, was: { title: "Drag", text: "Move it." }, to: { title: "Pull" } },
+    { section: "idea", index: 0, was: { title: "Angles", text: "Move it." }, to: { title: "Angle kinds" } },
     { section: "likes", index: 0, was: { title: "Door", text: "Opens." }, to: { text: "Swings open." } },
     { section: "uses", index: 0, was: { title: "Roofs", text: "Pitch." }, to: { title: "Roof pitch" } },
   ];
 
   it("makes every edit to its file, and only those", () => {
-    expect(rewriteFile(directionsFile, DIRECTIONS_FILE, homes, edits)).toEqual({ ok: true, changed: true, source: directionsFile.replace('"Drag"', '"Pull"') });
+    expect(rewriteFile(directionsFile, DIRECTIONS_FILE, homes, edits)).toEqual({ ok: true, changed: true, source: directionsFile.replace('"Angles"', '"Angle kinds"') });
     expect(rewriteFile(asidesFile, ASIDES_FILE, homes, edits)).toEqual({
       ok: true,
       changed: true,
@@ -225,9 +225,9 @@ describe("rewriteFile", () => {
 
 describe("every lesson's copy", () => {
   it("is found in src/directions.ts and src/asides.ts as each standalone page shows it", () => {
-    for (const [slug, steps] of Object.entries(directions)) {
+    for (const [slug, idea] of Object.entries(directions)) {
       const homes = homesOf(`/${slug}.html`)!;
-      expect(listing(entriesIn(directionsSource, homes.steps, "steps")), slug).toEqual(steps);
+      expect(listing(entriesIn(directionsSource, homes.idea, "idea")), slug).toEqual([{ title: idea.title, text: idea.text }]);
       const shown = asides[slug] ?? { likes: [], uses: [] };
       expect(listing(entriesIn(asidesSource, homes.likes, "likes")), `${slug} likes`).toEqual(shown.likes);
       const uses = shown.uses.map(({ title, text }) => ({ title, text }));
@@ -239,11 +239,13 @@ describe("every lesson's copy", () => {
   const sources = import.meta.glob<string>("../../lab/lessons/*.ts", { query: "?raw", import: "default", eager: true });
   it.each(lessons.filter((l) => l.lab).map((l) => [l.slug, l] as const))("is found in the module of %s as it shows it", (slug, meta) => {
     const homes = homesOf(`/lab.html?lesson=${slug}`)!;
-    expect(homes.steps.file).toBe(`src/lab/lessons/${slug}.ts`);
+    expect(homes.idea.file).toBe(`src/lab/lessons/${slug}.ts`);
     const path = `../../lab/lessons/${slug}.ts`;
     const view = modules[path].default(new Scene(meta.accent));
-    for (const section of ["steps", "likes", "uses"] as const) {
-      const shown = view[section].map(({ title, text }) => ({ title, text }));
+    // An idea built by a function of a control is edited by hand.
+    for (const section of SECTIONS.filter((s) => s !== "idea" || typeof view.idea !== "function")) {
+      const entries = section === "idea" ? [ideaOf(view)] : view[section];
+      const shown = entries.map(({ title, text }) => ({ title, text }));
       expect(listing(entriesIn(sources[path], homes[section], section)), section).toEqual(shown);
     }
   });

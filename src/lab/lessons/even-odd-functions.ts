@@ -1,16 +1,18 @@
 // Even and odd functions. f is even when f(−x) = f(x): its graph is its own
 // mirror image in the y-axis. f is odd when f(−x) = −f(x): half a turn about
-// the origin carries its graph onto itself. Most functions are neither, but
-// every function is the sum of an even part and an odd part.
+// the origin carries its graph onto itself. The finished figure draws both
+// images of the graph at once, the mirror image dashed green and the
+// half-turn dashed cyan, with the points they make of (a, f(a)) ringed: an
+// even graph lies on its mirror image, an odd one on its half-turn, and a
+// graph that is neither lies on neither.
 
 import { C } from "../draw.ts";
 import { fmt } from "../geo.ts";
 import { axes } from "../kit/algebra.ts";
 import { num } from "../kit/coordinates.ts";
-import { at, curve, evenPart, GRAPH, oddPart, parity, shown, WINDOW, type Fn } from "../kit/functions.ts";
-import { lesson, type Readout } from "../scene.ts";
+import { at, curve, GRAPH, parity, shown, WINDOW, type Fn } from "../kit/functions.ts";
+import { lesson, type Idea, type Readout } from "../scene.ts";
 import archMirrorHalfImage from "../../images/arch-mirror-half.svg";
-import midSideStereoImage from "../../images/mid-side-stereo.svg";
 
 const P_COLOR = C.gold;
 const Q_COLOR = C.violet;
@@ -27,11 +29,30 @@ const FNS: Record<Rule, Fn> = {
   "x³ − 3x + 1": (x) => x ** 3 - 3 * x + 1,
 };
 
-const TEX: Record<Rule, { f: string; even: string; odd: string }> = {
-  "x² − 2": { f: "x^2 - 2", even: "x^2 - 2", odd: "0" },
-  "x³ − 3x": { f: "x^3 - 3x", even: "0", odd: "x^3 - 3x" },
-  "x²/4 + x": { f: "\\tfrac{1}{4}x^2 + x", even: "\\tfrac{1}{4}x^2", odd: "x" },
-  "x³ − 3x + 1": { f: "x^3 - 3x + 1", even: "1", odd: "x^3 - 3x" },
+const TEX: Record<Rule, string> = {
+  "x² − 2": "x^2 - 2",
+  "x³ − 3x": "x^3 - 3x",
+  "x²/4 + x": "\\tfrac{1}{4}x^2 + x",
+  "x³ − 3x + 1": "x^3 - 3x + 1",
+};
+
+const IDEAS: Record<Rule, Idea> = {
+  "x² − 2": {
+    title: "Even: a mirror in the y-axis",
+    text: "A function is even when $f(-x) = f(x)$ for every $x$: the inputs $a$ and $-a$ give the same output. Then the graph is its own mirror image in the $y$-axis, and the dashed green mirror image lies right on it. For $f(x) = x^2 - 2$, $f(-a) = (-a)^2 - 2 = a^2 - 2 = f(a)$; any function built from even powers of $x$ is even.",
+  },
+  "x³ − 3x": {
+    title: "Odd: half a turn about the origin",
+    text: "A function is odd when $f(-x) = -f(x)$: the outputs at $a$ and $-a$ are opposite. Then $(a, f(a))$ and $(-a, -f(a))$ are both on the graph with the origin halfway between, and half a turn about the origin carries the graph onto itself: the dashed cyan half-turn lies right on it. For $x^3 - 3x$, $f(2) = 2$ and $f(-2) = -2$; an odd function defined at $0$ has $f(0) = 0$.",
+  },
+  "x²/4 + x": {
+    title: "Neither even nor odd",
+    text: "Most functions are neither even nor odd. For $\\tfrac{1}{4}x^2 + x$, $f(2) = 3$ but $f(-2) = -1$, which is neither $3$ nor $-3$, and one such input settles it: the dashed green mirror image and the dashed cyan half-turn both miss the graph.",
+  },
+  "x³ − 3x + 1": {
+    title: "A constant spoils oddness",
+    text: "The odd function $x^3 - 3x$ lifted by $1$ is no longer odd: $f(0) = 1$, not $0$, and $f(-a) = -f(a) + 2$. Its dashed cyan half-turn is the graph moved down two units, and the dashed green mirror image misses too, so $x^3 - 3x + 1$ is neither even nor odd.",
+  },
 };
 
 export default lesson((s) => {
@@ -39,60 +60,30 @@ export default lesson((s) => {
   const a = s.slider({ label: "a =", at: { x: -7.6, y: -4.3 }, width: 3.6, min: 0, max: 3.5, value: 1.5, step: 0.25, format: (v) => num(v, 2) });
 
   return {
-    steps: [
-      {
-        title: "Mirror in the y-axis",
-        text: "A function is even when $f(-x) = f(x)$ for every $x$: the inputs $a$ and $-a$ give the same output. Then the graph is its own mirror image in the $y$-axis. For $f(x) = x^2 - 2$, $f(-a) = (-a)^2 - 2 = a^2 - 2 = f(a)$. Any function built from even powers of $x$ is even.",
-      },
-      {
-        title: "Half a turn about the origin",
-        text: "A function is odd when $f(-x) = -f(x)$: the outputs at $a$ and $-a$ are opposite. Then $(a, f(a))$ and $(-a, -f(a))$ are both on the graph, with the origin halfway between, and half a turn about the origin carries the graph onto itself. Pick $x^3 - 3x$: $f(2) = 2$ and $f(-2) = -2$. An odd function defined at $0$ has $f(0) = 0$.",
-      },
-      {
-        title: "Neither",
-        text: "Most functions are neither. Pick $\\tfrac{1}{4}x^2 + x$: $f(2) = 3$ but $f(-2) = -1$, which is neither $3$ nor $-3$, and one such input settles it. Its mirror image (green) and its half-turn (cyan) both miss the graph. Adding a constant spoils oddness too: $x^3 - 3x + 1$ is not odd.",
-      },
-      {
-        title: "Even part plus odd part",
-        text: "Every function splits as $f(x) = E(x) + O(x)$, where $E(x) = \\frac{f(x) + f(-x)}{2}$ is even and $O(x) = \\frac{f(x) - f(-x)}{2}$ is odd. For $\\tfrac{1}{4}x^2 + x$ the even part is $\\tfrac{1}{4}x^2$ and the odd part is $x$. For a polynomial, the even part is its even powers and the odd part its odd powers.",
-      },
-    ],
+    idea: () => IDEAS[rule.value],
 
-    draw(g, f) {
+    draw(g) {
       const fn = FNS[rule.value];
       const mirror: Fn = (x) => fn(-x);
       const turned: Fn = (x) => -fn(-x);
       axes(g, GRAPH, { xName: "x", yName: "y" });
       const A = a.value;
 
-      if (f.step === 0) g.segment(at(0, WINDOW.ymin), at(0, WINDOW.ymax), { color: MIRROR, width: 4, alpha: 0.5 });
-      if (f.step === 1 || f.step === 2) g.point(at(0, 0), { color: TURN, r: 6 });
-
-      if (f.step === 3) {
-        curve(g, evenPart(fn), { color: MIRROR, width: 2.5, alpha: f.at(3) });
-        curve(g, oddPart(fn), { color: TURN, width: 2.5, alpha: f.at(3) });
-        g.label({ x: -7.4, y: 4.4 }, "even part E", { color: MIRROR, size: 15, bold: true, align: "left", alpha: f.at(3) });
-        g.label({ x: -7.4, y: 3.7 }, "odd part O", { color: TURN, size: 15, bold: true, align: "left", alpha: f.at(3) });
-      } else {
-        if (f.step === 0 || f.step === 2) curve(g, mirror, { color: MIRROR, width: 2, dash: [8, 6] });
-        if (f.step === 1 || f.step === 2) curve(g, turned, { color: TURN, width: 2, dash: [8, 6] });
-      }
+      g.segment(at(0, WINDOW.ymin), at(0, WINDOW.ymax), { color: MIRROR, width: 4, alpha: 0.35 });
+      g.point(at(0, 0), { color: TURN, r: 6 });
       curve(g, fn, { color: g.accent, width: 3 });
+      curve(g, mirror, { color: MIRROR, width: 2, dash: [8, 6] });
+      curve(g, turned, { color: TURN, width: 2, dash: [8, 6] });
 
-      // The pair of inputs a and −a.
+      // Where (a, f(a)) goes under each symmetry: across the y-axis, or half a turn about the origin.
       const [yp, yq] = [fn(A), fn(-A)];
-      if (f.step === 0 && shown(A, yp)) {
+      if (shown(A, yp) && shown(-A, yp)) {
         g.segment(at(A, yp), at(-A, yp), { color: MIRROR, width: 2, dash: [3, 5] });
         g.circle(at(-A, yp), g.px(10), { color: MIRROR, width: 2 });
       }
-      if (f.step === 1 && shown(A, yp) && shown(-A, -yp)) {
+      if (shown(A, yp) && shown(-A, -yp)) {
         g.segment(at(A, yp), at(-A, -yp), { color: TURN, width: 2, dash: [3, 5] });
         g.circle(at(-A, -yp), g.px(10), { color: TURN, width: 2 });
-      }
-      if (f.step === 3) {
-        const [e, o] = [evenPart(fn)(A), oddPart(fn)(A)];
-        if (shown(A, e)) g.point(at(A, e), { color: MIRROR, r: 5 });
-        if (shown(A, o)) g.point(at(A, o), { color: TURN, r: 5 });
       }
       if (shown(A, yp)) {
         g.point(at(A, yp), { color: P_COLOR, r: 7 });
@@ -104,21 +95,16 @@ export default lesson((s) => {
       }
     },
 
-    readout(f) {
+    readout() {
       const fn = FNS[rule.value];
       const A = a.value;
-      const tex = TEX[rule.value];
-      const rows: Readout[] = [{ label: "Function", tex: `f(x) = ${tex.f}` }];
-      rows.push({ label: "At a and −a", tex: `f(${fmt(A, 2)}) = ${fmt(fn(A), 3)},\\quad f(${fmt(-A, 2)}) = ${fmt(fn(-A), 3)}` });
       const kind = parity(fn);
-      if (f.step < 3) {
-        const verdict = kind === "even" ? "\\text{even: } f(-x) = f(x)" : kind === "odd" ? "\\text{odd: } f(-x) = -f(x)" : "\\text{neither even nor odd}";
-        rows.push({ label: "Symmetry", tex: verdict, tone: kind === "neither" ? "warn" : "good" });
-      } else {
-        rows.push({ label: "Even part", tex: `E(x) = ${tex.even}` });
-        rows.push({ label: "Odd part", tex: `O(x) = ${tex.odd}` });
-        rows.push({ label: "Sum", tex: `E(${fmt(A, 2)}) + O(${fmt(A, 2)}) = ${fmt(evenPart(fn)(A), 3)} + ${fmt(oddPart(fn)(A), 3)} = ${fmt(fn(A), 3)}`.replace("+ -", "- "), tone: "good" });
-      }
+      const verdict = kind === "even" ? "\\text{even: } f(-x) = f(x)" : kind === "odd" ? "\\text{odd: } f(-x) = -f(x)" : "\\text{neither even nor odd}";
+      const rows: Readout[] = [
+        { label: "Function", tex: `f(x) = ${TEX[rule.value]}` },
+        { label: "At a and −a", tex: `f(${fmt(A, 2)}) = ${fmt(fn(A), 3)},\\quad f(${fmt(-A, 2)}) = ${fmt(fn(-A), 3)}` },
+        { label: "Symmetry", tex: verdict, tone: kind === "neither" ? "warn" : "good" },
+      ];
       return rows;
     },
 
@@ -142,16 +128,6 @@ export default lesson((s) => {
           src: archMirrorHalfImage,
           caption: "An arch's profile is even about its centre line, h(−x) = h(x), so one template, flipped, cuts both halves.",
           alt: "A stone arch over a doorway with a dashed vertical centre line, the right half of its curve traced in gold and a template shape flipped across to the left half, with the label h(−x) = h(x).",
-        },
-      },
-      {
-        title: "Mid and side in stereo sound",
-        text: "Sound engineers split a stereo recording with left channel $L$ and right channel $R$ into mid $M = \\frac{L + R}{2}$ and side $S = \\frac{L - R}{2}$. Swapping left and right leaves $M$ alone and flips the sign of $S$: they are the even and odd parts under that swap, and $L = M + S$, $R = M - S$ rebuild the original.",
-        tags: ["music", "electrical"],
-        image: {
-          src: midSideStereoImage,
-          caption: "Mid (L + R)/2 is unchanged when left and right swap, and side (L − R)/2 changes sign, so L = M + S and R = M − S.",
-          alt: "Two loudspeakers labelled L and R feeding two boxes, mid (L + R)/2 and side (L − R)/2, with a note that swapping L and R keeps M and turns S to −S.",
         },
       },
     ],

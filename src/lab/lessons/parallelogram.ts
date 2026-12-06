@@ -1,10 +1,12 @@
 // What two pairs of parallel sides force: equal opposite sides, equal opposite
 // angles, supplementary neighbours, and diagonals that bisect each other. One
 // diagonal and the alternate angles it makes with the parallels give two
-// ASA-congruent triangles, and everything else follows.
+// ASA-congruent triangles, and everything else follows. The finished figure
+// marks both diagonals, the alternate angles each makes with the parallels,
+// and the equal sides, angles and diagonal halves they give.
 
 import { C, tint } from "../draw.ts";
-import { add, angleAt, clamp, dist, fmt, lineLine, mid, normalize, scale, sub, toDeg, vec, type Vec } from "../geo.ts";
+import { add, angleAt, clamp, dist, fmt, lineLine, mid, sub, toDeg, vec, type Vec } from "../geo.ts";
 import { GLASS, same } from "../kit/quadrilaterals.ts";
 import { lesson } from "../scene.ts";
 import cantileverToolboxImage from "../../images/cantilever-toolbox.svg";
@@ -24,7 +26,6 @@ const FIRST = C.gold;
 const SECOND = C.blue;
 const THIRD = C.cyan;
 const OPPOSITE = C.green;
-const NEIGHBOUR = C.orange;
 
 export default lesson((s) => {
   const B = s.point(2.2, A.y, { label: "B" });
@@ -37,28 +38,10 @@ export default lesson((s) => {
   const corner = (): Vec => sub(add(B, D), A);
 
   return {
-    steps: [
-      {
-        title: "Two pairs of parallels",
-        text: "A parallelogram is a quadrilateral whose opposite sides are parallel — nothing more. Drag $B$ and $D$ to reshape it, and watch what the panel says about its sides, angles and diagonals.",
-      },
-      {
-        title: "A diagonal and alternate angles",
-        text: "Draw $AC$. It crosses the parallels $AB$ and $DC$, so $\\angle CAB = \\angle ACD$. It also crosses the parallels $BC$ and $AD$, so $\\angle BCA = \\angle DAC$.",
-      },
-      {
-        title: "Congruent halves",
-        text: "Triangles $ABC$ and $CDA$ share $AC$ and have equal angles at both of its ends, so they are congruent (ASA). Matching parts: $AB = CD$, $BC = DA$ and $\\angle B = \\angle D$.",
-      },
-      {
-        title: "The other angles",
-        text: "$\\angle A$ and $\\angle C$ are each a gold angle plus a blue one, so they are equal. Extending $AB$ past $B$ copies $\\angle A$ there (corresponding angles), next to $\\angle B$ on a straight line: $\\angle A + \\angle B = 180^\\circ$.",
-      },
-      {
-        title: "Diagonals bisect each other",
-        text: "Add $BD$, meeting $AC$ at $E$. Triangles $ABE$ and $CDE$ have $AB = CD$ with equal alternate angles at both ends, so they are congruent (ASA): $AE = EC$ and $BE = ED$.",
-      },
-    ],
+    idea: {
+      title: "What parallel sides force",
+      text: "A parallelogram is only asked to have its opposite sides parallel, yet that forces everything else. The diagonal $AC$ crosses both pairs of parallels, making equal gold alternate angles and equal blue ones, so triangles $ABC$ and $CDA$ are congruent (ASA): $AB = CD$, $BC = DA$ and $\\angle B = \\angle D$. $\\angle A$ and $\\angle C$ are each a gold angle plus a blue one, so they match too, and $\\angle A + \\angle B$ is the angle sum of triangle $ABC$, $180^\\circ$. With $AB = CD$ and the cyan alternate angles along $BD$, triangles $ABE$ and $CDE$ are congruent as well, so the diagonals bisect each other at $E$.",
+    },
 
     likes: [
       {
@@ -104,61 +87,39 @@ export default lesson((s) => {
       },
     ],
 
-    draw(g, f) {
+    draw(g) {
       const Cc = corner();
       const E = lineLine(A, Cc, B, D) ?? mid(A, Cc);
-      const early = 1 - f.at(4);
 
+      g.polygon([A, B, Cc], { fill: tint(C.pink, 0.12), stroke: null });
+      g.polygon([Cc, D, A], { fill: tint(C.violet, 0.12), stroke: null });
       g.polygon([A, B, Cc, D], { fill: GLASS, color: g.accent });
       g.chevrons(A, B, 1, { color: g.accent });
       g.chevrons(D, Cc, 1, { color: g.accent });
       g.chevrons(A, D, 2, { color: g.accent });
       g.chevrons(B, Cc, 2, { color: g.accent });
 
-      if (f.at(2) > 0) {
-        const a = f.at(2) * early;
-        g.polygon([A, B, Cc], { fill: tint(C.pink, 0.16), stroke: null, alpha: a });
-        g.polygon([Cc, D, A], { fill: tint(C.violet, 0.16), stroke: null, alpha: a });
-        g.ticks(A, B, 1, { alpha: f.at(2) });
-        g.ticks(Cc, D, 1, { alpha: f.at(2) });
-        g.ticks(B, Cc, 2, { alpha: f.at(2) });
-        g.ticks(D, A, 2, { alpha: f.at(2) });
-        g.angle(A, B, Cc, { color: OPPOSITE, fill: true, r: 24, alpha: f.at(2) });
-        g.angle(Cc, D, A, { color: OPPOSITE, fill: true, r: 24, alpha: f.at(2) });
-      }
+      g.ticks(A, B, 1);
+      g.ticks(Cc, D, 1);
+      g.ticks(B, Cc, 2);
+      g.ticks(D, A, 2);
+      g.angle(A, B, Cc, { color: OPPOSITE, fill: true, r: 24 });
+      g.angle(Cc, D, A, { color: OPPOSITE, fill: true, r: 24 });
 
-      if (f.at(4) > 0) {
-        const a = f.at(4);
-        g.polygon([A, B, E], { fill: tint(C.pink, 0.2), stroke: null, alpha: a });
-        g.polygon([Cc, D, E], { fill: tint(C.violet, 0.2), stroke: null, alpha: a });
-        g.segment(B, D, { color: C.ink, width: 2.5, alpha: a });
-        g.angle(A, B, E, { color: THIRD, r: 38, alpha: a });
-        g.angle(Cc, D, E, { color: THIRD, r: 38, alpha: a });
-        g.ticks(A, E, 1, { color: FIRST, alpha: a });
-        g.ticks(E, Cc, 1, { color: FIRST, alpha: a });
-        g.ticks(B, E, 2, { color: THIRD, alpha: a });
-        g.ticks(E, D, 2, { color: THIRD, alpha: a });
-        g.point(E, { alpha: a });
-        g.label(E, "E", { dy: 20, alpha: a });
-      }
-
-      if (f.at(1) > 0) {
-        const a = f.at(1);
-        g.segment(A, Cc, { color: C.ink, width: 2.5, alpha: a });
-        g.angle(B, A, Cc, { color: FIRST, fill: true, r: 44, alpha: a });
-        g.angle(D, Cc, A, { color: FIRST, fill: true, r: 44, alpha: a });
-        g.angle(Cc, A, D, { color: SECOND, fill: true, r: 34, arcs: 2, alpha: a * early });
-        g.angle(A, Cc, B, { color: SECOND, fill: true, r: 34, arcs: 2, alpha: a * early });
-      }
-
-      // Step 3: the angle at A reappears outside B, beside the angle at B.
-      const beside = f.at(3) * early;
-      if (beside > 0) {
-        const beyond = add(B, scale(normalize(sub(B, A)), 1.4));
-        g.segment(B, beyond, { color: C.dim, width: 2, dash: [6, 5], alpha: beside });
-        g.angle(beyond, B, Cc, { color: NEIGHBOUR, fill: true, r: 24, alpha: beside });
-        g.angle(B, A, D, { color: NEIGHBOUR, r: 56, alpha: beside });
-      }
+      g.segment(A, Cc, { color: C.ink, width: 2.5 });
+      g.segment(B, D, { color: C.ink, width: 2.5 });
+      g.angle(B, A, Cc, { color: FIRST, fill: true, r: 44 });
+      g.angle(D, Cc, A, { color: FIRST, fill: true, r: 44 });
+      g.angle(Cc, A, D, { color: SECOND, fill: true, r: 34, arcs: 2 });
+      g.angle(A, Cc, B, { color: SECOND, fill: true, r: 34, arcs: 2 });
+      g.angle(A, B, E, { color: THIRD, r: 38 });
+      g.angle(Cc, D, E, { color: THIRD, r: 38 });
+      g.ticks(A, E, 1, { color: FIRST });
+      g.ticks(E, Cc, 1, { color: FIRST });
+      g.ticks(B, E, 2, { color: THIRD });
+      g.ticks(E, D, 2, { color: THIRD });
+      g.point(E);
+      g.label(E, "E", { dy: 20 });
 
       g.point(A, { color: g.accent });
       g.label(A, "A", { color: g.accent, dx: -14, dy: -14, bold: true });

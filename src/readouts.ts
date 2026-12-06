@@ -1,5 +1,6 @@
-// The live formulas of the standalone lessons that have a formula band
-// (chrome.ts): plain values in, rows of LaTeX out. Pure, so the lessons'
+// The live formulas and key numbers of the standalone lessons that have a
+// formula band or a key number (chrome.ts): plain values in, rows of LaTeX
+// out. Pure, so the lessons'
 // canvas code stays about drawing and the rows can be tested as text.
 
 import type { Readout } from "./lab/scene.ts";
@@ -38,19 +39,9 @@ export interface SidesOf {
 
 /**
  * The selected triangle's sides and its three inequalities, each toned by
- * how much room it has left; with nothing selected, the inequalities in
- * general and how to pick a triangle.
+ * how much room it has left.
  */
-export function inequalityReadouts(t: SidesOf | null): Readout[] {
-  if (!t) {
-    return [
-      {
-        label: "Click any side, then swing one of its round ends",
-        tex: "a + b > c,\\quad b + c > a,\\quad c + a > b",
-        tone: "dim",
-      },
-    ];
-  }
+export function inequalityReadouts(t: SidesOf): Readout[] {
   const len = { a: t.a, b: t.b, c: t.c };
   const checks = (
     [
@@ -77,72 +68,54 @@ export function inequalityReadouts(t: SidesOf | null): Readout[] {
 
 // --- Pythagoras ---------------------------------------------------------------
 
-/** The theorem with the live squares of legs `a` and `b`, and the hypotenuse it gives. */
+/** The legs `a` and `b`, and the hypotenuse the theorem gives. */
 export function pythagorasReadouts(a: number, b: number): Readout[] {
-  const a2 = a * a;
-  const b2 = b * b;
-  const c2 = a2 + b2;
+  const c2 = a * a + b * b;
   return [
     { label: "Legs", tex: `a = ${a.toFixed(2)},\\ b = ${b.toFixed(2)}` },
-    {
-      label: "Squares on the sides",
-      tex: `a^2 + b^2 = ${a2.toFixed(2)} + ${b2.toFixed(2)} = ${c2.toFixed(2)} = c^2`,
-      tone: "good",
-    },
-    { label: "Hypotenuse", tex: `c = \\sqrt{${c2.toFixed(2)}} = ${Math.sqrt(c2).toFixed(2)}` },
+    { label: "Hypotenuse", tex: `c = \\sqrt{a^2 + b^2} = \\sqrt{${c2.toFixed(2)}} = ${Math.sqrt(c2).toFixed(2)}` },
   ];
+}
+
+/** The theorem itself, with the live squares of legs `a` and `b`: the key number. */
+export function pythagorasKey(a: number, b: number): Readout {
+  const a2 = a * a;
+  const b2 = b * b;
+  return {
+    label: "Squares on the sides",
+    tex: `a^2 + b^2 = ${a2.toFixed(2)} + ${b2.toFixed(2)} = ${(a2 + b2).toFixed(2)} = c^2`,
+    tone: "good",
+  };
 }
 
 // --- Congruence ---------------------------------------------------------------
 
-/** How near a measured side, in units, must come to its given to match. */
-export const SIDE_TOL = 0.07;
-/** How near a measured angle, in degrees, must come to its given to match. */
-export const ANGLE_TOL = 1.6;
-
-export interface Check {
+export interface Given {
   /** The measurement as LaTeX: `AC` or `\angle A`. */
   name: string;
   kind: "side" | "angle";
-  measured: number;
-  given: number;
-}
-
-export function matches({ kind, measured, given }: Check): boolean {
-  return Math.abs(measured - given) <= (kind === "side" ? SIDE_TOL : ANGLE_TOL);
+  value: number;
 }
 
 export interface CongruenceCell {
   key: string;
-  /** What is given, as label text: `$AB$, $AC$, $BC$`. */
-  givens: string;
-  /** Every given beyond the fixed base AB, as measured now. */
-  checks: readonly Check[];
-  /** Whether C sits on a spot where every given holds. */
-  pinned: boolean;
+  /** Every given beyond the fixed base AB. */
+  givens: readonly Given[];
   /** Whether the givens fit two different triangles (SSA). */
   twoTriangles: boolean;
 }
 
 /**
- * One cell's checklist: the base, always given, then each given measured
- * live and ticked once it matches; the label says what the cell is and, once
- * C is pinned, what that proves.
+ * One cell's givens: the base, then each other given with its value; the
+ * label says what the cell is and what its givens settle.
  */
 export function congruenceReadout(cell: CongruenceCell): Readout {
-  const checks = cell.checks.map((c) => {
-    const unit = c.kind === "angle" ? "^\\circ" : "";
-    const digits = c.kind === "angle" ? 0 : 2;
-    const given = `${c.given.toFixed(digits)}${unit}`;
-    return matches(c) ? `${c.name} = ${given}\\,\\checkmark` : `${c.name} = ${c.measured.toFixed(digits)}${unit} \\ne ${given}`;
-  });
-  const tex = ["AB = 4.00\\,\\checkmark", ...checks].join(",\\quad ");
-  if (!cell.pinned) {
-    const ask = cell.twoTriangles ? "how many places fit $C$?" : "drag $C$ until every given checks out";
-    return { label: `${cell.key}: given ${cell.givens}; ${ask}`, tex };
-  }
-  if (cell.twoTriangles) return { label: `${cell.key}: same givens, two different triangles`, tex, tone: "warn" };
-  return { label: `${cell.key} pins down this one triangle`, tex, tone: "good" };
+  const givens = cell.givens.map((g) =>
+    g.kind === "angle" ? `${g.name} = ${g.value.toFixed(0)}^\\circ` : `${g.name} = ${g.value.toFixed(2)}`,
+  );
+  const tex = ["AB = 4.00", ...givens].join(",\\quad ");
+  if (cell.twoTriangles) return { label: `${cell.key}: the same givens fit two different triangles`, tex, tone: "warn" };
+  return { label: `${cell.key} pins down one triangle`, tex, tone: "good" };
 }
 
 // --- Similar triangles --------------------------------------------------------
@@ -188,8 +161,7 @@ export interface RightTriangle {
 
 /**
  * The six ratios at the focused angle, from the lengths on the figure; then
- * the same sine read from the other corner as a cosine, and sin² + cos² = 1
- * as the Pythagorean theorem divided through by c².
+ * the same sine read from the other corner as a cosine.
  */
 export function trigReadouts({ focus, a, b }: RightTriangle): Readout[] {
   const len: Record<Side, number> = { a, b, c: Math.hypot(a, b) };
@@ -217,13 +189,6 @@ export function trigReadouts({ focus, a, b }: RightTriangle): Readout[] {
       tex: `\\sin ${focus} = \\frac{${opp}}{c} = \\cos ${other} = ${value(opp, "c")}`,
       tone: "good",
     },
-    {
-      label: "The Pythagorean theorem, divided by $c^2$",
-      tex:
-        `\\sin^2 ${focus} + \\cos^2 ${focus} = \\frac{a^2 + b^2}{c^2} = ` +
-        `\\frac{${(a * a).toFixed(2)} + ${(b * b).toFixed(2)}}{${(len.c * len.c).toFixed(2)}} = 1`,
-      tone: "good",
-    },
   ];
 }
 
@@ -231,30 +196,16 @@ type Side = "a" | "b" | "c";
 
 // --- The two special triangles ------------------------------------------------
 
-/** How far a fold has gone: not begun, under way, or flat. */
-export type Fold = "open" | "folding" | "folded";
-
-export function foldOf(t: number): Fold {
-  return t <= 0 ? "open" : t >= 1 ? "folded" : "folding";
-}
-
-const SQUARE: Record<Fold, string> = {
-  open: "A square: four sides $a$, four right angles",
-  folding: "Folding over the diagonal",
-  folded: "The halves match, so the fold splits each right angle into $45^\\circ + 45^\\circ$",
-};
-
 /**
- * Half a square of side `a`: its hypotenuse by Pythagoras, then the six
- * ratios of 45°, in which the a's cancel.
+ * Half a square of side `a`, cut along its diagonal: its hypotenuse by
+ * Pythagoras, then the six ratios of 45°, in which the a's cancel.
  */
-export function fortyFiveReadouts(a: number, fold: Fold): Readout[] {
+export function fortyFiveReadouts(a: number): Readout[] {
   const hyp = a * Math.SQRT2;
   return [
     {
-      label: SQUARE[fold],
+      label: "The diagonal splits each right angle into $45^\\circ + 45^\\circ$",
       tex: `\\text{hyp} = \\sqrt{a^2 + a^2} = \\sqrt{${(2 * a * a).toFixed(2)}} = a\\sqrt{2} = ${hyp.toFixed(2)}`,
-      tone: fold === "folded" ? "good" : "plain",
     },
     {
       label: "Sine and cosine: the $a$'s cancel",
@@ -271,27 +222,25 @@ export function fortyFiveReadouts(a: number, fold: Fold): Readout[] {
   ];
 }
 
-const EQUILATERAL: Record<Fold, string> = {
-  open: "An equilateral triangle: three sides $2a$, three $60^\\circ$ angles",
-  folding: "Folding over the altitude",
-  folded: "The halves match (ASA), so the apex splits into $30^\\circ + 30^\\circ$",
-};
+/** The sides of the 45°-45°-90° triangle with legs `a`, in their fixed ratio: its key number. */
+export function fortyFiveKey(a: number): Readout {
+  return {
+    label: "Leg, leg, hypotenuse",
+    tex: `a : a : a\\sqrt{2} = ${a.toFixed(2)} : ${a.toFixed(2)} : ${(a * Math.SQRT2).toFixed(2)} = 1 : 1 : \\sqrt{2}`,
+    tone: "good",
+  };
+}
 
 /**
- * Half an equilateral triangle of side `2a`: its long leg by Pythagoras, the
- * ratio of its sides, and the six ratios of 30° and of 60°.
+ * Half an equilateral triangle of side `2a`, cut along its altitude: its long
+ * leg by Pythagoras, and the six ratios of 30° and of 60°.
  */
-export function thirtySixtyReadouts(a: number, fold: Fold): Readout[] {
+export function thirtySixtyReadouts(a: number): Readout[] {
   const long = a * Math.sqrt(3);
   return [
     {
-      label: EQUILATERAL[fold],
+      label: "The halves match (ASA), so the apex splits into $30^\\circ + 30^\\circ$",
       tex: `\\text{long leg} = \\sqrt{(2a)^2 - a^2} = \\sqrt{3a^2} = a\\sqrt{3} = ${long.toFixed(2)}`,
-      tone: fold === "folded" ? "good" : "plain",
-    },
-    {
-      label: "Short leg, long leg, hypotenuse: the hypotenuse is twice the short leg",
-      tex: `a : a\\sqrt{3} : 2a = ${a.toFixed(2)} : ${long.toFixed(2)} : ${(2 * a).toFixed(2)} = 1 : \\sqrt{3} : 2`,
     },
     {
       label: "At $30^\\circ$ the short leg $a$ is opposite",
@@ -315,6 +264,15 @@ export function thirtySixtyReadouts(a: number, fold: Fold): Readout[] {
         "\\cot 30^\\circ = \\sqrt{3},\\quad \\cot 60^\\circ = \\frac{\\sqrt{3}}{3}",
     },
   ];
+}
+
+/** The sides of the 30°-60°-90° triangle with short leg `a`, in their fixed ratio: its key number. */
+export function thirtySixtyKey(a: number): Readout {
+  return {
+    label: "Short leg, long leg, hypotenuse",
+    tex: `a : a\\sqrt{3} : 2a = ${a.toFixed(2)} : ${(a * Math.sqrt(3)).toFixed(2)} : ${(2 * a).toFixed(2)} = 1 : \\sqrt{3} : 2`,
+    tone: "good",
+  };
 }
 
 // --- The whole table ----------------------------------------------------------

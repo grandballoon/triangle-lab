@@ -1,9 +1,9 @@
 // @vitest-environment jsdom
 //
 // The page around a lesson, driven through a DOM stand-in: the shell loads a
-// lesson and fills its panels, a pointer drag moves a handle, and a hand —
-// which reaches the page only as synthetic pointer events — can do the same
-// and can press buttons.
+// lesson and fills its panels, a pointer drag moves a handle, a number typed
+// into a formula moves the figure, and a hand — which reaches the page only
+// as synthetic pointer events — can do the same and can press buttons.
 
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { HandsPanel } from "../hands/panel.ts";
@@ -13,9 +13,9 @@ import { railInset } from "../curriculum.ts";
 import { chapters, lessons } from "../lessons.ts";
 import { mountPager } from "../pager.ts";
 import { toScreen, type View } from "./draw.ts";
-import build from "./lessons/triangle-angle-sum.ts";
-import { term, type LessonView, type Scene } from "./scene.ts";
-import { LIKES_HEADING, StepList, USES_HEADING, USES_TAB, whenStepColumn } from "./steps.ts";
+import { angleAt, dist, fmt, inBox, toDeg } from "./geo.ts";
+import { IDEA_TAB, IdeaColumn, LIKES_HEADING, USES_HEADING, USES_TAB, whenIdeaColumn } from "./idea.ts";
+import { lesson, term, type LessonBuilder, type LessonView, type Scene } from "./scene.ts";
 import { Shell, type ShellElements } from "./shell.ts";
 
 let frames: FrameRequestCallback[] = [];
@@ -33,7 +33,8 @@ function page(): ShellElements {
   document.body.innerHTML = `
     <canvas id="stage"></canvas>
     <span id="eyebrow"></span><h1 id="title"></h1><div id="controls"></div>
-    <aside id="steps"><div id="step-list"></div></aside>
+    <aside id="key" hidden></aside>
+    <aside id="column"><div id="column-body"></div></aside>
     <section id="formulas"><div id="readouts"></div></section>
     <svg id="leader"></svg>`;
   const el = <T extends HTMLElement>(id: string): T => document.getElementById(id) as T;
@@ -44,8 +45,9 @@ function page(): ShellElements {
     controls: el("controls"),
     formulas: el("formulas"),
     readouts: el("readouts"),
-    column: el("steps"),
-    steps: el("step-list"),
+    key: el("key"),
+    column: el("column"),
+    body: el("column-body"),
     leader: document.getElementById("leader") as unknown as SVGSVGElement,
   };
 }
@@ -60,7 +62,44 @@ beforeEach(() => {
   HTMLCanvasElement.prototype.getContext = (() => ctx) as never;
 });
 
-function loaded(): { shell: Shell; el: ShellElements; scene: Scene } {
+/**
+ * A lesson made for these tests, so they hang on nothing a real lesson may
+ * change: a triangle whose apex C stays above its base AB, its angles and
+ * base length in the band, and the angle at C as its key number.
+ */
+const triangle: LessonBuilder = lesson((s) => {
+  const A = s.point(-4, -2, { label: "A", constrain: inBox(-6, -2, -3, -1) });
+  const B = s.point(4, -2, { label: "B", constrain: inBox(2, 6, -3, -1) });
+  const C = s.point(0, 3, { label: "C", constrain: inBox(-5, 5, 1, 4.5) });
+  const angles = () => ({ a: toDeg(angleAt(B, A, C)), b: toDeg(angleAt(A, B, C)), c: toDeg(angleAt(A, C, B)) });
+  const deg = (id: string, v: number): string => term(id, `${fmt(v)}^\\circ`);
+  return {
+    idea: { title: "Three angles, one sum", text: "The angles at $A$, $B$ and $C$ always add up to $180^\\circ$." },
+    likes: [],
+    uses: [],
+    draw(g) {
+      g.polygon([A, B, C]);
+      g.angle(B, A, C, { label: true, term: "a" });
+      g.angle(C, B, A, { label: true, term: "b" });
+      g.angle(A, C, B, { label: true, term: "c" });
+      g.along(A, B, fmt(dist(A, B)));
+      // The angle sum, printed on the figure, so it is linked though no shape changes it.
+      g.label({ x: 0, y: -4 }, "180°");
+    },
+    readout() {
+      const { a, b, c } = angles();
+      return [
+        { label: "Angles", tex: `${deg("a", a)} + ${deg("b", b)} + ${deg("c", c)} = ${fmt(a + b + c)}^\\circ` },
+        { label: "Base", tex: `AB = ${fmt(dist(A, B))}` },
+      ];
+    },
+    key() {
+      return { label: "Angle at C", tex: `\\angle C = ${deg("c", angles().c)}` };
+    },
+  };
+});
+
+function loaded(build: LessonBuilder = triangle): { shell: Shell; el: ShellElements; scene: Scene } {
   const el = page();
   const shell = new Shell(el, () => []);
   let scene!: Scene;
@@ -72,6 +111,9 @@ function loaded(): { shell: Shell; el: ShellElements; scene: Scene } {
   return { shell, el, scene };
 }
 
+/** `triangle` with its idea, asides or anything else changed. */
+const withTriangle = (more: Partial<LessonView>): LessonBuilder => (s) => ({ ...triangle(s), ...more });
+
 /** Where the shell puts a stage point, mirroring its layout for this window. */
 function screenOf(shell: Shell, p: { x: number; y: number }): { x: number; y: number } {
   return toScreen((shell as unknown as { viewNow: View }).viewNow, p);
@@ -80,130 +122,63 @@ function screenOf(shell: Shell, p: { x: number; y: number }): { x: number; y: nu
 const pointer = (type: string, at: { x: number; y: number }, pointerType = "mouse"): PointerEvent =>
   new PointerEvent(type, { bubbles: true, clientX: at.x, clientY: at.y, pointerId: 7, pointerType });
 
-/** The step the list shows as current. */
-const currentStep = (el: ShellElements): string | undefined =>
-  el.steps.querySelector<HTMLElement>("[aria-current='step']")?.dataset.step;
-
-/** jsdom does no layout: place each step section `height` pixels below the last. */
-function layOut(el: ShellElements, height: number): void {
-  el.steps.querySelectorAll<HTMLElement>(".step").forEach((section, i) => {
-    Object.defineProperty(section, "offsetTop", { configurable: true, get: () => 14 + i * height });
-  });
-}
-
 describe("Shell", () => {
-  it("shows the lesson's title, every step at once and live formulas", () => {
+  it("shows the lesson's title, its idea whole, live formulas and its key number", () => {
     const { el } = loaded();
     expect(el.title.textContent).toBe("Angles of a Triangle");
-    const titles = [...el.steps.querySelectorAll(".step-title")].map((t) => t.textContent);
-    expect(titles).toHaveLength(4);
-    expect(titles[0]).toBe("Three angles, one sum");
-    expect(el.steps.querySelector(".step-count")!.textContent).toBe("Step 1");
-    expect(el.steps.querySelector(".step-text .katex")).not.toBeNull();
-    expect(currentStep(el)).toBe("0");
-    expect(el.readouts.children).toHaveLength(4);
+    expect(el.body.querySelectorAll(".idea")).toHaveLength(1);
+    expect(el.body.querySelector(".idea-title")!.textContent).toBe("Three angles, one sum");
+    expect(el.body.querySelector(".idea-text .katex")).not.toBeNull();
+    expect(el.body.querySelector(".step, .step-count")).toBeNull();
+    expect(el.readouts.children).toHaveLength(2);
     expect(el.readouts.textContent).toContain("180");
+    expect(el.key.hidden).toBe(false);
+    expect(el.key.querySelector(".readout-label")!.textContent).toBe("Angle at C");
   });
 
-  it("walks the steps and stops at either end", () => {
-    const { shell, el } = loaded();
-    expect(shell.stepBy(-1)).toBe(false);
-    expect(shell.stepBy(1)).toBe(true);
-    expect(currentStep(el)).toBe("1");
-    expect(shell.stepBy(1) && shell.stepBy(1)).toBe(true);
-    expect(shell.stepBy(1)).toBe(false);
-    expect(currentStep(el)).toBe("3");
+  it("hides the key number for a lesson without one", () => {
+    const { el } = loaded(withTriangle({ key: undefined }));
+    expect(el.key.hidden).toBe(true);
+    expect(el.key.children).toHaveLength(0);
   });
 
-  it("goes to a step asked for by number, as a link to a step does, and says which is current", () => {
-    expect(new Shell(page(), () => []).currentStep()).toBeNull();
-    const { shell, el } = loaded();
-    shell.goTo(2);
-    expect(currentStep(el)).toBe("2");
-    const title = el.steps.querySelectorAll(".step-title")[2].textContent;
-    expect(shell.currentStep()).toEqual({ step: 2, title });
-    shell.goTo(9);
-    shell.goTo(-1);
-    expect(shell.currentStep()?.step).toBe(2);
+  it("says which idea is on show", () => {
+    expect(new Shell(page(), () => []).currentIdea()).toBeNull();
+    expect(loaded().shell.currentIdea()).toEqual({ title: "Three angles, one sum" });
   });
 
-  it("keeps a row of terms on the term of the step on show, and goes to a term's step when it is picked", () => {
+  it("shows the idea for the part a control picks, and follows it as the pick changes", () => {
     const el = page();
     const shell = new Shell(el, () => []);
-    let shown = "";
     shell.load({ eyebrow: "Circles", title: "Parts", accent: "#38d9a9" }, (s) => {
-      const part = s.terms("Part", ["radius", "chord", "arc"] as const);
-      return {
-        steps: part.options.map((title) => ({ title, text: title })),
-        likes: [],
-        uses: [],
-        draw: () => void (shown = part.value),
-      };
+      const part = s.choice("Part", ["radius", "chord"] as const);
+      return { ...triangle(s), idea: () => ({ title: part.value, text: `A ${part.value}.` }) };
     });
     tick();
-    const chips = () => [...el.controls.querySelectorAll<HTMLButtonElement>(".chip")];
-    const pressed = () => chips().find((c) => c.getAttribute("aria-pressed") === "true")?.textContent;
-    expect(pressed()).toBe("radius");
-
-    shell.stepBy(1);
+    expect(el.body.querySelector(".idea-title")!.textContent).toBe("radius");
+    el.controls.querySelectorAll<HTMLButtonElement>(".chip")[1].click();
     tick();
-    expect([shown, pressed(), currentStep(el)]).toEqual(["chord", "chord", "1"]);
-
-    chips()[2].click();
-    tick();
-    expect([shown, pressed(), currentStep(el)]).toEqual(["arc", "arc", "2"]);
+    expect(el.body.querySelector(".idea-title")!.textContent).toBe("chord");
+    expect(shell.currentIdea()).toEqual({ title: "chord" });
   });
 
-  it("makes a pressed step current and scrolls the list to it", () => {
-    const { el } = loaded();
-    layOut(el, 200);
-    // jsdom's scrollTo does nothing; jump straight there, as a browser would in the end.
-    el.steps.scrollTo = ((o: ScrollToOptions) => (el.steps.scrollTop = o.top ?? 0)) as never;
-    el.steps.querySelectorAll<HTMLButtonElement>(".step-head button")[2].click();
-    expect(currentStep(el)).toBe("2");
-    expect(el.steps.scrollTop).toBe(400);
-    // The scroll it caused does not pick a step of its own.
-    el.steps.dispatchEvent(new Event("scroll"));
-    expect(currentStep(el)).toBe("2");
-  });
-
-  it("follows the reader scrolling through the steps", () => {
-    const { el } = loaded();
-    layOut(el, 200);
-    el.steps.scrollTop = 390;
-    el.steps.dispatchEvent(new Event("scroll"));
-    expect(currentStep(el)).toBe("2");
-    el.steps.scrollTop = 0;
-    el.steps.dispatchEvent(new Event("scroll"));
-    expect(currentStep(el)).toBe("0");
-  });
-
-  it("lists what a lesson's idea is like after its steps, folded", () => {
-    const el = page();
-    const shell = new Shell(el, () => []);
-    shell.load({ eyebrow: "Angles", title: "T", accent: "#f472b6" }, (s) => ({
-      ...build(s),
-      likes: [{ title: "A walk round the block", text: "You turn $360^\\circ$ to face the way you set off." }],
-    }));
-    const asides = el.steps.querySelectorAll(".aside");
+  it("lists what a lesson's idea is like after the idea, folded", () => {
+    const { el } = loaded(withTriangle({ likes: [{ title: "A walk round the block", text: "You turn $360^\\circ$ to face the way you set off." }] }));
+    const asides = el.body.querySelectorAll(".aside");
     expect(asides).toHaveLength(1);
     const [likes] = asides;
     expect(likes.querySelector("summary h2")!.textContent).toBe(LIKES_HEADING);
     expect(likes.querySelector("h3")!.textContent).toBe("A walk round the block");
     expect((likes as HTMLDetailsElement).open).toBe(false);
     expect(likes.querySelector(".katex")).not.toBeNull();
-    expect(el.steps.lastElementChild!.previousElementSibling).toBe(likes);
+    expect(el.body.lastElementChild).toBe(likes);
+    expect(likes.previousElementSibling!.className).toBe("idea");
   });
 
   it("opens on the lesson's uses, under the first tab, each with its topics linking to the gallery", () => {
-    const el = page();
-    const shell = new Shell(el, () => []);
-    shell.load({ eyebrow: "Angles", title: "T", accent: "#f472b6" }, (s) => ({
-      ...build(s),
-      uses: [{ title: "Surveying", text: "Turns add to $360^\\circ$.", tags: ["navigation", "carpentry"] }],
-    }));
+    const { el } = loaded(withTriangle({ uses: [{ title: "Surveying", text: "Turns add to $360^\\circ$.", tags: ["navigation", "carpentry"] }] }));
     const tabs = [...el.column.querySelectorAll<HTMLButtonElement>(".column-tab")];
-    expect(tabs.map((t) => [t.textContent, t.getAttribute("aria-selected")])).toEqual([[USES_TAB, "true"], ["Steps", "false"]]);
+    expect(tabs.map((t) => [t.textContent, t.getAttribute("aria-selected")])).toEqual([[USES_TAB, "true"], [IDEA_TAB, "false"]]);
     expect(el.column.hasAttribute("data-pane")).toBe(true);
     const pane = el.column.querySelector<HTMLElement>(".uses-pane")!;
     expect(pane.hidden).toBe(false);
@@ -216,46 +191,41 @@ describe("Shell", () => {
       ["Maps, surveying and navigation", "uses.html?topic=navigation"],
     ]);
     expect(pane.querySelector<HTMLAnchorElement>(".uses-more")!.getAttribute("href")).toBe("uses.html");
-    expect(el.steps.querySelector(".uses-pane, .aside-figure")).toBeNull();
+    expect(el.body.querySelector(".uses-pane, .aside-figure")).toBeNull();
   });
 
-  it("turns from the uses to the steps when a step is asked for, and back to the uses for the next lesson", () => {
+  it("opens each lesson on its uses unless the idea was picked, and has no Uses tab for a lesson without any", () => {
     const el = page();
     const shell = new Shell(el, () => []);
-    const withUses = (s: Scene): LessonView => ({ ...build(s), uses: [{ title: "Surveying", text: "Turns.", tags: ["navigation"] }] });
+    const withUses = withTriangle({ uses: [{ title: "Surveying", text: "Turns.", tags: ["navigation"] }] });
     shell.load({ eyebrow: "Angles", title: "T", accent: "#f472b6" }, withUses);
-    const [uses, steps] = el.column.querySelectorAll<HTMLButtonElement>(".column-tab");
-    shell.stepBy(1);
+    const [uses, idea] = el.column.querySelectorAll<HTMLButtonElement>(".column-tab");
+    idea.click();
     expect(el.column.hasAttribute("data-pane")).toBe(false);
-    expect(steps.getAttribute("aria-selected")).toBe("true");
-    expect(currentStep(el)).toBe("1");
-
     uses.click();
     expect(el.column.hasAttribute("data-pane")).toBe(true);
     shell.load({ eyebrow: "Angles", title: "U", accent: "#f472b6" }, withUses);
     expect(uses.getAttribute("aria-selected")).toBe("true");
-    steps.click();
+    idea.click();
     shell.load({ eyebrow: "Angles", title: "V", accent: "#f472b6" }, withUses);
     expect(uses.getAttribute("aria-selected")).toBe("true");
     expect(el.column.querySelectorAll(".column-tab")).toHaveLength(2);
 
-    // A lesson without uses has no Uses tab, and opens on its steps.
-    shell.load({ eyebrow: "Angles", title: "W", accent: "#f472b6" }, (s) => ({ ...build(s), uses: [] }));
+    shell.load({ eyebrow: "Angles", title: "W", accent: "#f472b6" }, withTriangle({ uses: [] }));
     expect(uses.hidden).toBe(true);
     expect(el.column.hasAttribute("data-pane")).toBe(false);
   });
 
   it("shows a use's recommended picture under its text, captioned, and none for a use without one", () => {
-    const el = page();
-    const shell = new Shell(el, () => []);
-    shell.load({ eyebrow: "Angles", title: "T", accent: "#f472b6" }, (s) => ({
-      ...build(s),
-      uses: [
-        { title: "Trusses", text: "Rigid.", tags: ["building"], image: { src: "/assets/truss.jpg", caption: "A roof truss.", alt: "Timber triangles." } },
-        { title: "Ramps", text: "Sloped.", tags: ["building"], image: { src: "/assets/ramp.jpg", caption: "A ramp at a door." } },
-        { title: "Surveying", text: "Angles.", tags: ["navigation"] },
-      ],
-    }));
+    const { el } = loaded(
+      withTriangle({
+        uses: [
+          { title: "Trusses", text: "Rigid.", tags: ["building"], image: { src: "/assets/truss.jpg", caption: "A roof truss.", alt: "Timber triangles." } },
+          { title: "Ramps", text: "Sloped.", tags: ["building"], image: { src: "/assets/ramp.jpg", caption: "A ramp at a door." } },
+          { title: "Surveying", text: "Angles.", tags: ["navigation"] },
+        ],
+      }),
+    );
     const items = el.column.querySelectorAll(".uses-pane .aside-item");
     const figures = [...items].map((item) => {
       const figure = item.querySelector("figure.aside-figure");
@@ -277,32 +247,24 @@ describe("Shell", () => {
     ]);
   });
 
-  it("shows a step's subtitle under its title, and none for a step without one", () => {
-    const el = page();
-    const shell = new Shell(el, () => []);
-    shell.load({ eyebrow: "Angles", title: "T", accent: "#f472b6" }, (s) => {
-      const view = build(s);
-      return { ...view, steps: view.steps.map((step, i) => (i === 1 ? { ...step, subtitle: "Proves nothing" } : step)) };
-    });
-    const subtitles = [...el.steps.querySelectorAll(".step")].map((section) => {
-      const sub = section.querySelector(".step-head .step-subtitle");
-      return sub && { text: sub.textContent, afterTitle: sub.previousElementSibling?.className };
-    });
-    expect(subtitles).toEqual([null, { text: "Proves nothing", afterTitle: "step-title" }, null, null]);
+  it("shows the idea's subtitle under its title, and none for an idea without one", () => {
+    const sub = (el: ShellElements) => el.body.querySelector(".idea-subtitle");
+    const { el } = loaded(withTriangle({ idea: { title: "T", subtitle: "Proves SSS", text: "Text." } }));
+    expect(sub(el)!.textContent).toBe("Proves SSS");
+    expect(sub(el)!.previousElementSibling!.className).toBe("idea-title");
+    expect(sub(loaded().el)).toBeNull();
   });
 
   it("leaves out an aside a lesson gives nothing for", () => {
-    const el = page();
-    const shell = new Shell(el, () => []);
-    shell.load({ eyebrow: "Angles", title: "T", accent: "#f472b6" }, (s) => ({ ...build(s), likes: [] }));
-    expect(el.steps.querySelectorAll(".aside")).toHaveLength(0);
+    const { el } = loaded(withTriangle({ likes: [] }));
+    expect(el.body.querySelectorAll(".aside")).toHaveLength(0);
   });
 
   it("leads from a hovered formula term to its marks on the figure", () => {
     const el = page();
     const shell = new Shell(el, () => []);
     shell.load({ eyebrow: "Angles", title: "T", accent: "#f472b6" }, () => ({
-      steps: [{ title: "One", text: "Look at $A$." }],
+      idea: { title: "One", text: "Look at $A$." },
       likes: [],
       uses: [],
       draw: (g) => g.point({ x: 1, y: 1 }, { term: "apex" }),
@@ -321,8 +283,8 @@ describe("Shell", () => {
     expect(Number(lines()[0].getAttribute("y2"))).toBeCloseTo(end.y);
     expect(el.readouts.querySelector(".term-focus")).not.toBeNull();
 
-    // The same symbol in the step text stands for the lesson's term.
-    el.steps.querySelector("[data-term='pt:A']")!.dispatchEvent(pointer("pointermove", { x: 0, y: 0 }));
+    // The same symbol in the idea stands for the lesson's term.
+    el.body.querySelector("[data-term='pt:A']")!.dispatchEvent(pointer("pointermove", { x: 0, y: 0 }));
     tick();
     expect(lines()).toHaveLength(1);
     expect(Number(lines()[0].getAttribute("x2"))).toBeCloseTo(end.x);
@@ -332,13 +294,13 @@ describe("Shell", () => {
     expect(lines()).toHaveLength(0);
   });
 
-  it("leads from names and numbers in the steps and formulas to the figure, unless it does not show them", () => {
+  it("leads from names and numbers in the idea and formulas to the figure, unless it does not show them", () => {
     const el = page();
     const shell = new Shell(el, () => []);
     const A = { x: -2, y: 0 };
     const B = { x: 2, y: 0 };
     shell.load({ eyebrow: "Lines", title: "T", accent: "#f472b6" }, () => ({
-      steps: [{ title: "One", text: "Side $AB$ is not $CD$." }],
+      idea: { title: "One", text: "Side $AB$ is not $CD$." },
       likes: [],
       uses: [],
       draw: (g) => {
@@ -353,29 +315,29 @@ describe("Shell", () => {
     const lines = () => [...el.leader.querySelectorAll("line")].filter((l) => l.style.display !== "none");
     const at = (host: HTMLElement, id: string) => host.querySelector<HTMLElement>(`[data-term='${id}']`)!;
 
-    at(el.steps, "seg:A.B").dispatchEvent(pointer("pointermove", { x: 0, y: 0 }));
+    at(el.body, "seg:A.B").dispatchEvent(pointer("pointermove", { x: 0, y: 0 }));
     tick();
     expect(lines()).toHaveLength(1);
     const middle = screenOf(shell, { x: 0, y: 0 });
     expect(Number(lines()[0].getAttribute("x2"))).toBeCloseTo(middle.x);
     expect(Number(lines()[0].getAttribute("y2"))).toBeCloseTo(middle.y);
-    expect(at(el.steps, "seg:A.B").classList.contains("term-focus")).toBe(true);
+    expect(at(el.body, "seg:A.B").classList.contains("term-focus")).toBe(true);
 
     at(el.readouts, "num:4").dispatchEvent(pointer("pointermove", { x: 0, y: 0 }));
     tick();
     expect(lines()).toHaveLength(1);
 
     // Nothing on the figure is CD or 9: not underlined, not lit, no leader.
-    for (const [host, id] of [[el.steps, "seg:C.D"], [el.readouts, "num:9"]] as const) {
+    for (const [host, id] of [[el.body, "seg:C.D"], [el.readouts, "num:9"]] as const) {
       at(host, id).dispatchEvent(pointer("pointermove", { x: 0, y: 0 }));
       tick();
       expect(lines()).toHaveLength(0);
       expect(at(host, id).className).toBe("enclosing");
     }
-    expect(at(el.steps, "seg:A.B").classList.contains("term-linked")).toBe(true);
+    expect(at(el.body, "seg:A.B").classList.contains("term-linked")).toBe(true);
   });
 
-  it("lights the hovered feature on the figure, and only its other mentions in the steps and formulas", () => {
+  it("lights the hovered feature on the figure, and only its other mentions in the idea and formulas", () => {
     const styles: string[] = [];
     const recording = new Proxy({} as Record<string, unknown>, {
       get: (store, name: string) => (name in store ? store[name] : () => undefined),
@@ -392,10 +354,7 @@ describe("Shell", () => {
     const C = { x: 0, y: 2 };
     const shell = new Shell(el, () => []);
     shell.load({ eyebrow: "Lines", title: "T", accent: "#f472b6" }, () => ({
-      steps: [
-        { title: "One", text: "Side $BA$ of $\\triangle ABC$." },
-        { title: "Two", text: "Again $AB$, and $CA$." },
-      ],
+      idea: { title: "One", text: "Side $BA$ of $\\triangle ABC$; again $AB$, and $CA$." },
       likes: [],
       uses: [],
       draw: (g) => {
@@ -408,29 +367,26 @@ describe("Shell", () => {
     }));
     tick();
     const at = (host: Element, id: string) => host.querySelector<HTMLElement>(`[data-term='${id}']`)!;
-    const step = (n: number) => el.steps.querySelectorAll(".step")[n];
     /** The terms gently lit, wherever they are, as host and id. */
     const echoed = () =>
-      [...document.querySelectorAll<HTMLElement>(".term-echo")].map(
-        (t) => `${el.readouts.contains(t) ? "formulas" : `step ${t.closest<HTMLElement>(".step")!.dataset.step}`} ${t.dataset.term}`,
-      );
+      [...document.querySelectorAll<HTMLElement>(".term-echo")].map((t) => `${el.readouts.contains(t) ? "formulas" : "idea"} ${t.dataset.term}`);
     const highlight = () => styles.some((style) => style.includes("255, 250, 228"));
     expect(echoed()).toEqual([]);
 
-    // From the step text: its mentions in the formulas and in the other steps, never the hovered one.
-    at(step(0), "seg:B.A").dispatchEvent(pointer("pointermove", { x: 0, y: 0 }));
+    // From the idea: its other mentions there and in the formulas, never the hovered one.
+    at(el.body, "seg:B.A").dispatchEvent(pointer("pointermove", { x: 0, y: 0 }));
     styles.length = 0;
     tick();
     expect(highlight()).toBe(true);
-    expect(echoed()).toEqual(["step 1 seg:A.B", "formulas seg:A.B"]);
+    expect(echoed()).toEqual(["idea seg:A.B", "formulas seg:A.B"]);
 
-    // From the formulas: its mentions in the step text.
+    // From the formulas: its mentions in the idea.
     at(el.readouts, "seg:A.B").dispatchEvent(pointer("pointermove", { x: 0, y: 0 }));
     tick();
-    expect(echoed()).toEqual(["step 0 seg:B.A", "step 1 seg:A.B"]);
+    expect(echoed()).toEqual(["idea seg:B.A", "idea seg:A.B"]);
 
     // A triangle is not its area.
-    at(step(0), "poly:A.B.C").dispatchEvent(pointer("pointermove", { x: 0, y: 0 }));
+    at(el.body, "poly:A.B.C").dispatchEvent(pointer("pointermove", { x: 0, y: 0 }));
     tick();
     expect(echoed()).toEqual(["formulas poly:C.B.A"]);
 
@@ -474,7 +430,7 @@ describe("Shell", () => {
     expect(apex.y).toBeCloseTo(start.y + 1);
     // The apex may not drop to the base line.
     el.canvas.dispatchEvent(pointer("pointermove", screenOf(shell, { x: 0, y: -4 })));
-    expect(apex.y).toBeGreaterThan(1);
+    expect(apex.y).toBe(1);
     el.canvas.dispatchEvent(pointer("pointerup", screenOf(shell, { x: 0, y: -4 })));
     expect(apex.grabbed).toBe(false);
   });
@@ -482,85 +438,106 @@ describe("Shell", () => {
   it("starts over on reset", () => {
     const { shell, el, scene } = loaded();
     scene.handles[2].set({ x: -5, y: 4 });
-    shell.stepBy(1);
     shell.reset();
     tick();
-    expect(currentStep(el)).toBe("0");
-    expect(el.readouts.children).toHaveLength(4);
+    expect(el.readouts.children).toHaveLength(2);
+    expect(el.key.textContent).toContain("Angle at C");
   });
 });
 
-describe("StepList, paged", () => {
-  function list(): { steps: StepList; host: HTMLElement; picks: number[] } {
-    document.body.innerHTML = `<aside id="steps"><div id="step-list"></div></aside>`;
-    const host = document.getElementById("step-list")!;
-    const picks: number[] = [];
-    const steps = new StepList(host, (step) => {
-      picks.push(step);
-      steps.mark(step, true);
-    });
-    steps.show([1, 2, 3].map((n) => ({ title: `Step ${n}`, text: "Look." })), {
-      likes: [{ title: "Stacking chairs", text: "Each rests on the one below." }],
-      uses: [],
-    });
-    steps.setPaged(true);
-    return { steps, host, picks };
-  }
+describe("Shell, typing into a number", () => {
+  /** The element of number `slot` in `host`'s row `row`. */
+  const slot = (host: HTMLElement, row: number, n: number): HTMLElement =>
+    host.children[row].querySelector<HTMLElement>(`[data-slot="${n}"]`)!;
+  const input = (): HTMLInputElement | null => document.querySelector<HTMLInputElement>(".number-input");
+  const type = (text: string, key = "Enter"): void => {
+    const box = input()!;
+    box.value = text;
+    box.dispatchEvent(new Event("input"));
+    box.dispatchEvent(new KeyboardEvent("keydown", { key, bubbles: true }));
+  };
+  /** Run frames until a typed number has moved the figure all the way. */
+  const settle = (): void => {
+    for (let i = 0; i < 60; i++) tick(16);
+  };
 
-  const pagerButton = (label: string): HTMLButtonElement =>
-    document.querySelector<HTMLButtonElement>(`.step-pager button[aria-label="${label}"]`)!;
-
-  it("pages through the steps with the row above the list", () => {
-    const { picks } = list();
-    const label = document.querySelector(".step-pager-label")!;
-    expect(document.querySelector("#steps")!.firstElementChild!.className).toBe("step-pager");
-    expect(label.textContent).toBe("Step 1 of 3");
-    expect(pagerButton("Previous step").disabled).toBe(true);
-
-    pagerButton("Next step").click();
-    pagerButton("Next step").click();
-    expect(picks).toEqual([1, 2]);
-    expect(label.textContent).toBe("Step 3 of 3");
-    expect(pagerButton("Next step").disabled).toBe(true);
-    expect(document.querySelector('[aria-current="step"]')!.textContent).toContain("Step 3");
+  it("marks each number of a formula with its place, typeset", () => {
+    const { el } = loaded();
+    expect([...el.readouts.children[0].querySelectorAll("[data-slot]")].map((s) => s.getAttribute("data-slot"))).toEqual(["0", "1", "2", "3"]);
+    expect(el.key.querySelector("[data-slot='0']")).not.toBeNull();
   });
 
-  it("marks the last step, which the asides follow", () => {
-    const { host } = list();
-    expect(host.hasAttribute("data-last")).toBe(false);
-    pagerButton("Next step").click();
-    pagerButton("Next step").click();
-    expect(host.hasAttribute("data-last")).toBe(true);
+  it("opens a box with the number's value when a linked number is pressed, and puts it back on Escape", () => {
+    const { el, shell } = loaded();
+    const c = slot(el.readouts, 0, 2);
+    const shown = c.textContent!.replace(/[^\d.]/g, "");
+    c.click();
+    expect(input()!.value).toBe(shown);
+    expect(shell.typing()).toBe(true);
+    type("100", "Escape");
+    expect(input()).toBeNull();
+    expect(shell.typing()).toBe(false);
   });
 
-  it("reads a long step by scrolling without changing the step", () => {
-    const { host, picks } = list();
-    host.scrollTop = 400;
-    host.dispatchEvent(new Event("scroll"));
-    expect(picks).toEqual([]);
+  it("moves the figure so the number reads what was typed, every other number following", () => {
+    const { el, scene } = loaded();
+    const apex = scene.handles[2];
+    const before = { x: apex.x, y: apex.y };
+    slot(el.key, 0, 0).click();
+    type("90");
+    expect(input()).toBeNull();
+    settle();
+    expect(toDeg(angleAt(scene.handles[0], apex, scene.handles[1]))).toBeCloseTo(90, 0);
+    expect(slot(el.key, 0, 0).textContent).toContain("90");
+    expect(el.readouts.children[0].textContent).toContain("90");
+    // One corner moved, the apex, as the least change that does it.
+    expect({ x: apex.x, y: apex.y }).not.toEqual(before);
+    expect(scene.handles[0].x).toBe(-4);
+    expect(scene.handles[1].x).toBe(4);
   });
 
-  it("hides the pager for a lesson of one step", () => {
-    const { steps } = list();
-    steps.show([{ title: "Explore", text: "Drag." }], { likes: [], uses: [] });
-    expect(document.querySelector<HTMLElement>(".step-pager")!.hidden).toBe(true);
+  it("refuses a value no triangle gives, keeping the box open and the figure still", () => {
+    const { el, scene } = loaded();
+    const before = scene.handles.map((h) => ({ x: h.x, y: h.y }));
+    slot(el.key, 0, 0).click();
+    type("190");
+    expect(input()!.classList.contains("number-refused")).toBe(true);
+    expect(document.querySelector(".number-note")!.textContent).toBe("No shape of this figure gives that value.");
+    settle();
+    expect(scene.handles.map((h) => ({ x: h.x, y: h.y }))).toEqual(before);
+    type("not a number");
+    expect(document.querySelector(".number-note")!.textContent).toBe("Type a number.");
+  });
+
+  it("says so, and opens nothing, for a number no shape changes", () => {
+    const { el } = loaded();
+    slot(el.readouts, 0, 3).click();
+    expect(input()).toBeNull();
+    expect(document.querySelector(".number-note")!.textContent).toBe("This number holds however the figure moves.");
+  });
+
+  it("opens nothing for a number the figure does not show", () => {
+    // "AB = 8" is linked while the base's length is printed along it; with nothing drawn, it is not.
+    const { el } = loaded(withTriangle({ draw: () => {} }));
+    slot(el.readouts, 1, 0).click();
+    expect(input()).toBeNull();
+    expect(document.querySelector(".number-note")).toBeNull();
   });
 });
 
-describe("StepList, with a pane beside the steps", () => {
-  it("heads the column with tabs that swap the steps for the pane, keeping the step", () => {
-    document.body.innerHTML = `<aside id="steps"><div id="step-list"></div></aside>`;
-    const column = document.getElementById("steps")!;
-    const steps = new StepList(document.getElementById("step-list")!, (step) => steps.mark(step, true));
-    steps.show([1, 2].map((n) => ({ title: `Step ${n}`, text: "Look." })), { likes: [], uses: [] });
-    steps.mark(1, false);
+describe("IdeaColumn, with a pane beside the idea", () => {
+  it("heads the column with tabs that swap the idea for the pane", () => {
+    document.body.innerHTML = `<aside id="column"><div id="column-body"></div></aside>`;
+    const column = document.getElementById("column")!;
+    const ideas = new IdeaColumn(document.getElementById("column-body")!);
+    ideas.show({ title: "Idea", text: "Look." }, { likes: [], uses: [] });
     const pane = document.createElement("section");
     const shown = vi.fn();
-    steps.addPane("Explain", pane, shown);
+    ideas.addPane("Explain", pane, shown);
 
     const tabs = [...column.querySelectorAll<HTMLButtonElement>(".column-tab")];
     expect(column.firstElementChild!.className).toBe("column-tabs");
-    expect(tabs.map((t) => [t.textContent, t.getAttribute("aria-selected")])).toEqual([["Steps", "true"], ["Explain", "false"]]);
+    expect(tabs.map((t) => [t.textContent, t.getAttribute("aria-selected")])).toEqual([[IDEA_TAB, "true"], ["Explain", "false"]]);
     expect(column.lastElementChild).toBe(pane);
     expect(column.hasAttribute("data-pane")).toBe(false);
 
@@ -569,38 +546,38 @@ describe("StepList, with a pane beside the steps", () => {
     expect(tabs[1].getAttribute("aria-selected")).toBe("true");
     expect(shown).toHaveBeenCalledOnce();
     // Stacked on a phone, the pane takes as much room as the layout gives.
-    expect(steps.pagedHeight()).toBe(Infinity);
+    expect(ideas.naturalHeight()).toBe(Infinity);
 
     tabs[0].click();
     expect(column.hasAttribute("data-pane")).toBe(false);
-    expect(document.querySelector('[aria-current="step"]')!.textContent).toContain("Step 2");
+    expect(column.querySelector(".idea-title")!.textContent).toBe("Idea");
   });
 
   it("gives each pane a tab of its own, showing one at a time, and tells who asks when it shows a lesson", () => {
-    document.body.innerHTML = `<aside id="steps"><div id="step-list"></div></aside>`;
-    const column = document.getElementById("steps")!;
-    const steps = new StepList(document.getElementById("step-list")!, (step) => steps.mark(step, true));
+    document.body.innerHTML = `<aside id="column"><div id="column-body"></div></aside>`;
+    const column = document.getElementById("column")!;
+    const ideas = new IdeaColumn(document.getElementById("column-body")!);
     const found = vi.fn();
-    whenStepColumn(found);
-    expect(found).toHaveBeenCalledWith(steps);
+    whenIdeaColumn(found);
+    expect(found).toHaveBeenCalledWith(ideas);
     const explain = document.createElement("section");
     const copy = document.createElement("section");
-    steps.addPane("Explain", explain);
-    steps.addPane("Copy", copy);
+    ideas.addPane("Explain", explain);
+    ideas.addPane("Copy", copy);
     const tabs = [...column.querySelectorAll<HTMLButtonElement>(".column-tab")];
-    expect(tabs.map((t) => t.textContent)).toEqual(["Steps", "Explain", "Copy"]);
+    expect(tabs.map((t) => t.textContent)).toEqual([IDEA_TAB, "Explain", "Copy"]);
     expect([explain.hidden, copy.hidden]).toEqual([true, true]);
 
     tabs[2].click();
     expect([explain.hidden, copy.hidden]).toEqual([true, false]);
-    expect(steps.paneShown(copy)).toBe(true);
-    steps.showPane(explain);
+    expect(ideas.paneShown(copy)).toBe(true);
+    ideas.showPane(explain);
     expect([explain.hidden, copy.hidden]).toEqual([false, true]);
     expect(tabs.map((t) => t.getAttribute("aria-selected"))).toEqual(["false", "true", "false"]);
 
     const shown = vi.fn();
-    steps.onShow(shown);
-    steps.show([{ title: "Explore", text: "Drag." }], { likes: [], uses: [] });
+    ideas.onShow(shown);
+    ideas.show({ title: "Idea", text: "Look." }, { likes: [], uses: [] });
     expect(shown).toHaveBeenCalledOnce();
   });
 });
@@ -783,31 +760,27 @@ describe("page chrome", () => {
 });
 
 describe("every lab lesson, in the shell", () => {
-  const modules = import.meta.glob<{ default: (s: Scene) => ReturnType<typeof build> }>("./lessons/*.ts", { eager: true });
+  const modules = import.meta.glob<{ default: LessonBuilder }>("./lessons/*.ts", { eager: true });
   const labLessons = lessons.filter((l) => l.lab);
 
   // A term is underlined as linked only when the figure shows it, so pointing
   // at one must always lead somewhere: the parallelogram's B and D, labelled
   // by their handles, once were linked yet led nowhere.
-  it.each(labLessons.map((l) => [l.slug] as const))("%s leads from every linked term, at every step", (slug) => {
+  it.each(labLessons.map((l) => [l.slug] as const))("%s leads from every linked term", (slug) => {
     const el = page();
     const shell = new Shell(el, () => []);
     shell.load({ eyebrow: "", title: slug, accent: "#38d9a9" }, (s) => modules[`./lessons/${slug}.ts`].default(s));
     tick();
+    tick();
     const leaders = () => [...el.leader.querySelectorAll("line")].filter((l) => l.style.display !== "none").length;
     const dead: string[] = [];
-    el.steps.querySelectorAll(".step").forEach((section, step) => {
-      shell.goTo(step);
-      tick(5000);
+    const linked = [el.body, el.readouts, el.key].flatMap((host) => [...host.querySelectorAll<HTMLElement>(".term-linked")]);
+    for (const t of linked) {
+      if (!t.isConnected) continue;
+      t.dispatchEvent(pointer("pointermove", { x: 0, y: 0 }));
       tick();
-      const linked = [...section.querySelectorAll<HTMLElement>(".term-linked"), ...el.readouts.querySelectorAll<HTMLElement>(".term-linked")];
-      for (const t of linked) {
-        if (!t.isConnected) continue;
-        t.dispatchEvent(pointer("pointermove", { x: 0, y: 0 }));
-        tick();
-        if (t.isConnected && t.classList.contains("term-linked") && leaders() === 0) dead.push(`step ${step + 1}: ${t.dataset.term}`);
-      }
-    });
+      if (t.isConnected && t.classList.contains("term-linked") && leaders() === 0) dead.push(t.dataset.term ?? "");
+    }
     document.documentElement.dispatchEvent(new PointerEvent("pointerleave"));
     expect(dead).toEqual([]);
   });

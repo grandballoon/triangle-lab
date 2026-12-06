@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360">
+  <rect width="640" height="360" fill="#131a23"/>
+  <g stroke="#0b0f14" stroke-width="6" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M160 228 h40 l10 40 h-60 Z" fill="#5a6878"/>
+    <rect x="120" y="264" width="120" height="14" rx="5" fill="#5a6878"/>
+    <rect x="56" y="62" width="248" height="170" rx="14" fill="#8fa3b8"/>
+    <rect x="76" y="82" width="208" height="130" rx="6" fill="#0b0f14"/>
+  </g>
+  <text x="180" y="174" font-family="system-ui, sans-serif" font-weight="700" font-size="76" text-anchor="middle" fill="#f2c14e">77</text>
+  <text x="180" y="322" font-family="system-ui, sans-serif" font-weight="700" font-size="24" text-anchor="middle" fill="#8fa3b8">stored as 1001101</text>
+  <g font-family="system-ui, sans-serif" font-weight="700" font-size="28" text-anchor="end" fill="#f3ead8">
+    <text x="580" y="130">77 ÷ 10 = 7 r <tspan fill="#f2c14e">7</tspan></text>
+    <text x="580" y="200">7 ÷ 10 = 0 r <tspan fill="#f2c14e">7</tspan></text>
+  </g>
+  <path d="M606 196 V116 M594 130 L606 114 L618 130" fill="none" stroke="#f2c14e" stroke-width="4" stroke-dasharray="10 8" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="480" y="270" font-family="system-ui, sans-serif" font-weight="700" font-size="24" text-anchor="middle" fill="#8fa3b8">decimal digits 7 and 7</text>
+</svg>

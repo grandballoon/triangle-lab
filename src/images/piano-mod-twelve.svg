@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360">
+  <rect width="640" height="360" fill="#131a23"/>
+  <g fill="#f3ead8" stroke="#0b0f14" stroke-width="5" stroke-linejoin="round"><rect x="50" y="160" width="36" height="160" rx="4"/><rect x="86" y="160" width="36" height="160" rx="4"/><rect x="122" y="160" width="36" height="160" rx="4"/><rect x="158" y="160" width="36" height="160" rx="4"/><rect x="194" y="160" width="36" height="160" rx="4" fill="#f2c14e"/><rect x="230" y="160" width="36" height="160" rx="4"/><rect x="266" y="160" width="36" height="160" rx="4"/><rect x="302" y="160" width="36" height="160" rx="4" fill="#f2c14e"/><rect x="338" y="160" width="36" height="160" rx="4"/><rect x="374" y="160" width="36" height="160" rx="4"/><rect x="410" y="160" width="36" height="160" rx="4"/><rect x="446" y="160" width="36" height="160" rx="4" fill="#f2c14e"/><rect x="482" y="160" width="36" height="160" rx="4"/><rect x="518" y="160" width="36" height="160" rx="4"/><rect x="554" y="160" width="36" height="160" rx="4" fill="#f2c14e"/></g>
+  <g fill="#0f1620" stroke="#0b0f14" stroke-width="5" stroke-linejoin="round"><rect x="75" y="160" width="22" height="95" rx="3"/><rect x="111" y="160" width="22" height="95" rx="3"/><rect x="183" y="160" width="22" height="95" rx="3"/><rect x="219" y="160" width="22" height="95" rx="3"/><rect x="255" y="160" width="22" height="95" rx="3"/><rect x="327" y="160" width="22" height="95" rx="3"/><rect x="363" y="160" width="22" height="95" rx="3"/><rect x="435" y="160" width="22" height="95" rx="3"/><rect x="471" y="160" width="22" height="95" rx="3"/><rect x="507" y="160" width="22" height="95" rx="3"/></g>
+  <path d="M212 145 Q266 75 320 145 M464 145 Q518 75 572 145" fill="none" stroke="#f2c14e" stroke-width="4" stroke-linecap="round"/>
+  <path d="M320 147 L317 131.6 L306 140.2 Z M572 147 L569 131.6 L558 140.2 Z" fill="#f2c14e" stroke="#f2c14e" stroke-width="3" stroke-linejoin="round"/>
+  <g font-family="system-ui, sans-serif" font-weight="700" font-size="26" text-anchor="middle">
+    <text x="266" y="88" fill="#f2c14e">+5</text><text x="518" y="88" fill="#f2c14e">+5</text>
+    <text x="212" y="306" fill="#131a23">G</text><text x="320" y="306" fill="#131a23">C</text><text x="464" y="306" fill="#131a23">G</text><text x="572" y="306" fill="#131a23">C</text>
+  </g>
+</svg>

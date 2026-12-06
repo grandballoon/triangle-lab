@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360">
   <rect width="640" height="360" fill="#131a23"/>
   <g stroke="#0b0f14" stroke-width="5" stroke-linejoin="round">
-    <rect x="60" y="288" width="340" height="52" rx="26" fill="#5fb0e8"/><rect x="110" y="288" width="24" height="52" fill="#3d8bc4"/><rect x="326" y="288" width="24" height="52" fill="#3d8bc4"/>
+    <rect x="60" y="288" width="340" height="52" rx="26" fill="#5fb0e8"/><rect x="110" y="288" width="24" height="52" fill="#8fa3b8"/><rect x="326" y="288" width="24" height="52" fill="#8fa3b8"/>
     <rect x="220" y="254" width="20" height="36" fill="#8fa3b8"/>
     <circle cx="230" cy="160" r="100" fill="#f3ead8"/>
   </g>
@@ -10,7 +10,7 @@
   <g font-family="system-ui, sans-serif" font-weight="700" font-size="20" text-anchor="middle" fill="#8fa3b8">
     <text x="146.6" y="250">0</text><text x="113.5" y="149">50</text><text x="176.4" y="62">100</text><text x="283.6" y="62">150</text><text x="346.5" y="149" fill="#f3ead8">200</text><text x="313.4" y="250">250</text>
   </g>
-  <text x="196" y="190" font-family="system-ui, sans-serif" font-weight="700" font-size="17" text-anchor="middle" fill="#b8860b">reserve</text>
+  <text x="196" y="190" font-family="system-ui, sans-serif" font-weight="700" font-size="17" text-anchor="middle" fill="#8a5a34">reserve</text>
   <text x="230" y="224" font-family="system-ui, sans-serif" font-weight="700" font-size="18" text-anchor="middle" fill="#5a6878">bar</text>
   <path d="M230 160 L303.1 148.4" stroke="#0b0f14" stroke-width="11" stroke-linecap="round"/>
   <path d="M230 160 L303.1 148.4" stroke="#ef6b5b" stroke-width="5" stroke-linecap="round"/>

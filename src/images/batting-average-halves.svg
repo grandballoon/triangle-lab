@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360">
+  <rect width="640" height="360" fill="#131a23"/>
+  <rect y="300" width="640" height="60" fill="#2b3a2f"/>
+  <g stroke="#0b0f14" stroke-width="5" stroke-linejoin="round">
+    <path d="M454 56 L590 22 Q604 20 606 34 Q606 46 594 48 L460 72 Q448 74 446 64 Q446 58 454 56 Z" fill="#d9a066"/>
+    <circle cx="420" cy="54" r="18" fill="#eef4fb"/>
+  </g>
+  <path d="M410 44 Q420 54 410 66 M430 42 Q420 54 430 66" fill="none" stroke="#ef6b5b" stroke-width="3"/>
+  <path d="M80 210 H560" stroke="#8fa3b8" stroke-width="4" stroke-linecap="round"/>
+  <path d="M80 200 V220 M200 196 V224 M320 200 V220 M440 196 V224 M560 200 V220" stroke="#8fa3b8" stroke-width="4"/>
+  <rect x="200" y="200" width="240" height="20" fill="#f2c14e" fill-opacity="0.2" stroke="#f2c14e" stroke-width="3" stroke-dasharray="8 6"/>
+  <g stroke="#0b0f14" stroke-width="4"><circle cx="200" cy="210" r="11" fill="#eef4fb"/><circle cx="440" cy="210" r="11" fill="#eef4fb"/><circle cx="279" cy="210" r="13" fill="#f2c14e"/></g>
+  <g font-family="system-ui, sans-serif" font-weight="700" text-anchor="middle">
+    <g font-size="20" fill="#8fa3b8"><text x="200" y="152">before</text><text x="440" y="152">after</text><text x="279" y="104" fill="#f2c14e">season</text></g>
+    <g font-size="26" fill="#eef4fb"><text x="200" y="182">30/100</text><text x="440" y="182">20/50</text></g>
+    <text x="279" y="134" font-size="26" fill="#f2c14e">50/150</text>
+    <g font-size="22" fill="#8fa3b8"><text x="200" y="256">.300</text><text x="440" y="256">.400</text></g>
+    <text x="279" y="282" font-size="22" fill="#f2c14e">.333</text>
+  </g>
+</svg>

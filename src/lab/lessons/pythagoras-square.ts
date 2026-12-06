@@ -1,11 +1,12 @@
-// The Pythagorean theorem by dissection. Four copies of a right triangle fit
-// inside the square on its hypotenuse and leave a small square of side |a − b|
-// in the middle, so c² = 4·(ab/2) + (a − b)² = a² + b².
+// The Pythagorean theorem by dissection. The finished figure shows four
+// copies of the reader's right triangle fitted inside the square on its
+// hypotenuse, leaving a small square of side |a − b| in the middle, so
+// c² = 4·(ab/2) + (a − b)² = a² + b².
 
 import { C, tint } from "../draw.ts";
-import { add, angleOf, centroid, clamp, dist, fmt, lerp, perp, polar, scale, sub } from "../geo.ts";
+import { add, angleOf, centroid, clamp, dist, fmt, perp, polar, scale, sub } from "../geo.ts";
 import { agree, holds } from "../kit/triangles-centres.ts";
-import { lesson } from "../scene.ts";
+import { lesson, term } from "../scene.ts";
 import deckFrame345Image from "../../images/deck-frame-3-4-5.svg";
 import gameMonsterDistanceImage from "../../images/game-monster-distance.svg";
 import lunarMountainHeightImage from "../../images/lunar-mountain-height.svg";
@@ -40,24 +41,10 @@ export default lesson((s) => {
   });
 
   return {
-    steps: [
-      {
-        title: "A square on the hypotenuse",
-        text: "Drag $A$ and $B$ to change the legs $a$ and $b$. The square on the right has the hypotenuse $c$ as its side, so its area is $c^2$. How does that compare with $a^2 + b^2$?",
-      },
-      {
-        title: "Four copies",
-        text: "Four copies of the triangle fit inside the square, each with its hypotenuse along one side. They meet cleanly at the corners because the two acute angles of the triangle add up to $90^\\circ$.",
-      },
-      {
-        title: "The hole in the middle",
-        text: "Along each inner line, the long leg of one copy runs beside the short leg of the next and overshoots it by $|a - b|$. Those four leftovers meet at right angles: the hole is a square of side $|a - b|$.",
-      },
-      {
-        title: "Add the pieces",
-        text: "The big square is four triangles plus the hole: $c^2 = 4 \\cdot \\tfrac12 ab + (a - b)^2 = 2ab + a^2 - 2ab + b^2 = a^2 + b^2$.",
-      },
-    ],
+    idea: {
+      title: "Four triangles in a square",
+      text: "Four copies of the right triangle fit inside the square on its hypotenuse $c$, each with its hypotenuse along one side; they meet cleanly at the corners because the triangle's two acute angles add up to $90^\\circ$. Along each inner line the long leg of one copy overshoots the short leg of the next by $|a - b|$, so the pink hole in the middle is a square of side $|a - b|$. The big square is the four triangles plus the hole: $c^2 = 4 \\cdot \\tfrac12 ab + (a - b)^2 = a^2 + b^2$.",
+    },
 
     likes: [
       {
@@ -113,14 +100,14 @@ export default lesson((s) => {
       },
     ],
 
-    draw(g, f) {
+    draw(g) {
       const { a, b, c } = legs();
 
       // The learner's triangle.
       g.polygon([CORNER, B, A], { fill: tint(C.blue, 0.25), stroke: null });
-      g.segment(CORNER, B, { color: LEG_A });
-      g.segment(CORNER, A, { color: LEG_B });
-      g.segment(A, B, { color: g.accent });
+      g.segment(CORNER, B, { color: LEG_A, term: "a" });
+      g.segment(CORNER, A, { color: LEG_B, term: "b" });
+      g.segment(A, B, { color: g.accent, term: "c" });
       g.angle(B, CORNER, A, { r: 16, width: 2 });
       g.along(CORNER, B, "a", { color: LEG_A, offset: -16 });
       g.along(CORNER, A, "b", { color: LEG_B, offset: 16 });
@@ -142,36 +129,26 @@ export default lesson((s) => {
         return add(from, add(scale(u, (a * a) / c), scale(perp(u), (a * b) / c)));
       });
 
-      if (f.at(2) > 0) g.polygon(rightAngles, { fill: tint(HOLE, 0.4), stroke: null, alpha: f.at(2) });
-
-      if (f.at(1) > 0) {
-        const t = f.at(1);
-        rightAngles.forEach((target, i) => {
-          // Slide and turn the learner's triangle into its place.
-          const turn = angleOf(sub(corners[i], target)) * t;
-          const corner = lerp(CORNER, target, t);
-          const endOfA = polar(corner, a, turn);
-          const endOfB = polar(corner, b, turn + Math.PI / 2);
-          const copy = [corner, endOfA, endOfB];
-          g.polygon(copy, { fill: tint(C.blue, 0.25), color: C.ink, width: 2, alpha: t });
-          if (i === 0) {
-            g.along(corner, endOfA, "a", { color: LEG_A, alpha: t, offset: 14 });
-            g.along(corner, endOfB, "b", { color: LEG_B, alpha: t, offset: -14 });
-          }
-          if (f.at(3) > 0) g.label(centroid(copy), "½ab", { size: 13, alpha: f.at(3) });
-        });
-      }
-
-      g.polygon(corners, { color: g.accent });
-      g.along(corners[0], corners[1], "c", { color: g.accent, offset: -16 });
-      g.label(SQUARE_CENTRE, "c²", { color: g.accent, size: 22, bold: true, alpha: 1 - f.at(1) });
-
-      if (f.at(2) > 0) {
-        const difference = a >= b ? "a − b" : "b − a";
-        g.polygon(rightAngles, { color: HOLE, width: 2.5, alpha: f.at(2) });
-        if (Math.abs(a - b) > 0.5) {
-          g.along(rightAngles[0], rightAngles[1], difference, { color: HOLE, alpha: f.at(2), offset: -14, size: 13 });
+      g.polygon(rightAngles, { fill: tint(HOLE, 0.4), stroke: null });
+      rightAngles.forEach((corner, i) => {
+        // The learner's triangle, turned into its place.
+        const turn = angleOf(sub(corners[i], corner));
+        const copy = [corner, polar(corner, a, turn), polar(corner, b, turn + Math.PI / 2)];
+        g.polygon(copy, { fill: tint(C.blue, 0.25), color: C.ink, width: 2, term: "four" });
+        if (i === 0) {
+          g.along(copy[0], copy[1], "a", { color: LEG_A, offset: 14 });
+          g.along(copy[0], copy[2], "b", { color: LEG_B, offset: -14 });
         }
+        g.label(centroid(copy), "½ab", { size: 13 });
+      });
+
+      g.polygon(corners, { color: g.accent, term: "c2" });
+      g.along(corners[0], corners[1], "c", { color: g.accent, offset: -16 });
+
+      const difference = a >= b ? "a − b" : "b − a";
+      g.polygon(rightAngles, { color: HOLE, width: 2.5, term: "hole" });
+      if (Math.abs(a - b) > 0.5) {
+        g.along(rightAngles[0], rightAngles[1], difference, { color: HOLE, offset: -14, size: 13 });
       }
     },
 
@@ -179,20 +156,26 @@ export default lesson((s) => {
       const { a, b, c } = legs();
       const triangles = 4 * ((a * b) / 2);
       const hole = (a - b) ** 2;
-      const square = c * c;
-      const pieces = holds(agree(triangles + hole, square));
       return [
-        { label: "Sides", tex: `a = ${fmt(a, 2)},\\ b = ${fmt(b, 2)},\\ c = ${fmt(c, 2)}` },
-        { label: "Four triangles", tex: `4 \\cdot \\tfrac12 ab = ${fmt(triangles, 2)}` },
-        { label: "The hole", tex: `(a - b)^2 = ${fmt(hole, 2)}` },
-        { label: "Pieces together", tex: `2ab + (a - b)^2 = ${fmt(triangles + hole, 2)}`, tone: pieces },
-        { label: "Square on the hypotenuse", tex: `c^2 = ${fmt(square, 2)}`, tone: pieces },
+        { label: "Sides", tex: `a = ${term("a", fmt(a, 2))},\\ b = ${term("b", fmt(b, 2))},\\ c = ${term("c", fmt(c, 2))}` },
+        { label: "Four triangles", tex: `4 \\cdot \\tfrac12 ab = ${term("four", fmt(triangles, 2))}` },
+        { label: "The hole", tex: `(a - b)^2 = ${term("hole", fmt(hole, 2))}` },
         {
-          label: "Squares on the legs",
-          tex: `a^2 + b^2 = ${fmt(a * a, 2)} + ${fmt(b * b, 2)} = ${fmt(a * a + b * b, 2)}`,
-          tone: holds(agree(a * a + b * b, square)),
+          label: "Pieces together",
+          tex: `2ab + (a - b)^2 = ${fmt(triangles + hole, 2)}`,
+          tone: holds(agree(triangles + hole, c * c)),
         },
+        { label: "Squares on the legs", tex: `a^2 + b^2 = ${fmt(a * a, 2)} + ${fmt(b * b, 2)} = ${fmt(a * a + b * b, 2)}` },
       ];
+    },
+
+    key() {
+      const { a, b, c } = legs();
+      return {
+        label: "Square on the hypotenuse",
+        tex: `c^2 = a^2 + b^2 = ${term("c2", fmt(c * c, 2))}`,
+        tone: holds(agree(a * a + b * b, c * c)),
+      };
     },
   };
 });

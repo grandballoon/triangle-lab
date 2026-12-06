@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360">
+  <rect width="640" height="360" fill="#131a23"/>
+  <g stroke="#0b0f14" stroke-linejoin="round" stroke-linecap="round" stroke-width="6">
+    <rect x="70" y="40" width="500" height="280" rx="24" fill="#2a3340"/>
+    <rect x="100" y="70" width="440" height="90" rx="8" fill="#c9e4b4"/>
+  </g>
+  <g fill="#f2c14e" fill-opacity="0.3" stroke="#f2c14e" stroke-width="4" stroke-dasharray="8 6" stroke-linejoin="round">
+    <rect x="245" y="84" width="50" height="62" rx="6"/><rect x="301" y="84" width="50" height="62" rx="6"/><rect x="357" y="84" width="50" height="62" rx="6"/><rect x="413" y="84" width="50" height="62" rx="6"/><rect x="469" y="84" width="50" height="62" rx="6"/>
+  </g>
+  <text x="200 228 256 284 312 340 368 396 424 452 480 508" y="132" font-family="ui-monospace, monospace" font-weight="700" font-size="44" text-anchor="middle" fill="#0b0f14">0.4545454545</text>
+  <text x="320" y="214" font-family="system-ui, sans-serif" font-weight="700" text-anchor="middle" font-size="34" fill="#f2c14e">45/99 = 5/11</text>
+  <g fill="#5a6878" stroke="#0b0f14" stroke-width="4">
+    <rect x="100" y="250" width="72" height="44" rx="8"/><rect x="192" y="250" width="72" height="44" rx="8"/><rect x="284" y="250" width="72" height="44" rx="8"/><rect x="376" y="250" width="72" height="44" rx="8"/><rect x="468" y="250" width="72" height="44" rx="8"/>
+  </g>
+</svg>

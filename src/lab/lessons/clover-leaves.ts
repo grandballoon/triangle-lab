@@ -1,11 +1,13 @@
 // Four semicircles drawn inward on the sides of a square overlap in four
 // leaves. Together the semicircles cover the square, covering each leaf twice
 // and everything else once, so the leaves are four semicircles minus the square.
+// The finished figure tints each semicircle and marks how many lie over each
+// part of the square.
 
 import { C, tint } from "../draw.ts";
 import { fmt, lerp, polar, vec, type Vec } from "../geo.ts";
 import { agree, outline, tracedArea, type Arc } from "../kit/areas.ts";
-import { lesson } from "../scene.ts";
+import { lesson, term } from "../scene.ts";
 import phoneMastCoverageImage from "../../images/phone-mast-coverage.svg";
 import squareLawnSprinklersImage from "../../images/square-lawn-sprinklers.svg";
 
@@ -30,24 +32,10 @@ export default lesson((s) => {
   };
 
   return {
-    steps: [
-      {
-        title: "Four leaves",
-        text: "Slide $s$ to resize the square. On each side sits a semicircle, drawn inward with that side as its diameter. Where two semicircles overlap they make a leaf. How much area do the four leaves have?",
-      },
-      {
-        title: "The simple pieces",
-        text: "A leaf has no formula of its own, but the pieces around it do: a square of side $s$, and four semicircles of radius $\\frac{s}{2}$, each with area $\\tfrac12 \\pi \\left(\\frac{s}{2}\\right)^2$.",
-      },
-      {
-        title: "Count the layers",
-        text: "Lay all four semicircles down. They cover the whole square and nothing outside it. Every point of a leaf is under two semicircles; every other point is under just one.",
-      },
-      {
-        title: "Remove one layer",
-        text: "So the four semicircles add up to the square plus the leaves a second time. Taking one square away leaves the leaves: $4 \\cdot \\tfrac12\\pi\\left(\\frac{s}{2}\\right)^2 - s^2 = \\left(\\frac{\\pi}{2} - 1\\right)s^2$.",
-      },
-    ],
+    idea: {
+      title: "Four leaves by counting layers",
+      text: "On each side of the square sits a semicircle drawn inward, and where two overlap they make a leaf. Together the four semicircles cover the square exactly, every leaf twice and everything else once, as the $\\times 2$ and $\\times 1$ marks show. So the four semicircles add up to the square plus the leaves, and the leaves are the semicircles less the square: $4 \\cdot \\tfrac12\\pi\\left(\\frac{s}{2}\\right)^2 - s^2 = \\left(\\frac{\\pi}{2} - 1\\right)s^2$.",
+    },
 
     likes: [
       {
@@ -82,38 +70,30 @@ export default lesson((s) => {
       },
     ],
 
-    draw(g, f) {
+    draw(g) {
       const { r, centers, corners, leaves } = figure();
-
-      // The leaves step back while the semicircles are laid down, then return.
-      const leafAlpha = 1 - 0.75 * (f.at(1) - f.at(3));
-      if (f.at(1) > 0) {
-        centers.forEach((c, j) => {
-          const from = j * QUARTER;
-          g.sector(c, r, from, from + Math.PI, { fill: tint(SEMICIRCLES[j], 0.26), stroke: null, alpha: f.at(1) });
-        });
-      }
-      for (const leaf of leaves) g.polygon(outline(leaf), { fill: tint(g.accent, 0.5), stroke: null, alpha: leafAlpha });
 
       centers.forEach((c, j) => {
         const from = j * QUARTER;
-        g.arc(c, r, from, from + Math.PI, { color: f.step >= 1 ? SEMICIRCLES[j] : g.accent, width: 2.5 });
+        g.sector(c, r, from, from + Math.PI, { fill: tint(SEMICIRCLES[j], 0.26), stroke: null });
+      });
+      for (const leaf of leaves) g.polygon(outline(leaf), { fill: tint(g.accent, 0.35), stroke: null, term: "leaves" });
+
+      centers.forEach((c, j) => {
+        const from = j * QUARTER;
+        g.arc(c, r, from, from + Math.PI, { color: SEMICIRCLES[j], width: 2.5 });
       });
       g.polygon(corners, {});
       g.along(corners[0], corners[1], `s = ${fmt(side.value)}`, { offset: -16 });
 
-      if (f.at(1) > 0) {
-        const a = f.at(1) - f.at(2);
-        g.segment(centers[0], O, { color: SEMICIRCLES[0], width: 2, dash: [6, 5], alpha: a });
-        g.point(centers[0], { color: SEMICIRCLES[0], r: 3.5, alpha: a });
-        g.label(lerp(centers[0], O, 0.5), `s/2 = ${fmt(r)}`, { color: SEMICIRCLES[0], size: 14, align: "left", dx: 8, alpha: a });
-      }
-      if (f.at(2) > 0) {
-        const layers = (p: Vec, text: string): void => g.label(p, text, { size: 16, bold: true, alpha: f.at(2) });
-        for (let j = 0; j < 4; j++) {
-          layers(lerp(O, corners[j], 0.5), "×2");
-          layers(lerp(O, centers[j], 0.62), "×1");
-        }
+      g.segment(centers[0], O, { color: SEMICIRCLES[0], width: 2, dash: [6, 5] });
+      g.point(centers[0], { color: SEMICIRCLES[0], r: 3.5 });
+      g.label(lerp(centers[0], O, 0.72), `s/2 = ${fmt(r)}`, { color: SEMICIRCLES[0], size: 14, align: "left", dx: 8 });
+
+      const layers = (p: Vec, text: string): void => g.label(p, text, { size: 16, bold: true });
+      for (let j = 0; j < 4; j++) {
+        layers(lerp(O, corners[j], 0.5), "×2");
+        layers(lerp(O, centers[j], 0.62), "×1");
       }
     },
 
@@ -131,9 +111,19 @@ export default lesson((s) => {
         { label: "Four semicircles", tex: `4 \\cdot ${fmt(semicircle, 2)} = ${fmt(4 * semicircle, 2)}` },
         { label: "Square", tex: `s^2 = ${fmt(v)}^2 = ${fmt(square, 2)}` },
         { label: "Semicircles minus square", tex: `${fmt(4 * semicircle, 2)} - ${fmt(square, 2)} = ${fmt(leavesByLayers, 2)}`, tone },
-        { label: "As a formula", tex: `\\left(\\tfrac{\\pi}{2} - 1\\right)s^2 = ${fmt(formula, 2)}`, tone },
         { label: "Leaves, measured by tracing their edges", tex: `${fmt(traced, 2)}`, tone },
       ];
+    },
+
+    key() {
+      const { leaves } = figure();
+      const formula = (Math.PI / 2 - 1) * side.value ** 2;
+      const traced = leaves.reduce((sum, leaf) => sum + tracedArea(leaf), 0);
+      return {
+        label: "The four leaves",
+        tex: `\\left(\\tfrac{\\pi}{2} - 1\\right)s^2 = ${term("leaves", fmt(formula, 2))}`,
+        tone: agree(formula, traced) ? "good" : "warn",
+      };
     },
   };
 });

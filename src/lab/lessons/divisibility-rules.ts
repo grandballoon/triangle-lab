@@ -2,11 +2,12 @@
 // powers of ten. Ten is a multiple of 2 and 5, a hundred of 4 and a
 // thousand of 8, so the last digits decide those; each power of ten is one
 // more than a multiple of 9, so the digit sum decides 3 and 9; and they
-// alternate round multiples of 11, so the alternating sum decides 11.
+// alternate round multiples of 11, so the alternating sum decides 11. The
+// finished figure shows the test picked, with every divisor it decides.
 
 import { C, tint } from "../draw.ts";
 import { box } from "../kit/proportions.ts";
-import { lesson, type Readout } from "../scene.ts";
+import { lesson, type Idea, type Readout } from "../scene.ts";
 import barcodeCheckDigitImage from "../../images/barcode-check-digit.svg";
 import chairsRowsNineImage from "../../images/chairs-rows-nine.svg";
 
@@ -16,50 +17,53 @@ const YES = C.green;
 const NO = C.red;
 const PLACES = ["1000s", "100s", "10s", "1s"];
 
-type Rule = { d: number; test: (ds: number[], n: number) => string; ok: (n: number) => boolean; parts: number[] };
+/** One divisor's test: the part of the number that decides it, and what that part is called. */
+type Rule = { d: number; part: number; name: string };
+
+const TESTS = ["last digits", "digit sum", "alternating sum"] as const;
+type Test = (typeof TESTS)[number];
+
+/** What each test says, as a finished fact about the figure. */
+const SAYS: Record<Test, string> = {
+  "last digits":
+    "Since 10 is a multiple of 2, 5 and 10, every place but the ones is too, so the last digit decides them. A hundred is a multiple of 4, so the last two digits decide 4, and a thousand is a multiple of 8, so the last three decide 8: the lit boxes.",
+  "digit sum":
+    "Each power of ten is one more than a multiple of 9, $10 = 9 + 1$, $100 = 99 + 1$, $1000 = 999 + 1$, so a number differs from the sum of its digits by a multiple of 9. A number is divisible by 9, or by 3, exactly when its digit sum is: $1 + 2 + 3 + 3 = 9$, so $9 \\mid 1233$.",
+  "alternating sum":
+    "Powers of ten are alternately one less and one more than multiples of 11, $10 = 11 - 1$, $100 = 99 + 1$, $1000 = 1001 - 1$, so adding and subtracting the digits in turn from the right, the signs under the boxes, leaves a multiple of 11 out. A number is divisible by 11 exactly when that alternating sum is: for 1232, $2 - 3 + 2 - 1 = 0$, and $1232 = 11 \\cdot 112$.",
+};
 
 export default lesson((s) => {
+  const test = s.choice("Test", TESTS);
   const sliders = PLACES.map((label, i) =>
     s.slider({ label, at: { x: -7.6 + i * 3.8, y: -4.3 }, width: 2.8, min: 0, max: 9, value: [1, 2, 3, 3][i], step: 1 }),
   );
   const read = (): number[] => sliders.map((d) => d.value);
 
-  return {
-    steps: [
-      {
-        title: "Last digits",
-        text: "A number is its digits times powers of ten: $1233 = 1 \\cdot 1000 + 2 \\cdot 100 + 3 \\cdot 10 + 3$. Since 10 is a multiple of 2, 5 and 10, everything but the ones digit is too, and the last digit decides them. A hundred is a multiple of 4, so the last two digits decide 4; a thousand is a multiple of 8, so the last three decide 8.",
-      },
-      {
-        title: "Digit sums",
-        text: "Each power of ten is one more than a multiple of 9: $10 = 9 + 1$, $100 = 99 + 1$, $1000 = 999 + 1$. So a number differs from the sum of its digits by a multiple of 9, and the two leave the same remainder on division by 9, and by 3. A number is divisible by 9, or by 3, exactly when its digit sum is: $1 + 2 + 3 + 3 = 9$, so $9 \\mid 1233$.",
-      },
-      {
-        title: "Alternating sums",
-        text: "Powers of ten are alternately one more and one less than multiples of 11: $10 = 11 - 1$, $100 = 99 + 1$, $1000 = 1001 - 1$. So add and subtract the digits in turn from the right; the number is divisible by 11 exactly when that alternating sum is. For 1232, $2 - 3 + 2 - 1 = 0$, and indeed $1232 = 11 \\cdot 112$.",
-      },
-      {
-        title: "Combining tests",
-        text: "When a divisor splits into factors with no common factor, test each one. A number is divisible by 6 when it passes the tests for 2 and for 3; by 12 for 3 and 4; by 15 for 3 and 5. The factors must share nothing: 12 is divisible by 2 and by 4 but not by 8.",
-      },
-    ],
+  const idea = (): Idea => ({
+    title: "Divisibility at a glance",
+    text: `A number is its digits times powers of ten, $1233 = 1 \\cdot 1000 + 2 \\cdot 100 + 3 \\cdot 10 + 3$, so what each power of ten leaves over decides a test. ${SAYS[test.value]}`,
+  });
 
-    draw(g, f) {
+  return {
+    idea,
+
+    draw(g) {
       const ds = read();
       const n = ds.reduce((acc, d) => acc * 10 + d, 0);
-      const step = f.step;
+      const which = test.value;
 
       // The digits in boxes across the top, the deciding ones lit.
       const cw = 1.3;
       const x0 = -2 * cw;
-      const lit = (i: number): boolean => step === 0 ? i >= 1 : step <= 2;
+      const lit = (i: number): boolean => (which === "last digits" ? i >= 1 : true);
       ds.forEach((d, i) => {
         const lo = { x: x0 + i * cw + 0.08, y: 2.4 };
         const hi = { x: lo.x + cw - 0.16, y: 3.7 };
         const on = lit(i);
         box(g, lo, hi, { color: on ? KEY : C.dim, fill: on ? tint(KEY, 0.15) : undefined, width: 2 });
         g.label({ x: (lo.x + hi.x) / 2, y: (lo.y + hi.y) / 2 }, String(d), { color: DIGIT, size: 26, bold: true });
-        const sign = step === 2 ? ((3 - i) % 2 === 0 ? "+" : "−") : step === 1 ? "+" : "";
+        const sign = which === "alternating sum" ? ((3 - i) % 2 === 0 ? "+" : "−") : which === "digit sum" ? "+" : "";
         if (sign) g.label({ x: (lo.x + hi.x) / 2, y: lo.y }, sign, { color: KEY, size: 18, bold: true, dy: -16 });
       });
       g.label({ x: x0 + 4 * cw, y: 3.05 }, `= ${n}`, { color: C.dim, size: 18, dx: 12, align: "left" });
@@ -68,66 +72,41 @@ export default lesson((s) => {
       const alt = ds.reduce((a, d, i) => a + ((3 - i) % 2 === 0 ? d : -d), 0);
       const lastTwo = ds[2] * 10 + ds[3];
       const lastThree = ds[1] * 100 + lastTwo;
-      const rules: Rule[][] = [
-        [
-          { d: 2, test: () => `last digit ${ds[3]}`, ok: (v) => v % 2 === 0, parts: [] },
-          { d: 5, test: () => `last digit ${ds[3]}`, ok: (v) => v % 5 === 0, parts: [] },
-          { d: 10, test: () => `last digit ${ds[3]}`, ok: (v) => v % 10 === 0, parts: [] },
-          { d: 4, test: () => `last two ${String(lastTwo).padStart(2, "0")}`, ok: (v) => v % 4 === 0, parts: [] },
-          { d: 8, test: () => `last three ${String(lastThree).padStart(3, "0")}`, ok: (v) => v % 8 === 0, parts: [] },
+      const rules: Record<Test, Rule[]> = {
+        "last digits": [
+          { d: 2, part: ds[3], name: `last digit ${ds[3]}` },
+          { d: 5, part: ds[3], name: `last digit ${ds[3]}` },
+          { d: 10, part: ds[3], name: `last digit ${ds[3]}` },
+          { d: 4, part: lastTwo, name: `last two ${String(lastTwo).padStart(2, "0")}` },
+          { d: 8, part: lastThree, name: `last three ${String(lastThree).padStart(3, "0")}` },
         ],
-        [
-          { d: 3, test: () => `digit sum ${sum}`, ok: (v) => v % 3 === 0, parts: [] },
-          { d: 9, test: () => `digit sum ${sum}`, ok: (v) => v % 9 === 0, parts: [] },
+        "digit sum": [
+          { d: 3, part: sum, name: `digit sum ${sum}` },
+          { d: 9, part: sum, name: `digit sum ${sum}` },
         ],
-        [{ d: 11, test: () => `alternating sum ${alt}`, ok: (v) => v % 11 === 0, parts: [] }],
-        [
-          { d: 6, test: () => "2 and 3", ok: (v) => v % 6 === 0, parts: [2, 3] },
-          { d: 12, test: () => "3 and 4", ok: (v) => v % 12 === 0, parts: [3, 4] },
-          { d: 15, test: () => "3 and 5", ok: (v) => v % 15 === 0, parts: [3, 5] },
-        ],
-      ];
-      const list = rules[step];
-      const gap = 0.85;
-      const top = 1.1;
-      list.forEach((rule, i) => {
-        const y = top - i * gap;
-        const ok = rule.ok(n);
-        const color = ok ? YES : NO;
-        const alpha = Math.min(1, f.at(step) * list.length * 1.5 - i + 1);
-        g.label({ x: -4.2, y }, `÷ ${rule.d}`, { color: KEY, size: 17, bold: true, align: "right", alpha });
-        let text = rule.test(ds, n);
-        if (step === 0) {
-          const part = rule.d === 4 ? lastTwo : rule.d === 8 ? lastThree : ds[3];
-          text += `  →  ${part} ${ok ? "is" : "is not"} a multiple of ${rule.d}`;
-        } else if (step === 3) {
-          text = rule.parts.map((p) => `${p} ${n % p === 0 ? "✓" : "✗"}`).join("   ");
-        } else {
-          const v = step === 1 ? sum : alt;
-          text += `  →  ${v} ${ok ? "is" : "is not"} a multiple of ${rule.d}`;
-        }
-        g.label({ x: -3.8, y }, text, { color: C.ink, size: 15, align: "left", alpha });
-        g.label({ x: 6.2, y }, ok ? "yes" : "no", { color, size: 16, bold: true, align: "left", alpha });
+        "alternating sum": [{ d: 11, part: alt, name: `alternating sum ${alt}` }],
+      };
+      rules[which].forEach((rule, i) => {
+        const y = 1.1 - i * 0.85;
+        const ok = n % rule.d === 0;
+        g.label({ x: -4.2, y }, `÷ ${rule.d}`, { color: KEY, size: 17, bold: true, align: "right" });
+        g.label({ x: -3.8, y }, `${rule.name}  →  ${rule.part} ${ok ? "is" : "is not"} a multiple of ${rule.d}`, { color: C.ink, size: 15, align: "left" });
+        g.label({ x: 6.2, y }, ok ? "yes" : "no", { color: ok ? YES : NO, size: 16, bold: true, align: "left" });
       });
     },
 
-    readout(f) {
+    readout() {
       const ds = read();
       const n = ds.reduce((acc, d) => acc * 10 + d, 0);
-      const rows: Readout[] = [];
-      if (f.step === 0) {
-        rows.push({ label: "Expanded", tex: `${n} = ${ds.map((d, i) => `${d} \\cdot ${10 ** (3 - i)}`).join(" + ")}` });
-      } else if (f.step === 1) {
-        rows.push({ label: "Number minus digit sum", tex: `${n} - ${ds.reduce((a, d) => a + d, 0)} = ${n - ds.reduce((a, d) => a + d, 0)} = 9 \\cdot ${(n - ds.reduce((a, d) => a + d, 0)) / 9}` });
-      } else if (f.step === 2) {
-        const alt = ds.reduce((a, d, i) => a + ((3 - i) % 2 === 0 ? d : -d), 0);
-        rows.push({ label: "Number minus alternating sum", tex: `${n} - (${alt}) = ${n - alt} = 11 \\cdot ${(n - alt) / 11}` });
-      } else {
-        const ok = [2, 3, 4, 5, 6, 8, 9, 10, 11, 12, 15].filter((d) => n % d === 0);
-        rows.push({ label: "Divisible by", tex: ok.length ? ok.join(", ") : "\\text{none of these}" });
-      }
-      rows.push({ label: "Check", tex: n === 0 ? "0 \\text{ is divisible by everything}" : `${n} \\bmod 9 = ${n % 9},\\quad ${n} \\bmod 11 = ${n % 11}`, tone: "dim" });
-      return rows;
+      const sum = ds.reduce((a, d) => a + d, 0);
+      const alt = ds.reduce((a, d, i) => a + ((3 - i) % 2 === 0 ? d : -d), 0);
+      const row: Readout =
+        test.value === "last digits"
+          ? { label: "Expanded", tex: `${n} = ${ds.map((d, i) => `${d} \\cdot ${10 ** (3 - i)}`).join(" + ")}` }
+          : test.value === "digit sum"
+            ? { label: "Number minus digit sum", tex: `${n} - ${sum} = ${n - sum} = 9 \\cdot ${(n - sum) / 9}`, tone: "good" }
+            : { label: "Number minus alternating sum", tex: `${n} - (${alt}) = ${n - alt} = 11 \\cdot ${(n - alt) / 11}`, tone: "good" };
+      return [row];
     },
 
     likes: [

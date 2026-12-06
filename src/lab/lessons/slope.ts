@@ -1,12 +1,13 @@
 // Slope as rise over run. Two points fix a line; walking from one to the
-// other, the rise divided by the run measures its steepness. A second pair of
-// points sliding on the same line builds a similar triangle, so the ratio does
-// not depend on which two points are used.
+// other, the rise divided by the run measures its steepness, and the figure
+// names its sign. A second pair of points sliding on the same line builds a
+// similar triangle beside the first, showing at once that the ratio does not
+// depend on which two points are used.
 
 import { C } from "../draw.ts";
 import { add, clamp, dist, dot, fmt, scale, sub, type Vec } from "../geo.ts";
 import { clipLine, keepApart, lattice, num, par, plane, riseRun, texPoint } from "../kit/coordinates.ts";
-import { lesson, type Readout } from "../scene.ts";
+import { lesson, term } from "../scene.ts";
 import drainPipeFallImage from "../../images/drain-pipe-fall.svg";
 import roadHill10PercentImage from "../../images/road-hill-10-percent.svg";
 import wheelchairRampImage from "../../images/wheelchair-ramp.svg";
@@ -63,20 +64,10 @@ export default lesson((s) => {
   }
 
   return {
-    steps: [
-      {
-        title: "How steep is a line?",
-        text: "Drag $A$ and $B$. Going from $A$ to $B$ you move across by the run and up by the rise. Their ratio, the slope $m$, measures the steepness. Watch it as the line tilts.",
-      },
-      {
-        title: "Reading the sign",
-        text: "A line that climbs to the right has positive slope; one that falls has negative slope; a flat line has slope $0$. Stand the line upright and the run is $0$ — there is nothing to divide by, so the slope is undefined.",
-      },
-      {
-        title: "Any two points will do",
-        text: "Slide $P$ and $Q$ along the line. Their triangle has legs parallel to the first one's and its hypotenuse on the same line, so the two are similar. Similar triangles have equal ratios of legs: the slope is the same.",
-      },
-    ],
+    idea: {
+      title: "Slope is rise over run",
+      text: "Going from $A$ to $B$ the line runs across by the blue run and climbs by the pink rise, and their ratio, the slope $m = \\frac{\\text{rise}}{\\text{run}}$, measures its steepness. A line that climbs to the right has positive slope, one that falls has negative slope, a flat line has slope $0$, and an upright line has no run to divide by, so its slope is undefined. The triangle on the gold points $P$ and $Q$ has its legs parallel to the first and its hypotenuse on the same line, so the two are similar and give the same ratio: any two points on a line give its slope.",
+    },
 
     likes: [
       {
@@ -121,11 +112,8 @@ export default lesson((s) => {
       },
     ],
 
-    draw(g, f) {
+    draw(g) {
       reseat();
-      const sliding = f.step >= 2;
-      P.hidden = Q.hidden = !sliding;
-      P.enabled = Q.enabled = sliding;
       const run = B.x - A.x;
       const rise = B.y - A.y;
       const corner = { x: B.x, y: A.y };
@@ -135,62 +123,50 @@ export default lesson((s) => {
       g.line(A, B, { color: g.accent });
       riseRun(g, A, B, { run: `run ${num(run)}`, rise: `rise ${num(rise)}` });
 
-      if (f.at(1) > 0) {
-        const kind = kindOf(run, rise);
-        g.label({ x: -7.7, y: 4.5 }, `slope: ${kind.name}`, {
-          color: kind.color,
-          size: 20,
-          bold: true,
-          align: "left",
-          alpha: f.at(1),
-        });
-      }
-      if (f.at(2) > 0) {
-        riseRun(g, P, Q, {
-          alpha: f.at(2),
-          run: `run ${num(Q.x - P.x, 2)}`,
-          rise: `rise ${num(Q.y - P.y, 2)}`,
-        });
-        if (slanted) {
-          g.angle(corner, A, B, { color: SECOND, r: 30, alpha: f.at(2) });
-          g.angle({ x: Q.x, y: P.y }, P, Q, { color: SECOND, r: 30, alpha: f.at(2) });
-        }
+      const kind = kindOf(run, rise);
+      const value = Math.abs(run) < 1e-9 ? "undefined" : `m = ${num(rise / run, 2)}, ${kind.name}`;
+      g.label({ x: -7.7, y: 4.5 }, value, { color: kind.color, size: 20, bold: true, align: "left", term: "slope" });
+
+      riseRun(g, P, Q, {
+        run: `run ${num(Q.x - P.x, 2)}`,
+        rise: `rise ${num(Q.y - P.y, 2)}`,
+      });
+      if (slanted) {
+        g.angle(corner, A, B, { color: SECOND, r: 30 });
+        g.angle({ x: Q.x, y: P.y }, P, Q, { color: SECOND, r: 30 });
       }
     },
 
-    readout(f) {
+    readout() {
       const run = B.x - A.x;
       const rise = B.y - A.y;
       const vertical = Math.abs(run) < 1e-9;
-      const rows: Readout[] = [
+      const run2 = Q.x - P.x;
+      const rise2 = Q.y - P.y;
+      return [
         { label: "From A to B", tex: `${texPoint(A)} \\to ${texPoint(B)}` },
         { label: "Rise", tex: `y_2 - y_1 = ${fmt(B.y)} - ${par(A.y)} = ${fmt(rise)}` },
         { label: "Run", tex: `x_2 - x_1 = ${fmt(B.x)} - ${par(A.x)} = ${fmt(run)}` },
         vertical
-          ? {
-              label: "Slope",
-              tex: `m = \\frac{${fmt(rise)}}{0}\\ \\text{is undefined}`,
-              tone: "warn",
-            }
+          ? { label: "From P to Q", tex: "\\text{run} = 0\\ \\text{again}", tone: "warn" }
           : {
-              label: `Slope (${kindOf(run, rise).name})`,
-              tex: `m = \\frac{\\text{rise}}{\\text{run}} = \\frac{${fmt(rise)}}{${fmt(run)}} = ${fmt(rise / run, 2)}`,
+              label: "From P to Q",
+              tex: `\\frac{${fmt(rise2, 2)}}{${fmt(run2, 2)}} = ${fmt(rise2 / run2, 2)}`,
+              tone: "good",
             },
       ];
-      if (f.step >= 2) {
-        const run2 = Q.x - P.x;
-        const rise2 = Q.y - P.y;
-        rows.push(
-          vertical
-            ? { label: "From P to Q", tex: "\\text{run} = 0\\ \\text{again}", tone: "warn" }
-            : {
-                label: "From P to Q",
-                tex: `\\frac{${fmt(rise2, 2)}}{${fmt(run2, 2)}} = ${fmt(rise2 / run2, 2)}`,
-                tone: "good",
-              },
-        );
+    },
+
+    key() {
+      const run = B.x - A.x;
+      const rise = B.y - A.y;
+      if (Math.abs(run) < 1e-9) {
+        return { label: "Slope", tex: `m = \\frac{${fmt(rise)}}{0}\\ ${term("slope", "\\text{is undefined}")}`, tone: "warn" };
       }
-      return rows;
+      return {
+        label: `Slope (${kindOf(run, rise).name})`,
+        tex: `m = \\frac{\\text{rise}}{\\text{run}} = \\frac{${fmt(rise)}}{${fmt(run)}} = ${term("slope", fmt(rise / run, 2))}`,
+      };
     },
   };
 });

@@ -3,7 +3,8 @@
 // depends on the line: it is always |d² − r²|, where d is the distance from P
 // to the centre. The line through the centre shows which constant it is, and
 // one special line (the tangent outside, the halved chord inside) shows it as
-// a perfect square.
+// a perfect square. The finished figure draws the spun line, the line through
+// the centre and the special line together.
 
 import { C } from "../draw.ts";
 import {
@@ -23,7 +24,7 @@ import {
   type Vec,
 } from "../geo.ts";
 import { farArc, nameOutside } from "../kit/circle-angles.ts";
-import { lesson, type Readout } from "../scene.ts";
+import { lesson, term, type Readout } from "../scene.ts";
 import pipeWaterChordImage from "../../images/pipe-water-chord.svg";
 import vanArchImage from "../../images/van-arch.svg";
 
@@ -64,58 +65,42 @@ export default lesson((s) => {
   };
 
   return {
-    steps: [
-      {
-        title: "One point, any line",
-        text: "Drag $A$ round the circle to spin the line through $P$; it meets the circle again at $B$. Watch $PA \\cdot PB$. Then drag $P$ somewhere else — inside, outside, onto the circle — and spin again.",
-      },
-      {
-        title: "Why it never changes",
-        text: "Add the line through $P$ and the centre, meeting the circle at $M$ and $N$. Inside, two crossing chords have equal products; outside, two secants do. Either way $PA \\cdot PB = PM \\cdot PN$.",
-      },
-      {
-        title: "Which number it is",
-        text: "On that central line the distances are easy. With $d = OP$, they are $|d - r|$ and $d + r$, so every line through $P$ gives $PA \\cdot PB = |d^2 - r^2|$.",
-      },
-      {
-        title: "The line that makes a square",
-        text: "Outside, the tangent has $A$ and $B$ merged, so $PT^2 = d^2 - r^2$. Inside, the chord perpendicular to $OP$ is halved at $P$, so its half $h$ has $h^2 = r^2 - d^2$. On the circle the product is zero.",
-      },
-    ],
+    idea: {
+      title: "The power of a point",
+      text: "Wherever $P$ is, inside, on or outside the circle, every line through it gives the same product $PA \\cdot PB$, however it is turned. Two crossing chords, or two secants from outside, have equal products, so each line agrees with the dashed line through the centre, which meets the circle at $M$ and $N$. Along it the distances are $|d - r|$ and $d + r$, with $d = OP$, so the product is always $|d^2 - r^2|$. The green line shows it as a square: outside, the tangent has $PT^2 = d^2 - r^2$; inside, the chord square to $OP$ is halved at $P$, and its half $h$ has $h^2 = r^2 - d^2$.",
+    },
 
-    draw(g, f) {
+    draw(g) {
       const m = measure();
       const { B } = m;
 
       g.circle(O, R, { color: C.dim, width: 2 });
-      if (f.at(1) > 0) {
-        const M = add(O, scale(m.out, R));
-        const N = sub(O, scale(m.out, R));
-        g.line(N, M, { color: CENTRAL, width: 1.5, dash: [7, 6], alpha: f.at(1) });
-        g.point(M, { color: CENTRAL, alpha: f.at(1) });
-        g.point(N, { color: CENTRAL, alpha: f.at(1) });
-        nameOutside(g, O, M, "M", { color: CENTRAL, push: 18, alpha: f.at(1) });
-        nameOutside(g, O, N, "N", { color: CENTRAL, push: 18, alpha: f.at(1) });
-      }
-      if (f.at(3) > 0 && m.where === "outside") {
+      const M = add(O, scale(m.out, R));
+      const N = sub(O, scale(m.out, R));
+      g.line(N, M, { color: CENTRAL, width: 1.5, dash: [7, 6] });
+      g.point(M, { color: CENTRAL });
+      g.point(N, { color: CENTRAL });
+      nameOutside(g, O, M, "M", { color: CENTRAL, push: 18 });
+      nameOutside(g, O, N, "N", { color: CENTRAL, push: 18 });
+      if (m.where === "outside") {
         const T = polar(O, R, farArc(P, O, R).from);
-        g.segment(P, T, { color: SPECIAL, alpha: f.at(3) });
-        g.segment(O, T, { color: SPECIAL, width: 1.5, alpha: f.at(3) });
-        g.angle(O, T, P, { color: SPECIAL, r: 16, alpha: f.at(3) });
-        g.point(T, { color: SPECIAL, alpha: f.at(3) });
-        nameOutside(g, O, T, "T", { color: SPECIAL, push: 18, alpha: f.at(3) });
+        g.segment(P, T, { color: SPECIAL });
+        g.segment(O, T, { color: SPECIAL, width: 1.5 });
+        g.angle(O, T, P, { color: SPECIAL, r: 16 });
+        g.point(T, { color: SPECIAL });
+        nameOutside(g, O, T, "T", { color: SPECIAL, push: 18 });
       }
-      if (f.at(3) > 0 && m.where === "inside") {
+      if (m.where === "inside") {
         const half = scale(perp(m.out), Math.sqrt(Math.max(0, -m.power)));
-        g.segment(sub(P, half), add(P, half), { color: SPECIAL, alpha: f.at(3) });
-        g.ticks(P, add(P, half), 2, { color: SPECIAL, alpha: f.at(3) });
-        g.ticks(P, sub(P, half), 2, { color: SPECIAL, alpha: f.at(3) });
-        g.along(P, add(P, half), "h", { color: SPECIAL, alpha: f.at(3) });
+        g.segment(sub(P, half), add(P, half), { color: SPECIAL });
+        g.ticks(P, add(P, half), 2, { color: SPECIAL });
+        g.ticks(P, sub(P, half), 2, { color: SPECIAL });
+        g.along(P, add(P, half), "h", { color: SPECIAL });
       }
 
       if (m.pa > 1e-6) g.line(A, add(A, m.u), { color: C.dim, width: 1.5 });
-      g.segment(P, B, { color: SECOND, width: 5 });
-      g.segment(P, A, { color: FIRST, width: 5 });
+      g.segment(P, B, { color: SECOND, width: 5, term: "power" });
+      g.segment(P, A, { color: FIRST, width: 5, term: "power" });
       g.along(P, A, fmt(m.pa), { color: FIRST });
       g.along(P, B, fmt(m.pb), { color: SECOND, offset: -16 });
 
@@ -125,12 +110,17 @@ export default lesson((s) => {
       nameOutside(g, O, A, "A", { color: FIRST });
     },
 
-    readout(f) {
+    readout() {
       const m = measure();
       const rows: Readout[] = [
         {
-          label: "Along the line you spin",
+          label: "Along the line through A",
           tex: `PA \\cdot PB = (${fmt(m.pa, 2)})(${fmt(m.pb, 2)}) = ${fmt(m.pa * m.pb, 2)}`,
+          tone: "good",
+        },
+        {
+          label: "Along the line through the centre",
+          tex: `PM \\cdot PN = (${fmt(m.pm, 2)})(${fmt(m.pn, 2)}) = ${fmt(m.pm * m.pn, 2)}`,
           tone: "good",
         },
         {
@@ -138,19 +128,7 @@ export default lesson((s) => {
           tex: `d = ${fmt(m.d, 2)},\\ r = ${fmt(R, 2)}:\\ \\text{${m.where === "on" ? "on the circle" : m.where}}`,
         },
       ];
-      if (f.step >= 1) {
-        rows.push({
-          label: "Along the line through the centre",
-          tex: `PM \\cdot PN = (${fmt(m.pm, 2)})(${fmt(m.pn, 2)}) = ${fmt(m.pm * m.pn, 2)}`,
-          tone: "good",
-        });
-      }
-      rows.push({
-        label: "The constant",
-        tex: `|d^2 - r^2| = |${fmt(m.d * m.d, 2)} - ${fmt(R * R, 2)}| = ${fmt(Math.abs(m.power), 2)}`,
-        tone: "good",
-      });
-      if (f.step >= 3 && m.where !== "on") {
+      if (m.where !== "on") {
         const root = Math.sqrt(Math.abs(m.power));
         rows.push(
           m.where === "outside"
@@ -163,6 +141,15 @@ export default lesson((s) => {
         );
       }
       return rows;
+    },
+
+    key() {
+      const m = measure();
+      return {
+        label: "The power of P",
+        tex: `PA \\cdot PB = |d^2 - r^2| = ${term("power", fmt(Math.abs(m.power), 2))}`,
+        tone: "good",
+      };
     },
 
     likes: [

@@ -1,10 +1,12 @@
 // Scale a figure by k and its area is multiplied by k². A triangle (whose
 // altitude stretches by k along with its base), a square counted in copies of
-// the original, and a circle each sit beside their scaled copy.
+// the original, and a circle each sit beside their scaled copy, every length
+// marked and the area's two lengths drawn as a box (the triangle's), a grid of
+// copies (the square's) or the square on the radius (the circle's).
 
 import { C, tint, type Draw } from "../draw.ts";
 import { fmt, mid, polygonArea, vec, type Vec } from "../geo.ts";
-import { lesson, type Frame } from "../scene.ts";
+import { lesson, term, type Idea } from "../scene.ts";
 import cableCoreSizesImage from "../../images/cable-core-sizes.svg";
 import mapLakeAreaImage from "../../images/map-lake-area.svg";
 import pizzaSizeCompareImage from "../../images/pizza-size-compare.svg";
@@ -51,20 +53,26 @@ function area(shape: Shape, k: number): number {
   return Math.PI * (k * RADIUS) ** 2;
 }
 
+/** What the finished figure of each shape shows about its two lengths. */
+const PIECES: Record<Shape, string> = {
+  Triangle: "The dashed box round each triangle is $b$ by $h$; the scaled box is $k$ times wider and $k$ times taller.",
+  Square: "The scaled square shows it outright: the grid cuts it into $k^2$ copies of the original, one of them shaded blue.",
+  Circle: "The gold square on each radius is $r \\cdot r$, and the circle is $\\pi$ of those squares at any size.",
+};
+
 export default lesson((s) => {
   const shape = s.choice("Shape", SHAPES);
   const factor = s.slider({ label: "k =", at: { x: -7.6, y: -4.3 }, width: 5, min: 0.5, max: 3, value: 2, step: 0.25 });
 
   /** The chosen figure: the original, or its copy scaled by k. */
-  function figure(g: Draw, f: Frame, copy: boolean): void {
+  function figure(g: Draw, copy: boolean): void {
     const left = copy ? SCALED_X : ORIGINAL_X;
     const k = copy ? factor.value : 1;
     const color = copy ? g.accent : ORIGINAL;
     const name = (letter: string, length: number): string =>
       copy ? `k·${letter} = ${fmt(k * length, 2)}` : `${letter} = ${fmt(length, 2)}`;
-    const glass = { fill: tint(color, 0.22), color, width: 2.5 };
-    const lengths = f.at(1);
-    const pieces = f.at(2);
+    // The copy is k² originals: the mark the key number lights.
+    const glass = { fill: tint(color, 0.22), color, width: 2.5, term: copy ? "ratio" : undefined };
     let top = BASE_Y;
     let centre = left;
 
@@ -72,72 +80,52 @@ export default lesson((s) => {
       const t = triangle(left, k);
       top = t.apex.y;
       centre = left + (k * TRI.base) / 2;
-      if (pieces > 0) {
-        const box = [t.p, t.q, vec(t.q.x, top), vec(t.p.x, top)];
-        g.polygon(box, { color: C.dim, width: 1.5, dash: [5, 5], alpha: pieces });
-      }
+      const box = [t.p, t.q, vec(t.q.x, top), vec(t.p.x, top)];
+      g.polygon(box, { color: C.dim, width: 1.5, dash: [5, 5] });
       g.polygon([t.p, t.q, t.apex], glass);
-      if (lengths > 0) {
-        g.segment(t.apex, t.foot, { color: LENGTH, width: 2, dash: [6, 5], alpha: lengths });
-        g.angle(t.apex, t.foot, t.q, { color: LENGTH, r: 11, width: 1.5, alpha: lengths });
-        g.segment(t.p, t.q, { color: LENGTH, alpha: lengths });
-        g.along(t.p, t.q, name("b", TRI.base), { color: LENGTH, offset: -16, alpha: lengths });
-        g.label(mid(t.apex, t.foot), name("h", TRI.height), { color: LENGTH, size: 14, align: "left", dx: 8, alpha: lengths });
-      }
+      g.segment(t.apex, t.foot, { color: LENGTH, width: 2, dash: [6, 5] });
+      g.angle(t.apex, t.foot, t.q, { color: LENGTH, r: 11, width: 1.5 });
+      g.segment(t.p, t.q, { color: LENGTH });
+      g.along(t.p, t.q, name("b", TRI.base), { color: LENGTH, offset: -16 });
+      g.label(mid(t.apex, t.foot), name("h", TRI.height), { color: LENGTH, size: 14, align: "left", dx: 8 });
     } else if (shape.value === "Square") {
       const side = k * SIDE;
       const corners = square(left, side);
       top = BASE_Y + side;
       centre = left + side / 2;
       g.polygon(corners, glass);
-      if (pieces > 0 && copy) {
+      if (copy) {
         // The original square laid into the corner, and the grid of its copies.
         const cell = Math.min(side, SIDE);
-        g.polygon(square(left, cell), { fill: tint(ORIGINAL, 0.35), stroke: null, alpha: pieces });
+        g.polygon(square(left, cell), { fill: tint(ORIGINAL, 0.35), stroke: null });
         for (let d = SIDE; d < side - 1e-9; d += SIDE) {
-          g.segment(vec(left + d, BASE_Y), vec(left + d, top), { color, width: 1.5, alpha: pieces });
-          g.segment(vec(left, BASE_Y + d), vec(left + side, BASE_Y + d), { color, width: 1.5, alpha: pieces });
+          g.segment(vec(left + d, BASE_Y), vec(left + d, top), { color, width: 1.5 });
+          g.segment(vec(left, BASE_Y + d), vec(left + side, BASE_Y + d), { color, width: 1.5 });
         }
       }
-      if (lengths > 0) {
-        g.segment(corners[0], corners[1], { color: LENGTH, alpha: lengths });
-        g.along(corners[0], corners[1], name("a", SIDE), { color: LENGTH, offset: -16, alpha: lengths });
-      }
+      g.segment(corners[0], corners[1], { color: LENGTH });
+      g.along(corners[0], corners[1], name("a", SIDE), { color: LENGTH, offset: -16 });
     } else {
       const r = k * RADIUS;
       const o = vec(left + r, BASE_Y + r);
       top = BASE_Y + 2 * r;
       centre = o.x;
       g.circle(o, r, glass);
-      if (pieces > 0) {
-        // The square on the radius: the circle is always π of these.
-        const onRadius = [o, vec(o.x + r, o.y), vec(o.x + r, o.y + r), vec(o.x, o.y + r)];
-        g.polygon(onRadius, { fill: tint(LENGTH, 0.18), color: LENGTH, width: 1.5, dash: [5, 5], alpha: pieces });
-      }
-      if (lengths > 0) {
-        g.segment(o, vec(o.x + r, o.y), { color: LENGTH, alpha: lengths });
-        g.point(o, { color: LENGTH, r: 3.5, alpha: lengths });
-        g.label(vec(centre, BASE_Y), name("r", RADIUS), { color: LENGTH, size: 14, dy: -16, alpha: lengths });
-      }
+      // The square on the radius: the circle is always π of these.
+      const onRadius = [o, vec(o.x + r, o.y), vec(o.x + r, o.y + r), vec(o.x, o.y + r)];
+      g.polygon(onRadius, { fill: tint(LENGTH, 0.18), color: LENGTH, width: 1.5, dash: [5, 5] });
+      g.segment(o, vec(o.x + r, o.y), { color: LENGTH });
+      g.point(o, { color: LENGTH, r: 3.5 });
+      g.label(vec(centre, BASE_Y), name("r", RADIUS), { color: LENGTH, size: 14, dy: -16 });
     }
     g.label(vec(centre, top), `area ${fmt(area(shape.value, k), 2)}`, { color, dy: 18, bold: true });
   }
 
   return {
-    steps: [
-      {
-        title: "Grow a figure",
-        text: "Slide $k$ to scale the copy on the right, and try each shape. The copy is $k$ times as wide — but compare the two areas. Doubling the size does not double the area.",
-      },
-      {
-        title: "Every length scales",
-        text: "In a similar copy every length is multiplied by $k$ — not only the sides. The triangle's altitude is $k$ times as tall, just as a square's side and a circle's radius are $k$ times as long.",
-      },
-      {
-        title: "Area takes k twice",
-        text: "An area multiplies two lengths: $\\tfrac12 bh$, $a \\cdot a$, $\\pi \\cdot r \\cdot r$. Each length brings one factor of $k$, so the area is multiplied by $k^2$. In the square you can count the $k^2$ copies.",
-      },
-    ],
+    idea: (): Idea => ({
+      title: "Area grows by the scale factor squared",
+      text: `Scaling a figure by $k$ multiplies every length in it by $k$, not only the sides: the triangle's altitude $h$ and the circle's radius $r$ grow by $k$ too. An area multiplies two lengths, $\\tfrac12 bh$, $a \\cdot a$ or $\\pi \\cdot r \\cdot r$, so it takes the factor twice and grows by $k^2$. ${PIECES[shape.value]}`,
+    }),
 
     likes: [
       {
@@ -192,9 +180,9 @@ export default lesson((s) => {
       },
     ],
 
-    draw(g, f) {
-      figure(g, f, false);
-      figure(g, f, true);
+    draw(g) {
+      figure(g, false);
+      figure(g, true);
     },
 
     readout() {
@@ -224,9 +212,13 @@ export default lesson((s) => {
         { label: "Scaled lengths", tex: row.lengths },
         { label: "Original area", tex: row.before },
         { label: "Scaled area", tex: row.after },
-        { label: "Ratio of areas", tex: `\\frac{${fmt(after, 2)}}{${fmt(before, 2)}} = ${fmt(after / before, 4)}`, tone: "good" },
-        { label: "Scale factor squared", tex: `k^2 = ${fmt(k, 2)}^2 = ${fmt(k * k, 4)}`, tone: "good" },
       ];
+    },
+
+    key() {
+      const k = factor.value;
+      const ratio = area(shape.value, k) / area(shape.value, 1);
+      return { label: "Scaled area over original", tex: `k^2 = ${term("ratio", fmt(ratio, 4))}`, tone: "good" };
     },
   };
 });
