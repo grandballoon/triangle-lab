@@ -26,6 +26,19 @@ describe("linkTex", () => {
     expect(linkTex("\\angle B + \\triangle ABC")).toBe(`${t("ang:B", "\\angle B")} + ${t("poly:A.B.C", "\\triangle ABC")}`);
   });
 
+  it("marks an arc together with its sign, by its ends or its ends and a point between", () => {
+    expect(linkTex("\\overset{\\frown}{BD} - \\overset{\\frown}{AC}")).toBe(
+      `${t("arc:B.D", "\\overset{\\frown}{BD}")} - ${t("arc:A.C", "\\overset{\\frown}{AC}")}`,
+    );
+    expect(linkTex("\\overparen{ABC}")).toBe(t("arc:A.B.C", "\\overparen{ABC}"));
+    expect(linkTex("\\stackrel{\\frown}{A'B'}")).toBe(t("arc:A′.B′", "\\stackrel{\\frown}{A'B'}"));
+    // Anything else under an accent is not an arc: left as it is.
+    for (const tex of ["\\overset{\\frown}{B}", "\\overset{\\frown}{ABCD}", "\\overset{\\frown}{AB^2}", "\\overset{!}{=}"]) {
+      expect(linkTex(tex), tex).toBe(tex);
+    }
+    expect(() => texHtml(linkTex("\\tfrac12(\\overset{\\frown}{BD} - \\overset{\\frown}{AC})"), true)).not.toThrow();
+  });
+
   it("marks an area written in square brackets, and leaves other brackets alone", () => {
     expect(linkTex("[ABC] = \\tfrac14 [A'B'C'D']")).toBe(
       `${t("area:A.B.C", "[ABC]")} = \\tfrac14 ${t("area:A′.B′.C′.D′", "[A'B'C'D']")}`,
@@ -76,7 +89,7 @@ describe("linkTex", () => {
 
 describe("term ids", () => {
   it("round-trip through their string form", () => {
-    for (const id of ["pt:A′", "seg:A.B", "ang:P.E.D", "ang:B", "poly:O₁.H.O₂", "area:A.B.C", "sym:α", "num:37.5"]) {
+    for (const id of ["pt:A′", "seg:A.B", "ang:P.E.D", "ang:B", "poly:O₁.H.O₂", "arc:B.D", "arc:A.X.B", "area:A.B.C", "sym:α", "num:37.5"]) {
       expect(termId(parseTermId(id)!)).toBe(id);
     }
   });
@@ -93,11 +106,15 @@ describe("canonicalTermId", () => {
     expect(canonicalTermId("ang:C.B.A")).toBe(canonicalTermId("ang:A.B.C"));
     for (const id of ["poly:B.C.A", "poly:C.B.A", "poly:A.C.B"]) expect(canonicalTermId(id)).toBe("poly:A.B.C");
     expect(canonicalTermId("area:D.A.B.C")).toBe("area:A.B.C.D");
+    expect(canonicalTermId("arc:D.B")).toBe(canonicalTermId("arc:B.D"));
+    expect(canonicalTermId("arc:C.X.A")).toBe(canonicalTermId("arc:A.X.C"));
   });
 
   it("keeps features that differ apart", () => {
     expect(canonicalTermId("ang:A.C.B")).not.toBe(canonicalTermId("ang:A.B.C"));
     expect(canonicalTermId("area:A.B.C")).not.toBe(canonicalTermId("poly:A.B.C"));
+    expect(canonicalTermId("arc:A.B")).not.toBe(canonicalTermId("seg:A.B"));
+    expect(canonicalTermId("arc:A.X.C")).not.toBe(canonicalTermId("arc:A.Y.C"));
     expect(canonicalTermId("poly:A.C.B.D")).not.toBe(canonicalTermId("poly:A.B.C.D"));
     expect(canonicalTermId("alpha")).toBe("alpha");
   });

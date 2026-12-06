@@ -81,6 +81,7 @@ const FITS: Record<TermRef["kind"], readonly Feature[] | null> = {
   segment: ["segment", "arc"],
   // An angle by its mark or its corner; one named by its vertex alone may have neither.
   angle: ["angle", "point"],
+  arc: ["arc"],
   polygon: ["polygon"],
   area: ["area"],
   // A printed value lights whatever mark prints it.
