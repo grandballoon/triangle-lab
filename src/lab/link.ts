@@ -1,8 +1,9 @@
 // Links the mathematics a lesson writes to the figure it draws, without the
 // lesson saying how. `linkTex` reads a LaTeX expression and marks each thing
 // a figure could show as a term (scene.ts `term`): point and segment names
-// (`A`, `AB`, `A'B'`, `O_1`), angles (`\angle PED`, `\angle B`), triangles
-// and polygons (`\triangle ABC`, `ABCD`), areas (`[ABC]`), variables (`a`,
+// (`A`, `AB`, `A'B'`, `O_1`), angles (`\angle PED`, `\angle B`), arcs
+// (`\overset{\frown}{BD}`, `\overparen{ABC}`), triangles and polygons
+// (`\triangle ABC`, `ABCD`), areas (`[ABC]`), variables (`a`,
 // `\alpha`) and numbers (`5.2`, `37^\circ`). The term id says what to look for, and
 // figure.ts finds where the figure drew it, so a term the figure does not
 // show simply leads nowhere.
@@ -16,6 +17,8 @@ export type TermRef =
   | { kind: "segment"; names: [string, string] }
   /** One name (`∠B`) or three, vertex in the middle (`∠ABC`). */
   | { kind: "angle"; names: string[] }
+  /** Its two ends (`⌢BD`), or its ends with a point between them (`⌢ABC`). */
+  | { kind: "arc"; names: string[] }
   | { kind: "polygon"; names: string[] }
   /** The region inside a polygon, written `[ABC]`. */
   | { kind: "area"; names: string[] }
@@ -28,6 +31,7 @@ const KIND_PREFIX = {
   point: "pt",
   segment: "seg",
   angle: "ang",
+  arc: "arc",
   polygon: "poly",
   area: "area",
   symbol: "sym",
@@ -56,6 +60,7 @@ export function parseTermId(id: string): TermRef | null {
     case "segment":
       return parts.length === 2 ? { kind, names: [parts[0], parts[1]] } : null;
     case "angle":
+    case "arc":
     case "polygon":
     case "area":
       return { kind, names: parts };
@@ -67,7 +72,7 @@ export function parseTermId(id: string): TermRef | null {
 
 /**
  * One id for every way of writing the same feature: `seg:B.A` is `seg:A.B`,
- * `ang:C.B.A` is `ang:A.B.C`, and a polygon or area may start at any corner
+ * `ang:C.B.A` is `ang:A.B.C` (and likewise for arcs), and a polygon or area may start at any corner
  * and run either way round. Ids `linkTex` did not make are their own.
  */
 export function canonicalTermId(id: string): string {
@@ -78,6 +83,7 @@ export function canonicalTermId(id: string): string {
     case "segment":
       return termId({ kind: ref.kind, names: [...ref.names].sort() as [string, string] });
     case "angle":
+    case "arc":
       return termId({ kind: ref.kind, names: first([ref.names, [...ref.names].reverse()]) });
     case "polygon":
     case "area": {
@@ -115,7 +121,7 @@ const SUBSCRIPT_DIGITS = "₀₁₂₃₄₅₆₇₈₉";
 /**
  * Commands whose first arguments are not figure mathematics, with how many
  * to copy as they are: text, fonts for sets and units, colours, spacing,
- * environments, arcs, and terms already marked.
+ * environments, accents other than an arc's, and terms already marked.
  */
 const VERBATIM_ARGS: Record<string, number> = {
   text: 1, textrm: 1, textbf: 1, textit: 1, textsf: 1, mathrm: 1, mathbf: 1, mathbb: 1, mathcal: 1,
@@ -228,7 +234,10 @@ class Linker {
     const { s } = this;
     const { name, end } = this.commandAt(this.i);
     const verbatim = VERBATIM_ARGS[name];
-    if (verbatim !== undefined) {
+    const arc = this.arcName(name, end);
+    if (arc) {
+      this.wrap({ kind: "arc", names: arc.names }, arc.end);
+    } else if (verbatim !== undefined) {
       let at = end;
       for (let n = 0; n < verbatim; n++) at = this.argEnd(at);
       this.copy(at);
@@ -255,6 +264,28 @@ class Linker {
     } else {
       this.copy(end);
     }
+  }
+
+  /**
+   * An arc's name after the command `name` that ends at `end`: two or three
+   * points under a frown (`\overset{\frown}{BD}`, `\stackrel\frown{BD}`) or
+   * a paren (`\overparen{ABC}`).
+   */
+  private arcName(name: string, end: number): { names: string[]; end: number } | null {
+    let at = end;
+    if (name === "overset" || name === "stackrel") {
+      const mark = this.argEnd(at);
+      if (this.s.slice(at, mark).replace(/[\s{}]/g, "") !== "\\frown") return null;
+      at = mark;
+    } else if (name !== "overparen") {
+      return null;
+    }
+    const start = this.skipSpaces(at);
+    if (this.s[start] !== "{") return null;
+    const run = this.nameRun(this.skipSpaces(start + 1));
+    const close = this.skipSpaces(run.end);
+    const fits = run.plain && (run.names.length === 2 || run.names.length === 3);
+    return fits && this.s[close] === "}" && this.argEnd(start) === close + 1 ? { names: run.names, end: close + 1 } : null;
   }
 
   /** A fraction's arguments: plain digits (`\frac{1}{2}`) are a constant; anything else is linked inside. */
