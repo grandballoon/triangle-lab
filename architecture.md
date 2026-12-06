@@ -85,7 +85,7 @@ A lesson illustrates one idea, and its figure is finished: `draw` is given no st
 Its `idea` states that idea whole, as a fact about the figure, never as a problem for the reader to work through; a second idea is a second lesson.
 Where the idea hinges on a single number or ratio (π as circumference over diameter, a slope, an exterior angle as the sum of two others), `key` gives it as one readout, which the page shows large beside the figure.
 
-What a lesson is for comes first: the idea column opens on a Uses tab, ahead of the idea (`idea.ts`).
+A lesson opens on its idea; what it is for sits under the Uses tab, right after the idea's (`idea.ts`).
 Each use names its topics in `tags`, ids from `TOPICS` in `src/uses/topics.ts`, written beside the use in its lesson so the copy editor still finds it there and a lesson's uses never drift from a separate list.
 The tab shows them as links to the gallery (see "The gallery of uses" below).
 
@@ -101,7 +101,7 @@ The triangle-parts lessons (perimeter, semiperimeter, medians, centroid, bisecto
 | `lab/solid.ts` | Orbit camera and helpers for 3D figures. |
 | `lab/math.ts` | KaTeX typesetting for the idea and formulas. |
 | `lab/shell.ts` | The page around a lesson: canvas, panels, pointer input, frame loop. |
-| `lab/idea.ts` | The idea column: the lesson's uses under the first tab; its idea, then what it is like; and a pane beside the idea under a tab of its own. |
+| `lab/idea.ts` | The idea column: the lesson's idea, then what it is like, under the first tab; its uses under the next; and a pane beside the idea under a tab of its own. |
 | `lab/formulas.ts` | The formula band and the key number: live readouts, re-typeset only as they change. |
 | `lab/numbers.ts` | Finds the numbers written in a formula by their place, and reads one back. Pure. |
 | `lab/number-edit.ts` | The box a number is typed into, over the number pressed. |

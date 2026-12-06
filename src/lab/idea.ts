@@ -3,10 +3,10 @@
 // a step to take or a problem to work through: the reader sees the idea and
 // the figure that shows it at once.
 //
-// What the lesson is used for comes first, under a tab of its own at the head
-// of the column, and a lesson opens on it: the reader sees why the idea
-// matters before reading it. Each use names its topics, which link to the
-// gallery of every lesson's uses by topic (uses.html).
+// A lesson opens on its idea. What the lesson is used for sits under the next
+// tab, right after the idea's at the head of the column. Each use names its
+// topics, which link to the gallery of every lesson's uses by topic
+// (uses.html).
 //
 // A page may give the column panes of their own beside the idea
 // (`addPane`), such as the explanation Claude checks (recall/explain-panel.ts):
@@ -53,7 +53,7 @@ export class IdeaColumn {
   private shownIdea = "";
   /** The row of tabs and the panes beside the idea, once a pane is added. */
   private tabs: { row: HTMLElement; idea: HTMLButtonElement; panes: Pane[] } | null = null;
-  /** The lesson's uses, the first pane, under the first tab; added once a lesson has any. */
+  /** The lesson's uses, the first pane, under the tab after the idea's; added once a lesson has any. */
   private readonly uses: HTMLElement;
   /** The pane shown in the idea's place, or null while the idea shows. */
   private shown: HTMLElement | null = null;
@@ -79,9 +79,9 @@ export class IdeaColumn {
   }
 
   /**
-   * Build the column for a lesson: its idea, what it is like, and its uses,
-   * which show first; unless the reader has another pane open, as when the
-   * lab swaps lessons in place under an explanation.
+   * Build the column for a lesson: its idea, what it is like, and its uses.
+   * It opens on the idea, unless the reader has a pane other than the uses
+   * open, as when the lab swaps lessons in place under an explanation.
    */
   show(idea: Idea, asides: Asides): void {
     const doc = this.host.ownerDocument;
@@ -168,8 +168,9 @@ export class IdeaColumn {
   }
 
   /**
-   * Fill the uses pane for a lesson and show it, adding it as the first tab
-   * the first time a lesson has uses. A lesson without any hides its tab.
+   * Fill the uses pane for a lesson, adding its tab right after the idea's
+   * the first time a lesson has uses, and leave the lesson on its idea rather
+   * than its uses. A lesson without any hides the tab.
    */
   private showUses(uses: readonly Use[]): void {
     const doc = this.host.ownerDocument;
@@ -180,7 +181,7 @@ export class IdeaColumn {
       const column = this.host.parentElement;
       if (!tabs || !column) return;
       pane = { tab: this.tab(USES_TAB, this.uses), pane: this.uses };
-      tabs.row.prepend(pane.tab);
+      tabs.idea.after(pane.tab);
       this.uses.classList.add("column-pane");
       column.append(this.uses);
       tabs.panes.unshift(pane);
@@ -188,9 +189,7 @@ export class IdeaColumn {
     if (!pane) return;
     pane.tab.hidden = uses.length === 0;
     this.uses.scrollTop = 0;
-    const other = this.shown !== null && this.shown !== this.uses;
-    if (uses.length === 0) this.showPane(this.shown === this.uses ? null : this.shown);
-    else if (!other) this.showPane(this.uses);
+    this.showPane(this.shown === this.uses ? null : this.shown);
   }
 
   /** Show `pane`, one added beside the idea, in the idea's place; or, for null, the idea. */

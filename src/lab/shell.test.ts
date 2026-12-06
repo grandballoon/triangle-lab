@@ -15,7 +15,7 @@ import { mountPager } from "../pager.ts";
 import { toScreen, type View } from "./draw.ts";
 import { angleAt, dist, fmt, inBox, toDeg } from "./geo.ts";
 import { IDEA_TAB, IdeaColumn, LIKES_HEADING, USES_HEADING, USES_TAB, whenIdeaColumn } from "./idea.ts";
-import { lesson, term, type LessonBuilder, type LessonView, type Scene } from "./scene.ts";
+import { lesson, term, type Asides, type LessonBuilder, type LessonView, type Scene } from "./scene.ts";
 import { Shell, type ShellElements } from "./shell.ts";
 
 let frames: FrameRequestCallback[] = [];
@@ -175,13 +175,16 @@ describe("Shell", () => {
     expect(likes.previousElementSibling!.className).toBe("idea");
   });
 
-  it("opens on the lesson's uses, under the first tab, each with its topics linking to the gallery", () => {
+  it("opens on the idea, with the lesson's uses under the next tab, each with its topics linking to the gallery", () => {
     const { el } = loaded(withTriangle({ uses: [{ title: "Surveying", text: "Turns add to $360^\\circ$.", tags: ["navigation", "carpentry"] }] }));
     const tabs = [...el.column.querySelectorAll<HTMLButtonElement>(".column-tab")];
-    expect(tabs.map((t) => [t.textContent, t.getAttribute("aria-selected")])).toEqual([[USES_TAB, "true"], [IDEA_TAB, "false"]]);
-    expect(el.column.hasAttribute("data-pane")).toBe(true);
+    expect(tabs.map((t) => [t.textContent, t.getAttribute("aria-selected")])).toEqual([[IDEA_TAB, "true"], [USES_TAB, "false"]]);
+    expect(el.column.hasAttribute("data-pane")).toBe(false);
     const pane = el.column.querySelector<HTMLElement>(".uses-pane")!;
+    expect(pane.hidden).toBe(true);
+    tabs[1].click();
     expect(pane.hidden).toBe(false);
+    expect(el.column.hasAttribute("data-pane")).toBe(true);
     expect(pane.querySelector("h2")!.textContent).toBe(USES_HEADING);
     expect(pane.querySelector("h3")!.textContent).toBe("Surveying");
     expect(pane.querySelector(".katex")).not.toBeNull();
@@ -194,21 +197,18 @@ describe("Shell", () => {
     expect(el.body.querySelector(".uses-pane, .aside-figure")).toBeNull();
   });
 
-  it("opens each lesson on its uses unless the idea was picked, and has no Uses tab for a lesson without any", () => {
+  it("opens each lesson on its idea, even after its uses were read, and has no Uses tab for a lesson without any", () => {
     const el = page();
     const shell = new Shell(el, () => []);
     const withUses = withTriangle({ uses: [{ title: "Surveying", text: "Turns.", tags: ["navigation"] }] });
     shell.load({ eyebrow: "Angles", title: "T", accent: "#f472b6" }, withUses);
-    const [uses, idea] = el.column.querySelectorAll<HTMLButtonElement>(".column-tab");
-    idea.click();
-    expect(el.column.hasAttribute("data-pane")).toBe(false);
+    const [idea, uses] = el.column.querySelectorAll<HTMLButtonElement>(".column-tab");
+    expect(idea.getAttribute("aria-selected")).toBe("true");
     uses.click();
     expect(el.column.hasAttribute("data-pane")).toBe(true);
     shell.load({ eyebrow: "Angles", title: "U", accent: "#f472b6" }, withUses);
-    expect(uses.getAttribute("aria-selected")).toBe("true");
-    idea.click();
-    shell.load({ eyebrow: "Angles", title: "V", accent: "#f472b6" }, withUses);
-    expect(uses.getAttribute("aria-selected")).toBe("true");
+    expect(idea.getAttribute("aria-selected")).toBe("true");
+    expect(el.column.hasAttribute("data-pane")).toBe(false);
     expect(el.column.querySelectorAll(".column-tab")).toHaveLength(2);
 
     shell.load({ eyebrow: "Angles", title: "W", accent: "#f472b6" }, withTriangle({ uses: [] }));
@@ -551,6 +551,21 @@ describe("IdeaColumn, with a pane beside the idea", () => {
     tabs[0].click();
     expect(column.hasAttribute("data-pane")).toBe(false);
     expect(column.querySelector(".idea-title")!.textContent).toBe("Idea");
+  });
+
+  it("puts the uses right after the idea, before panes added beside it, and keeps an open pane across lessons", () => {
+    document.body.innerHTML = `<aside id="column"><div id="column-body"></div></aside>`;
+    const column = document.getElementById("column")!;
+    const ideas = new IdeaColumn(document.getElementById("column-body")!);
+    const explain = document.createElement("section");
+    ideas.addPane("Explain", explain);
+    const asides: Asides = { likes: [], uses: [{ title: "Surveying", text: "Turns.", tags: ["navigation"] }] };
+    ideas.show({ title: "Idea", text: "Look." }, asides);
+    const tabs = () => [...column.querySelectorAll<HTMLButtonElement>(".column-tab")].map((t) => [t.textContent, t.getAttribute("aria-selected")]);
+    expect(tabs()).toEqual([[IDEA_TAB, "true"], [USES_TAB, "false"], ["Explain", "false"]]);
+    ideas.showPane(explain);
+    ideas.show({ title: "Another", text: "Look again." }, asides);
+    expect(tabs()).toEqual([[IDEA_TAB, "false"], [USES_TAB, "false"], ["Explain", "true"]]);
   });
 
   it("gives each pane a tab of its own, showing one at a time, and tells who asks when it shows a lesson", () => {
