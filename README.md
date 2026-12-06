@@ -381,7 +381,7 @@ That is all: the menu card, the pager links and the page appear on their own, an
 A lesson illustrates one idea with a finished figure: `draw` draws everything the idea needs, its justification included, at once, and the idea's text states it plainly rather than setting the reader a problem.
 A second idea is a second lesson.
 
-Every lesson says what it is for (`uses`: concrete real-world applications, with small worked numbers where they help), under the idea column's first tab, which a lesson opens on; and, after its idea, what it is like (`likes`: an everyday activity whose structure matches it, saying which part is which).
+Every lesson says what it is for (`uses`: concrete real-world applications, with small worked numbers where they help), under the idea column's Uses tab, right after the Idea tab a lesson opens on; and, after its idea, what it is like (`likes`: an everyday activity whose structure matches it, saying which part is which).
 Names, angles, variables and numbers in the idea and formulas lead to the figure on their own: pointing at `AB` draws a line to segment AB, as long as the figure labels its points A and B.
 Pointing at a term also lights the feature it names on the figure, each kind its own way: a point, a segment, a midpoint and its equal halves, an angle's wedge, a polygon, or an area written `[ABC]`.
 Where that is not enough, a lesson can mark a symbol in its formulas with `term(id, tex)` and pass the same `term: id` to the figure marks it stands for, so pointing at it also highlights those marks.
