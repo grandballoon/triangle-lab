@@ -1,13 +1,14 @@
 // Inverse variation. Rectangles of one fixed area k: the width x and height
-// y trade off, xy = k, so doubling one halves the other, and the corners
-// trace the hyperbola y = k/x. Direct variation keeps a ratio; inverse
-// variation keeps a product.
+// y trade off, xy = k, so doubling one halves the other. The finished figure
+// draws the rectangle, a dashed one twice as wide and half as tall, and the
+// hyperbola y = k/x that every such rectangle's far corner lies on.
+// Direct variation keeps a ratio; inverse variation keeps a product.
 
 import { C, tint } from "../draw.ts";
 import { clamp, type Vec } from "../geo.ts";
 import { axes, onStage, plot, type Graph } from "../kit/algebra.ts";
 import { box, texNum } from "../kit/proportions.ts";
-import { lesson, type Readout } from "../scene.ts";
+import { lesson, term, type Readout } from "../scene.ts";
 import gearTeethTurnsImage from "../../images/gear-teeth-turns.svg";
 import stringLengthPitchImage from "../../images/string-length-pitch.svg";
 
@@ -24,61 +25,39 @@ export default lesson((s) => {
   const foot = s.point(GRAPH.origin.x + 3, GRAPH.origin.y, { label: "x", color: RECT, constrain: onAxis });
 
   return {
-    steps: [
-      {
-        title: "Same area, different shapes",
-        text: "Every rectangle here has the same area $k$: its width $x$ times its height $y$ is always $xy = k$. Drag $x$ and watch the height answer: widen the rectangle and it must get shorter. We say $y$ varies inversely as $x$, or $y = \\frac{k}{x}$.",
-      },
-      {
-        title: "Double one, halve the other",
-        text: "The dashed rectangle is twice as wide, so to keep the area it is half as tall. Tripling $x$ divides $y$ by 3. Where direct variation multiplies both by the same number, inverse variation multiplies one by the reciprocal: $\\frac{y_2}{y_1} = \\frac{x_1}{x_2}$.",
-      },
-      {
-        title: "The graph is a hyperbola",
-        text: "The rectangle's far corner traces the curve $y = \\frac{k}{x}$, a hyperbola. It never meets the axes: as $x$ shrinks toward 0 the height grows without bound, and as $x$ grows the height shrinks toward 0 but never gets there.",
-      },
-      {
-        title: "Product, not ratio",
-        text: "Direct variation keeps the ratio $\\frac{y}{x}$ fixed; inverse variation keeps the product $xy$. If 6 painters take 10 days, the job is $6 \\cdot 10 = 60$ painter-days, so 15 painters take $\\frac{60}{15} = 4$ days. The dashed line through the corner shows the direct variation that would wrongly keep the ratio instead.",
-      },
-    ],
+    idea: {
+      title: "A constant product",
+      text: "Every rectangle here has the same area $k$: its width $x$ times its height $y$ is always $xy = k$, so $y$ varies inversely as $x$, $y = \\frac{k}{x}$. The dashed rectangle is twice as wide and so half as tall: where direct variation multiplies both by the same number, inverse variation multiplies one by the reciprocal. The far corners of all such rectangles trace the hyperbola $y = \\frac{k}{x}$, which never meets the axes: as $x$ shrinks toward $0$ the height grows without bound, and as $x$ grows the height shrinks toward $0$.",
+    },
 
-    draw(g, f) {
+    draw(g) {
       const at = (x: number, y: number): Vec => onStage(GRAPH, { x, y });
       const x = foot.x - GRAPH.origin.x;
       const y = k.value / x;
       axes(g, GRAPH, { positive: true });
 
-      if (f.step >= 2) plot(g, GRAPH, (t) => k.value / t, { color: CURVE, width: 3, from: 0.05, alpha: f.step === 2 ? f.at(2) : 1 });
-      if (f.step === 3) plot(g, GRAPH, (t) => (y / x) * t, { color: C.dim, width: 2, dash: [6, 6], from: 0 });
-
-      if (f.step === 1) {
-        box(g, at(0, 0), at(2 * x, y / 2), { color: GHOST, fill: tint(GHOST, 0.1), width: 2, dash: [6, 5], alpha: f.at(1) });
-        g.label(at(Math.min(2 * x, 10), Math.min(y / 2, 7)), `${texNum(2 * x)} × ${texNum(y / 2)}`, { color: GHOST, size: 14, bold: true, dx: 8, dy: 8, align: "left", alpha: f.at(1) });
-      }
-      box(g, at(0, 0), at(x, y), { color: RECT, fill: tint(RECT, 0.16), width: 2.5 });
+      plot(g, GRAPH, (t) => k.value / t, { color: CURVE, width: 3, from: 0.05 });
+      box(g, at(0, 0), at(2 * x, y / 2), { color: GHOST, fill: tint(GHOST, 0.1), width: 2, dash: [6, 5] });
+      g.label(at(Math.min(2 * x, 10), Math.min(y / 2, 7)), `${texNum(2 * x)} × ${texNum(y / 2)}`, { color: GHOST, size: 14, bold: true, dx: 8, dy: 8, align: "left" });
+      box(g, at(0, 0), at(x, y), { color: RECT, fill: tint(RECT, 0.16), width: 2.5, term: "area" });
       g.point(at(x, y), { color: RECT, r: 6 });
       // Kept on the stage when the rectangle runs off its top or right.
       g.label(at(Math.min(x, 10), Math.min(y, 7.5)), `${texNum(x)} × ${texNum(y)} = ${k.value}`, { color: RECT, size: 15, bold: true, dx: 10, dy: 10, align: "left" });
     },
 
-    readout(f) {
+    readout() {
       const x = foot.x - GRAPH.origin.x;
       const y = k.value / x;
-      const rows: Readout[] = [{ label: "Area", tex: `x \\cdot y = ${texNum(x)} \\times ${texNum(y, 3)} = ${k.value}`, tone: "good" }];
-      if (f.step === 0) {
-        rows.push({ label: "Height", tex: `y = \\frac{k}{x} = \\frac{${k.value}}{${texNum(x)}} = ${texNum(y, 3)}` });
-      } else if (f.step === 1) {
-        rows.push({ label: "Twice as wide", tex: `${texNum(2 * x)} \\times ${texNum(y / 2, 3)} = ${k.value}` });
-        rows.push({ label: "Reciprocal", tex: `\\frac{y_2}{y_1} = \\frac12 = \\frac{x_1}{x_2}` });
-      } else if (f.step === 2) {
-        rows.push({ label: "The curve", tex: `y = \\frac{${k.value}}{x}` });
-        rows.push({ label: "Near the axes", tex: `x = 0.5:\\ y = ${texNum(k.value / 0.5)},\\quad x = 12:\\ y = ${texNum(k.value / 12, 3)}` });
-      } else {
-        rows.push({ label: "Kept", tex: `xy = ${k.value}` });
-        rows.push({ label: "Changes", tex: `\\frac{y}{x} = ${texNum(y / x, 3)}`, tone: "dim" });
-      }
+      const rows: Readout[] = [
+        { label: "Height", tex: `y = \\frac{k}{x} = \\frac{${k.value}}{${texNum(x)}} = ${texNum(y, 3)}` },
+        { label: "Twice as wide", tex: `${texNum(2 * x)} \\times ${texNum(y / 2, 3)} = ${k.value}` },
+      ];
       return rows;
+    },
+
+    key() {
+      const x = foot.x - GRAPH.origin.x;
+      return { label: "Area, always", tex: `x \\cdot y = ${texNum(x)} \\times ${texNum(k.value / x, 3)} = ${term("area", String(k.value))}` };
     },
 
     likes: [

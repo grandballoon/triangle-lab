@@ -11,7 +11,7 @@ const KEY = "triangle-lab:recall";
 const now = Date.now();
 
 const card = (id: string, question: string, patch: Partial<Card> = {}): Card => ({
-  ...newCard(id, question, { lesson: "medians", step: 1, stepTitle: "Find the centroid" }, now - DAY_MS)!,
+  ...newCard(id, question, { lesson: "medians", step: 0, stepTitle: "The centroid" }, now - DAY_MS)!,
   ...patch,
 });
 
@@ -117,7 +117,7 @@ describe("the recall page", () => {
     buttonNamed(root, "Start review").click();
     expect(root.querySelector(".rc-progress")!.textContent).toBe("Question 1 of 2");
     expect(root.querySelector(".rc-asked")!.textContent).toBe("Where do the medians meet?");
-    expect(root.querySelector(".rc-from")!.textContent).toBe("Triangles · Medians · Step 2: Find the centroid");
+    expect(root.querySelector(".rc-from")!.textContent).toBe("Triangles · Medians · The centroid");
 
     const answer = root.querySelector<HTMLTextAreaElement>(".rc-answer")!;
     expect(document.activeElement).toBe(answer);
@@ -134,7 +134,7 @@ describe("the recall page", () => {
       "Got it right",
     ]);
     const source = root.querySelector<HTMLAnchorElement>(".rc-source")!;
-    expect(source.getAttribute("href")).toBe("lab.html?lesson=medians#step-2");
+    expect(source.getAttribute("href")).toBe("lab.html?lesson=medians");
     // In this tab, taking the sitting along (beside.ts).
     expect(source.target).toBe("");
     const hints = [...root.querySelectorAll(".rc-grade-when")].map((h) => h.textContent);
@@ -212,7 +212,7 @@ describe("the recall page", () => {
       "Where do the medians meet?",
       "What is a median?",
     ]);
-    expect(revisit.querySelector<HTMLAnchorElement>(".rc-meta a")!.getAttribute("href")).toBe("lab.html?lesson=medians#step-2");
+    expect(revisit.querySelector<HTMLAnchorElement>(".rc-meta a")!.getAttribute("href")).toBe("lab.html?lesson=medians");
     expect(root.querySelector(".rc-all")!.textContent).toBe("All your questions · 3");
   });
 
@@ -439,7 +439,7 @@ describe("Claude checking an answer", () => {
     expect(checks).toEqual([
       {
         question: "Where do the medians meet?",
-        where: "Triangles · Medians · Step 2: Find the centroid",
+        where: "Triangles · Medians · The centroid",
         answer: "At the incentre, halfway down each median",
       },
     ]);
@@ -647,14 +647,14 @@ describe("Claude checking an answer", () => {
     expect(checks).toHaveLength(2);
   });
 
-  it("writes new questions from Claude's feedback, at the same step, for the next review", async () => {
+  it("writes new questions from Claude's feedback, about the same idea, for the next review", async () => {
     worker([{ grade: "shaky", feedback: "Why two to one?" }]);
     const root = await openSynced([card("a", "Where do the medians meet?")]);
     answerWith(root, "At the centroid");
     await settle();
 
     buttonNamed(root, "New question").click();
-    expect(root.querySelector(".rc-new h3")!.textContent).toBe("New question · Step 2: Find the centroid");
+    expect(root.querySelector(".rc-new h3")!.textContent).toBe("New question · The centroid");
     // Claude's feedback stays in view while writing.
     expect(review(root)!.textContent).toContain("Why two to one?");
     write(root, "Why does the centroid cut each median two to one?");
@@ -668,8 +668,8 @@ describe("Claude checking an answer", () => {
 
     const fresh = stored().filter((c) => c.id !== "a");
     expect(fresh).toMatchObject([
-      { question: "Why does the centroid cut each median two to one?", lesson: "medians", step: 1, stepTitle: "Find the centroid", box: 0 },
-      { question: "What is the centroid's distance from a side?", lesson: "medians", step: 1 },
+      { question: "Why does the centroid cut each median two to one?", lesson: "medians", step: 0, stepTitle: "The centroid", box: 0 },
+      { question: "What is the centroid's distance from a side?", lesson: "medians", step: 0 },
     ]);
 
     // They wait for the next sitting rather than joining this one.
@@ -754,7 +754,7 @@ describe("Claude checking an answer", () => {
       answerWith(root, "At the incentre, halfway down each median");
       await settle();
       const link = root.querySelector<HTMLAnchorElement>(".rc-source")!;
-      expect(link.getAttribute("href")).toBe("lab.html?lesson=medians#step-2");
+      expect(link.getAttribute("href")).toBe("lab.html?lesson=medians");
       follow(link);
       expect(kept()).toMatchObject({ inLesson: true, session: { phase: "check" } });
 
@@ -762,7 +762,7 @@ describe("Claude checking an answer", () => {
       let sheet = (await lesson())!;
       expect(sheet).not.toBeNull();
       expect(sheet.querySelector(".recall-head")!.textContent).toBe("Review · 1 of 2");
-      expect(sheet.querySelector(".rc-from")!.textContent).toBe("Triangles · Medians · Step 2: Find the centroid");
+      expect(sheet.querySelector(".rc-from")!.textContent).toBe("Triangles · Medians · The centroid");
       expect(sheet.querySelector(".rc-asked")!.textContent).toBe("Where do the medians meet?");
       expect(field(sheet).value).toBe("At the incentre, halfway down each median");
       expect(review(sheet)!.textContent).toContain("Claude's check · missed it");
@@ -781,11 +781,11 @@ describe("Claude checking an answer", () => {
       expect(checks).toHaveLength(2);
       expect(review(sheet)!.textContent).toContain("Yes: the centroid, two thirds along.");
 
-      // A new question noted from it, at the same step.
+      // A new question noted from it, about the same idea.
       buttonNamed(sheet, "New question").click();
       write(sheet, "Why two thirds?");
       expect([...sheet.querySelectorAll(".rc-written li")].map((li) => li.textContent)).toEqual(["Why two thirds?"]);
-      expect(stored().find((c) => c.question === "Why two thirds?")).toMatchObject({ lesson: "medians", step: 1 });
+      expect(stored().find((c) => c.question === "Why two thirds?")).toMatchObject({ lesson: "medians", step: 0 });
 
       // And reworded.
       buttonNamed(sheet, "Done").click();

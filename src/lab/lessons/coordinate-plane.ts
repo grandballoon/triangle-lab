@@ -1,7 +1,8 @@
 // One point, two addresses. Cartesian coordinates say how far across and how
 // far up; polar coordinates say how far from the origin and in which
-// direction. Freezing one coordinate traces that system's simplest curves, and
-// a right triangle translates between the two.
+// direction. The finished figure shows both at once in the right triangle that
+// translates between them, the quadrant the point is in, and the dashed guides
+// through it along which one coordinate stays fixed.
 
 import { C, tint, type Draw } from "../draw.ts";
 import { angleOf, fmt, len, polar, toDeg, wrapAngle, type Vec } from "../geo.ts";
@@ -41,24 +42,10 @@ export default lesson((s) => {
   const theta = (): number => wrapAngle(angleOf(P));
 
   return {
-    steps: [
-      {
-        title: "Two addresses for one point",
-        text: "Drag $P$. Its Cartesian address $(x, y)$ says how far across and how far up. Switch Guides to Polar: the same point is $(r, \\theta)$ — how far from the origin, and at what angle from the positive $x$-axis.",
-      },
-      {
-        title: "Four quadrants",
-        text: "The axes cut the plane into four quadrants, numbered counter-clockwise from the upper right. The signs of $x$ and $y$ tell you which one $P$ is in; on an axis it is in none.",
-      },
-      {
-        title: "Freeze one coordinate",
-        text: "Hold one coordinate still and let the other run. Cartesian: $x = $ constant is a vertical line, $y = $ constant a horizontal one. Polar: $r = $ constant is a circle about the origin, $\\theta = $ constant a ray.",
-      },
-      {
-        title: "Translating between them",
-        text: "Both addresses live in one right triangle with hypotenuse $r$ and legs $x$ and $y$. So $x = r\\cos\\theta$, $y = r\\sin\\theta$, and by the Pythagorean theorem $r = \\sqrt{x^2 + y^2}$.",
-      },
-    ],
+    idea: {
+      title: "Two addresses for one point",
+      text: "Point $P$ has two addresses: Cartesian $(x, y)$, how far across and how far up along the blue and pink legs, and polar $(r, \\theta)$, the length of the gold spoke and its green angle from the positive $x$-axis. Both live in one right triangle, so $x = r\\cos\\theta$, $y = r\\sin\\theta$ and $r = \\sqrt{x^2 + y^2}$. Holding one coordinate fixed traces the dashed guides through $P$: a line for fixed $x$ or $y$, a circle for fixed $r$, a ray for fixed $\\theta$. The signs of $x$ and $y$ name the quadrant, numbered counter-clockwise from the upper right.",
+    },
 
     likes: [
       {
@@ -93,85 +80,69 @@ export default lesson((s) => {
       },
     ],
 
-    draw(g, f) {
+    draw(g) {
       settle(P);
       const cartesian = guides.value === "Cartesian";
       const foot = { x: P.x, y: 0 };
       const r = len(P);
-      // At the last step both sets of guides are shown, whichever is chosen.
-      const legs = cartesian ? 1 : f.at(3);
-      const spoke = cartesian ? f.at(3) : 1;
-      const frozen = f.at(2);
 
       if (cartesian) g.grid(1);
       else polarGrid(g);
       g.axes();
 
-      if (f.at(1) > 0) {
-        for (const q of QUADRANTS) {
-          const here = q.name === quadrantOf(P);
-          if (here) {
-            const corner = { x: q.sx * 8, y: q.sy * 5 };
-            g.polygon([O, { x: corner.x, y: 0 }, corner, { x: 0, y: corner.y }], {
-              fill: tint(g.accent, 0.1),
-              stroke: null,
-              alpha: f.at(1),
-            });
-          }
-          g.label({ x: q.sx * 7.3, y: q.sy * 4.5 }, q.name, {
-            color: here ? g.accent : C.dim,
-            size: 20,
-            bold: true,
-            alpha: f.at(1),
+      for (const q of QUADRANTS) {
+        const here = q.name === quadrantOf(P);
+        if (here) {
+          const corner = { x: q.sx * 8, y: q.sy * 5 };
+          g.polygon([O, { x: corner.x, y: 0 }, corner, { x: 0, y: corner.y }], {
+            fill: tint(g.accent, 0.1),
+            stroke: null,
           });
         }
-      }
-
-      if (frozen > 0) {
-        if (cartesian) {
-          g.line(P, { x: P.x, y: P.y + 1 }, { color: X_COLOR, width: 2, dash: [8, 6], alpha: frozen });
-          g.line(P, { x: P.x + 1, y: P.y }, { color: Y_COLOR, width: 2, dash: [8, 6], alpha: frozen });
-          g.label({ x: P.x, y: P.y < 0 ? 4.5 : -4.5 }, `x = ${num(P.x)}`, { color: X_COLOR, dx: 30, alpha: frozen });
-          g.label({ x: P.x < 0 ? 7 : -7, y: P.y }, `y = ${num(P.y)}`, { color: Y_COLOR, dy: 14, alpha: frozen });
-        } else {
-          g.circle(O, r, { color: R_COLOR, width: 2, dash: [8, 6], alpha: frozen });
-          if (r > 0) g.ray(O, P, { color: THETA_COLOR, width: 2, dash: [8, 6], alpha: frozen });
-        }
-      }
-
-      if (legs > 0) {
-        const trig = f.step >= 3;
-        g.segment(O, foot, { color: X_COLOR, width: 4, alpha: legs });
-        g.segment(foot, P, { color: Y_COLOR, width: 4, alpha: legs });
-        // Captions go on the far side of each leg from the triangle.
-        g.label({ x: P.x / 2, y: 0 }, trig ? `r·cos θ = ${num(P.x)}` : `x = ${num(P.x)}`, {
-          color: X_COLOR,
-          size: 14,
-          dy: P.y >= 0 ? -30 : 30,
-          alpha: legs,
-        });
-        g.label({ x: P.x, y: P.y / 2 }, trig ? `r·sin θ = ${num(P.y)}` : `y = ${num(P.y)}`, {
-          color: Y_COLOR,
-          size: 14,
-          dx: P.x >= 0 ? 12 : -12,
-          align: P.x >= 0 ? "left" : "right",
-          alpha: legs,
+        g.label({ x: q.sx * 7.3, y: q.sy * 4.5 }, q.name, {
+          color: here ? g.accent : C.dim,
+          size: 20,
+          bold: true,
         });
       }
 
-      if (spoke > 0) {
-        g.segment(O, P, { color: R_COLOR, width: 4, alpha: spoke });
-        if (r > 0.5) {
-          g.along(O, P, `r = ${num(r, 2)}`, { color: R_COLOR, offset: P.x >= 0 ? 16 : -16, alpha: spoke });
-          g.angleMark(O, 0, theta(), {
-            color: THETA_COLOR,
-            r: 30,
-            fill: true,
-            square: false,
-            label: `θ = ${num(toDeg(theta()))}°`,
-            alpha: spoke,
-          });
-        }
+      // The guides through P along which one coordinate stays fixed.
+      if (cartesian) {
+        g.line(P, { x: P.x, y: P.y + 1 }, { color: X_COLOR, width: 2, dash: [8, 6] });
+        g.line(P, { x: P.x + 1, y: P.y }, { color: Y_COLOR, width: 2, dash: [8, 6] });
+        g.label({ x: P.x, y: P.y < 0 ? 4.5 : -4.5 }, `x = ${num(P.x)}`, { color: X_COLOR, dx: 30 });
+        g.label({ x: P.x < 0 ? 7 : -7, y: P.y }, `y = ${num(P.y)}`, { color: Y_COLOR, dy: 14 });
+      } else {
+        g.circle(O, r, { color: R_COLOR, width: 2, dash: [8, 6] });
+        if (r > 0) g.ray(O, P, { color: THETA_COLOR, width: 2, dash: [8, 6] });
+      }
+
+      // The right triangle that carries one address to the other.
+      g.segment(O, foot, { color: X_COLOR, width: 4 });
+      g.segment(foot, P, { color: Y_COLOR, width: 4 });
+      // Captions go on the far side of each leg from the triangle.
+      g.label({ x: P.x / 2, y: 0 }, `r·cos θ = ${num(P.x)}`, {
+        color: X_COLOR,
+        size: 14,
+        dy: P.y >= 0 ? -30 : 30,
+      });
+      g.label({ x: P.x, y: P.y / 2 }, `r·sin θ = ${num(P.y)}`, {
+        color: Y_COLOR,
+        size: 14,
+        dx: P.x >= 0 ? 12 : -12,
+        align: P.x >= 0 ? "left" : "right",
+      });
+
+      g.segment(O, P, { color: R_COLOR, width: 4 });
+      if (r > 0.5) {
+        g.along(O, P, `r = ${num(r, 2)}`, { color: R_COLOR, offset: P.x >= 0 ? 16 : -16 });
+        g.angleMark(O, 0, theta(), {
+          color: THETA_COLOR,
+          r: 30,
+          fill: true,
+          square: false,
+          label: `θ = ${num(toDeg(theta()))}°`,
+        });
       }
 
       const address = cartesian ? pair(P) : `(${num(r, 2)}, ${num(toDeg(theta()))}°)`;

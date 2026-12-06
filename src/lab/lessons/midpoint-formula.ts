@@ -1,12 +1,14 @@
 // The midpoint formula, and its extension to any fraction of the way. Stepping
 // across and up from A to the point T, then again from T to B, makes two right
 // triangles on the same line. They are similar — congruent when T is the
-// midpoint — so T's coordinates are found leg by leg.
+// midpoint — so T's coordinates are found leg by leg. The finished figure
+// draws both triangles with their equal angles (and, at the midpoint, the
+// ticks that make them congruent); the key number is the fraction AT/AB.
 
 import { C } from "../draw.ts";
 import { dist, fmt, lerp } from "../geo.ts";
 import { keepApart, num, pair, par, plane, riseRun, settle, snapping, X_COLOR, Y_COLOR } from "../kit/coordinates.ts";
-import { lesson, type Readout } from "../scene.ts";
+import { lesson, term } from "../scene.ts";
 import colourGradientMidpointImage from "../../images/colour-gradient-midpoint.svg";
 import gameLerpGlideImage from "../../images/game-lerp-glide.svg";
 import guitarOctaveFretImage from "../../images/guitar-octave-fret.svg";
@@ -34,28 +36,10 @@ export default lesson((s) => {
   const isHalf = (): boolean => Math.abs(fraction.value - 0.5) < 1e-9;
 
   return {
-    steps: [
-      {
-        title: "A point part of the way",
-        text: "Drag $A$ and $B$. The slider puts the gold point a fraction $t$ of the way from $A$ to $B$; at $t = \\tfrac12$ it is the midpoint $M$. How do its coordinates come from those of the endpoints?",
-      },
-      {
-        title: "Two right triangles",
-        text: "Step across and then up from $A$ to the gold point, and again from there to $B$. Every leg follows the grid, so both triangles have a right angle.",
-      },
-      {
-        title: "Same shape",
-        text: "The two horizontal legs are parallel, and both hypotenuses lie on line $AB$, so the marked angles are equal. The triangles are similar. At the midpoint their hypotenuses are equal as well, which makes them congruent.",
-      },
-      {
-        title: "Average the coordinates",
-        text: "Keep $t = \\tfrac12$. Congruent triangles have equal legs, so each horizontal leg is half of $x_2 - x_1$, and $x_M = x_1 + \\tfrac12(x_2 - x_1) = \\tfrac{x_1 + x_2}{2}$. The vertical legs give $y_M$ the same way.",
-      },
-      {
-        title: "Any fraction of the way",
-        text: "Now move the slider. The triangles stay similar, with hypotenuses $t \\cdot AB$ and $(1 - t) \\cdot AB$, so their legs split the full run and rise in that same ratio. The point is $(x_1 + t(x_2 - x_1),\\ y_1 + t(y_2 - y_1))$.",
-      },
-    ],
+    idea: {
+      title: "A fraction of the way",
+      text: "The gold point $T$ sits a fraction $t$ of the way from $A$ to $B$. The dashed legs across and up, from $A$ to $T$ and from $T$ to $B$, make two right triangles with equal marked angles, so they are similar and their legs split the run and the rise in the same ratio: $T = (x_1 + t(x_2 - x_1),\\ y_1 + t(y_2 - y_1))$. At $t = \\tfrac12$ the triangles are congruent, as the ticks show, and the midpoint $M$ is the average of the endpoints, $\\left(\\tfrac{x_1 + x_2}{2},\\ \\tfrac{y_1 + y_2}{2}\\right)$.",
+    },
 
     likes: [
       {
@@ -100,7 +84,7 @@ export default lesson((s) => {
       },
     ],
 
-    draw(g, f) {
+    draw(g) {
       settle(A, B);
       const t = fraction.value;
       const T = lerp(A, B, t);
@@ -110,35 +94,27 @@ export default lesson((s) => {
       const slanted = [T.x - A.x, T.y - A.y, B.x - T.x, B.y - T.y].every((leg) => Math.abs(leg) > TINY);
 
       plane(g);
-      if (f.at(1) > 0) {
-        const captions = f.step >= 3;
-        for (const [from, to] of [
-          [A, T],
-          [T, B],
-        ]) {
-          riseRun(g, from, to, {
-            alpha: f.at(1),
-            dash: [6, 5],
-            run: captions ? num(to.x - from.x, 2) : "",
-            rise: captions ? num(to.y - from.y, 2) : "",
-          });
-        }
+      for (const [from, to] of [
+        [A, T],
+        [T, B],
+      ]) {
+        riseRun(g, from, to, { dash: [6, 5], run: num(to.x - from.x, 2), rise: num(to.y - from.y, 2) });
       }
       g.segment(A, B, { color: g.accent, width: 4 });
+      // The part from A to T, the fraction t of the whole.
+      g.segment(A, T, { color: POINT, width: 4, term: "t" });
 
-      if (f.at(2) > 0 && slanted) {
-        g.angle(corner1, A, T, { color: POINT, r: 28, alpha: f.at(2) });
-        g.angle(corner2, T, B, { color: POINT, r: 28, alpha: f.at(2) });
+      if (slanted) {
+        g.angle(corner1, A, T, { color: POINT, r: 28 });
+        g.angle(corner2, T, B, { color: POINT, r: 28 });
         if (half) {
-          g.ticks(A, T, 1, { color: g.accent, alpha: f.at(2) });
-          g.ticks(T, B, 1, { color: g.accent, alpha: f.at(2) });
+          g.ticks(A, T, 1, { color: g.accent });
+          g.ticks(T, B, 1, { color: g.accent });
+          g.ticks(A, corner1, 2, { color: X_COLOR });
+          g.ticks(T, corner2, 2, { color: X_COLOR });
+          g.ticks(corner1, T, 3, { color: Y_COLOR });
+          g.ticks(corner2, B, 3, { color: Y_COLOR });
         }
-      }
-      if (f.at(3) > 0 && slanted && half) {
-        g.ticks(A, corner1, 2, { color: X_COLOR, alpha: f.at(3) });
-        g.ticks(T, corner2, 2, { color: X_COLOR, alpha: f.at(3) });
-        g.ticks(corner1, T, 3, { color: Y_COLOR, alpha: f.at(3) });
-        g.ticks(corner2, B, 3, { color: Y_COLOR, alpha: f.at(3) });
       }
 
       // The triangles hang below the point when the walk climbs and stand
@@ -157,7 +133,7 @@ export default lesson((s) => {
     readout() {
       const t = fraction.value;
       const T = lerp(A, B, t);
-      const rows: Readout[] = [
+      return [
         {
           label: "x: start plus t of the run",
           tex: `${fmt(A.x, 2)} + ${fmt(t, 2)}(${fmt(B.x - A.x, 2)}) = ${fmt(T.x, 2)}`,
@@ -167,28 +143,18 @@ export default lesson((s) => {
           tex: `${fmt(A.y, 2)} + ${fmt(t, 2)}(${fmt(B.y - A.y, 2)}) = ${fmt(T.y, 2)}`,
         },
         {
-          label: "Measured",
-          tex: `\\frac{AT}{AB} = \\frac{${fmt(dist(A, T), 2)}}{${fmt(dist(A, B), 2)}} = ${fmt(dist(A, T) / dist(A, B), 2)}`,
-          tone: "good",
+          label: "Midpoint: average the endpoints",
+          tex: `M = \\left(\\frac{${fmt(A.x, 2)} + ${par(B.x, 2)}}{2},\\ \\frac{${fmt(A.y, 2)} + ${par(B.y, 2)}}{2}\\right) = (${fmt((A.x + B.x) / 2, 2)},\\,${fmt((A.y + B.y) / 2, 2)})`,
         },
       ];
-      if (isHalf()) {
-        rows.push(
-          {
-            label: "Average of the x's",
-            tex: `\\frac{${fmt(A.x, 2)} + ${par(B.x, 2)}}{2} = ${fmt((A.x + B.x) / 2, 2)}`,
-            tone: "good",
-          },
-          {
-            label: "Average of the y's",
-            tex: `\\frac{${fmt(A.y, 2)} + ${par(B.y, 2)}}{2} = ${fmt((A.y + B.y) / 2, 2)}`,
-            tone: "good",
-          },
-        );
-      } else {
-        rows.push({ label: "Midpoint", tex: "\\text{set } t = \\tfrac12", tone: "dim" });
-      }
-      return rows;
+    },
+
+    key() {
+      const T = lerp(A, B, fraction.value);
+      return {
+        label: "Fraction of the way",
+        tex: `t = \\frac{AT}{AB} = ${term("t", fmt(dist(A, T) / dist(A, B), 2))}`,
+      };
     },
   };
 });

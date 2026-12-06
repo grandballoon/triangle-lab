@@ -1,7 +1,9 @@
 // The interior angles of any quadrilateral sum to 360°. A diagonal cuts it
 // into two triangles whose six angles are exactly the quadrilateral's four —
 // and in a dented (concave) quadrilateral the diagonal from the reflex corner
-// is the one that stays inside, so the same cut still works.
+// is the one that stays inside, so the same cut still works. The finished
+// figure draws the cut, tints the two triangles and splits each corner's
+// angle into its gold and blue pieces.
 
 import { C, tint } from "../draw.ts";
 import { fmt, toDeg } from "../geo.ts";
@@ -34,24 +36,10 @@ export default lesson((s) => {
   const cutFrom = (): number => Math.max(reflex(), 0) % 2;
 
   return {
-    steps: [
-      {
-        title: "Four angles, one sum",
-        text: "Drag any corner. The four angles change freely, but watch their sum in the panel. Push one corner inward to dent the shape and see whether the sum survives.",
-      },
-      {
-        title: "Cut along a diagonal",
-        text: "Join two opposite corners. The diagonal splits the quadrilateral into a gold triangle and a blue triangle with nothing left over.",
-      },
-      {
-        title: "Two triangles",
-        text: "Each triangle's angles sum to $180^\\circ$. At the ends of the diagonal a gold and a blue angle together make up one corner, so the four corners total $180^\\circ + 180^\\circ = 360^\\circ$.",
-      },
-      {
-        title: "A dented quadrilateral",
-        text: "Push a corner inward until its angle passes $180^\\circ$: a reflex angle, and the shape is concave. The diagonal from that corner still lies inside, so the same cut still gives two triangles and $360^\\circ$.",
-      },
-    ],
+    idea: {
+      title: "Four angles make 360°",
+      text: "The four interior angles of any quadrilateral add up to $360^\\circ$. The dashed diagonal cuts it into a gold triangle and a blue triangle with nothing left over, and at each end of the diagonal a gold and a blue angle together make one corner. So the four corners hold exactly the six angles of two triangles, $180^\\circ + 180^\\circ = 360^\\circ$. When a corner is pushed in past $180^\\circ$ the shape is concave, and the diagonal from that reflex corner still lies inside, so the same cut works.",
+    },
 
     likes: [
       {
@@ -87,43 +75,29 @@ export default lesson((s) => {
       },
     ],
 
-    draw(g, f) {
+    draw(g) {
       const k = cutFrom();
       const [P, U, R, V] = [Q[k], Q[k + 1], Q[k + 2], Q[(k + 3) % 4]];
 
       g.polygon(Q, { fill: GLASS });
+      g.polygon([P, U, R], { fill: tint(FIRST, 0.14), stroke: null });
+      g.polygon([P, R, V], { fill: tint(SECOND, 0.14), stroke: null });
+      g.segment(P, R, { width: 2.5, dash: [8, 6] });
 
-      if (f.at(1) > 0) {
-        g.polygon([P, U, R], { fill: tint(FIRST, 0.14), stroke: null, alpha: f.at(1) });
-        g.polygon([P, R, V], { fill: tint(SECOND, 0.14), stroke: null, alpha: f.at(1) });
-        g.segment(P, R, { width: 2.5, dash: [8, 6], alpha: f.at(1) });
-      }
-
-      const whole = 1 - f.at(2);
-      if (whole > 0) {
-        for (const [i, c] of corners(Q).entries()) {
-          g.angleMark(Q[i], c.from, c.from + c.sweep, {
-            color: g.accent,
-            fill: true,
-            r: 30,
-            label: true,
-            square: false,
-            alpha: whole,
-          });
-        }
-      }
-      if (f.at(2) > 0) {
-        const piece = { fill: true, r: 30, alpha: f.at(2) };
-        g.angle(U, P, R, { ...piece, color: FIRST });
-        g.angle(P, U, R, { ...piece, color: FIRST });
-        g.angle(P, R, U, { ...piece, color: FIRST });
-        g.angle(R, P, V, { ...piece, color: SECOND });
-        g.angle(P, V, R, { ...piece, color: SECOND });
-        g.angle(V, R, P, { ...piece, color: SECOND });
+      const piece = { fill: true, r: 30 };
+      g.angle(U, P, R, { ...piece, color: FIRST });
+      g.angle(P, U, R, { ...piece, color: FIRST });
+      g.angle(P, R, U, { ...piece, color: FIRST });
+      g.angle(R, P, V, { ...piece, color: SECOND });
+      g.angle(P, V, R, { ...piece, color: SECOND });
+      g.angle(V, R, P, { ...piece, color: SECOND });
+      // Each whole corner, round its pieces.
+      for (const [i, c] of corners(Q).entries()) {
+        g.angleMark(Q[i], c.from, c.from + c.sweep, { color: g.accent, r: 42, label: true, square: false });
       }
     },
 
-    readout(f) {
+    readout() {
       const deg = corners(Q).map((c) => toDeg(c.sweep));
       const dent = reflex();
       const pair = (i: number, j: number): string =>
@@ -133,12 +107,9 @@ export default lesson((s) => {
         { tex: pair(2, 3) },
         {
           label: "Sum",
-          tex: `\\angle A + \\angle B + \\angle C + \\angle D = ${fmt(deg[0] + deg[1] + deg[2] + deg[3])}^\\circ`,
+          tex: `\\angle A + \\angle B + \\angle C + \\angle D = 180^\\circ + 180^\\circ = ${fmt(deg[0] + deg[1] + deg[2] + deg[3])}^\\circ`,
           tone: "good",
         },
-        ...(f.step >= 2
-          ? [{ label: "Two triangles", tex: "180^\\circ + 180^\\circ = 360^\\circ", tone: "good" as const }]
-          : []),
         {
           label: "Shape",
           tex: dent < 0 ? "\\text{convex}" : `\\text{concave: } \\angle ${NAMES[dent]} > 180^\\circ`,

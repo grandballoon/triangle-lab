@@ -12,7 +12,7 @@
 //   node tools/syllabus.ts refresh           describe every stale lesson through the Claude API
 //
 // A lesson's hash is of its teaching text only: its name, place and
-// description, and the title and text of its steps, likes and uses. A change to
+// description, and the title and text of its idea, likes and uses. A change to
 // how it draws or moves leaves its entry as it was.
 //
 // Runs on Node 22 or later, which runs TypeScript as it is.
@@ -70,7 +70,7 @@ function filesOf(slug: string): LessonFile[] {
 
 /**
  * Every `title` and `text` a module, or an entry of one as JSON, gives as a
- * string, in order: its steps', likes' and uses' words.
+ * string, in order: its idea's, likes' and uses' words.
  */
 export function teachingText(source: string): string[] {
   return [...source.matchAll(/\b(?:title|text)"?\s*:\s*("(?:[^"\\]|\\.)*"|`(?:[^`\\]|\\.)*`)/g)].map((m) => m[1]);

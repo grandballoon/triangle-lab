@@ -1,10 +1,10 @@
 // What an exponent counts. A power is a row of equal factors, so multiplying
-// two powers of one base lays their rows end to end and the counts add, and
-// dividing them cancels factors in pairs and the counts subtract.
+// two powers of one base lays their rows end to end and the counts add. The
+// finished figure shows both rows and, under them, the row they make joined.
 
 import { C } from "../draw.ts";
 import { bracket, powerText, row, tile } from "../kit/powers.ts";
-import { lesson, type Readout } from "../scene.ts";
+import { lesson, term } from "../scene.ts";
 import bacteriaDoublingImage from "../../images/bacteria-doubling.svg";
 import memorySizesImage from "../../images/memory-sizes.svg";
 
@@ -17,78 +17,44 @@ export default lesson((s) => {
   const n = s.slider({ label: "n =", at: { x: 2.4, y: -4.3 }, width: 3, min: 1, max: 4, value: 2, step: 1 });
 
   return {
-    steps: [
-      {
-        title: "A power counts factors",
-        text: "$a^m$ means $m$ factors of $a$ multiplied together: $2^3 = 2 \\cdot 2 \\cdot 2 = 8$. The base $a$ is what is multiplied, and the exponent $m$ only counts how many times.",
-      },
-      {
-        title: "Multiplying adds the counts",
-        text: "Multiply $a^m$ by $a^n$ and the two rows of factors simply join into one row of $m + n$. So $a^m \\cdot a^n = a^{m+n}$, whatever $a$ is. This only works when the bases match: $2^3 \\cdot 5^2$ is not a single power.",
-      },
-      {
-        title: "Dividing cancels the counts",
-        text: "In $\\frac{a^m}{a^n}$ each factor below cancels one above. When $m > n$, $m - n$ factors are left on top, so $\\frac{a^m}{a^n} = a^{m-n}$. Drag $n$ past $m$ and the factors left over are underneath, a puzzle the next lesson settles.",
-      },
-    ],
+    idea: {
+      title: "Multiplying powers adds the exponents",
+      text: "A power counts equal factors: $a^m$ is a row of $m$ factors of $a$. Multiplying $a^m$ by $a^n$ joins the cyan row and the pink row into one row of $m + n$ factors, so $a^m \\cdot a^n = a^{m+n}$, whatever $a$ is. The rule needs one base: $2^3 \\cdot 5^2$ is not a single power.",
+    },
 
-    draw(g, f) {
+    draw(g) {
       const a = base.value;
       const [mm, nn] = [m.value, n.value];
-
-      if (f.step < 2) {
-        // The two powers, each a row named at its left, and below them the row they make together.
-        const name = (y: number, count: number, text: string, color: string, alpha = 1): void =>
-          g.label({ x: -count / 2 - 0.4, y }, text, { color, size: 17, bold: true, align: "right", alpha });
-        const top = row(mm, 0, 3);
-        top.forEach((p) => tile(g, p, String(a), { color: FIRST }));
-        name(3, mm, powerText(a, mm), FIRST);
-        if (f.at(1) > 0) {
-          const alpha = f.at(1);
-          row(nn, 0, 1.4).forEach((p) => tile(g, p, String(a), { color: SECOND, alpha }));
-          name(1.4, nn, `× ${powerText(a, nn)}`, SECOND, alpha);
-          const joined = row(mm + nn, 0, -0.8);
-          joined.forEach((p, i) => tile(g, p, String(a), { color: i < mm ? FIRST : SECOND, alpha }));
-          name(-0.8, mm + nn, `= ${powerText(a, mm + nn)}`, C.gold, alpha);
-          bracket(g, { x: joined[0].x - 0.45, y: -1.4 }, { x: joined[mm + nn - 1].x + 0.45, y: -1.4 }, `${mm} + ${nn} = ${mm + nn} factors`, { alpha });
-        }
-        return;
-      }
-
-      // The quotient: one row over the other, matched factors struck out.
-      const cancel = Math.min(mm, nn);
-      const width = Math.max(mm, nn);
-      const left = -(width - 1) / 2;
-      for (let i = 0; i < mm; i++) tile(g, { x: left + i, y: 2.4 }, String(a), { color: FIRST, struck: i < cancel });
-      g.segment({ x: left - 0.6, y: 1.6 }, { x: left + width - 0.4, y: 1.6 }, { color: C.ink, width: 3 });
-      for (let i = 0; i < nn; i++) tile(g, { x: left + i, y: 0.8 }, String(a), { color: SECOND, struck: i < cancel });
-      g.label({ x: 0, y: -1 }, mm === nn ? "everything cancels" : mm > nn ? `${mm - nn} left on top` : `${nn - mm} left underneath`, {
-        color: C.gold,
-        size: 16,
-        bold: true,
+      // The two powers, each a row named at its left, and below them the row they make together.
+      const name = (y: number, count: number, text: string, color: string): void =>
+        g.label({ x: -count / 2 - 0.4, y }, text, { color, size: 17, bold: true, align: "right" });
+      row(mm, 0, 3).forEach((p) => tile(g, p, String(a), { color: FIRST }));
+      name(3, mm, powerText(a, mm), FIRST);
+      row(nn, 0, 1.4).forEach((p) => tile(g, p, String(a), { color: SECOND }));
+      name(1.4, nn, `× ${powerText(a, nn)}`, SECOND);
+      const joined = row(mm + nn, 0, -0.8);
+      joined.forEach((p, i) => tile(g, p, String(a), { color: i < mm ? FIRST : SECOND }));
+      name(-0.8, mm + nn, `= ${powerText(a, mm + nn)}`, C.gold);
+      bracket(g, { x: joined[0].x - 0.45, y: -1.4 }, { x: joined[mm + nn - 1].x + 0.45, y: -1.4 }, `${mm} + ${nn} = ${mm + nn} factors`, {
+        term: "count",
       });
     },
 
-    readout(f) {
+    readout() {
       const a = base.value;
       const [mm, nn] = [m.value, n.value];
       const factors = (k: number): string => Array.from({ length: k }, () => a).join(" \\cdot ");
-      const rows: Readout[] = [{ label: "The first power", tex: `${a}^{${mm}} = ${factors(mm)} = ${a ** mm}` }];
-      if (f.step === 1) {
-        rows.push({ label: "The second", tex: `${a}^{${nn}} = ${a ** nn}` });
-        rows.push({ label: "Together", tex: `${a}^{${mm}} \\cdot ${a}^{${nn}} = ${a}^{${mm} + ${nn}} = ${a}^{${mm + nn}} = ${a ** (mm + nn)}`, tone: "good" });
-      }
-      if (f.step === 2) {
-        rows.push({ label: "Divided by", tex: `${a}^{${nn}} = ${a ** nn}` });
-        if (mm > nn) {
-          rows.push({ label: "Quotient", tex: `\\frac{${a}^{${mm}}}{${a}^{${nn}}} = ${a}^{${mm} - ${nn}} = ${a}^{${mm - nn}} = ${a ** (mm - nn)}`, tone: "good" });
-        } else if (mm === nn) {
-          rows.push({ label: "Quotient", tex: `\\frac{${a}^{${mm}}}{${a}^{${nn}}} = 1,\\ \\text{and } ${a}^{${mm} - ${nn}} = ${a}^{0}\\ ?`, tone: "warn" });
-        } else {
-          rows.push({ label: "Quotient", tex: `\\frac{${a}^{${mm}}}{${a}^{${nn}}} = \\frac{1}{${a}^{${nn - mm}}},\\ \\text{and } ${a}^{${mm} - ${nn}} = ${a}^{${mm - nn}}\\ ?`, tone: "warn" });
-        }
-      }
-      return rows;
+      return [
+        { label: "The first power", tex: `${a}^{${mm}} = ${factors(mm)} = ${a ** mm}` },
+        { label: "The second", tex: `${a}^{${nn}} = ${factors(nn)} = ${a ** nn}` },
+        { label: "Together", tex: `${a ** mm} \\cdot ${a ** nn} = ${a ** (mm + nn)}` },
+      ];
+    },
+
+    key() {
+      const a = base.value;
+      const [mm, nn] = [m.value, n.value];
+      return { label: "Factors in all", tex: `${a}^{${mm}} \\cdot ${a}^{${nn}} = ${a}^{${term("count", String(mm + nn))}}`, tone: "good" };
     },
 
     likes: [

@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360">
+  <rect width="640" height="360" fill="#131a23"/>
+  <path d="M80 152 H208 V280 H80 Z M208 120 H368 V280 H208 Z" fill="#b07a45"/>
+  <path d="M80 168 H208 M80 184 H208 M80 200 H208 M80 216 H208 M80 232 H208 M80 248 H208 M80 264 H208 M208 136 H368 M208 152 H368 M208 168 H368 M208 184 H368 M208 200 H368 M208 216 H368 M208 232 H368 M208 248 H368 M208 264 H368" stroke="#8a5a30" stroke-width="2"/>
+  <path d="M80 152 H208 V280 H80 Z M208 120 H368 V280 H208 Z" fill="#f2c14e" fill-opacity="0.2" stroke="#f2c14e" stroke-width="4" stroke-dasharray="10 8"/>
+  <path d="M80 152 H208 V280 H80 Z M208 120 H368 V280 H208 Z" fill="none" stroke="#0b0f14" stroke-width="6" stroke-linejoin="round" stroke-opacity="0.6"/>
+  <g font-family="system-ui, sans-serif" font-weight="700" font-size="26" text-anchor="middle" fill="#8fa3b8"><text x="144" y="312">x</text><text x="288" y="312">y</text></g>
+  <g font-family="system-ui, sans-serif" font-weight="700" font-size="30" text-anchor="middle" fill="#f3ead8">
+    <text x="500" y="90">x + y = 9</text>
+    <text x="500" y="134">xy = 20</text>
+    <text x="500" y="200">x² + y²</text>
+    <text x="500" y="242">= 81 − 40</text>
+    <text x="500" y="284" fill="#f2c14e">= 41 m²</text>
+  </g>
+</svg>

@@ -20,7 +20,7 @@ import { floatSheet } from "./float.ts";
 import { GAP } from "./frame.ts";
 import { newId } from "./id.ts";
 import { submitsOnEnter, touchFirst } from "./keys.ts";
-import { questionHtml, stepLabel, lessonName } from "./labels.ts";
+import { questionHtml, ideaLabel, lessonName } from "./labels.ts";
 import { openRecall } from "./remote.ts";
 import type { RecallStore } from "./store.ts";
 
@@ -125,7 +125,7 @@ export function mountRecall(
     const deck = store.get();
     const mine = lessonCards(deck, here.lesson);
     count.textContent = mine.length > 0 ? String(mine.length) : "";
-    place.textContent = `${lessonName(here.lesson)} · ${stepLabel(here)}`;
+    place.textContent = `${lessonName(here.lesson)} · ${ideaLabel(here)}`;
     asked.hidden = mine.length === 0;
     askedHead.textContent = `Asked in this lesson (${mine.length})`;
     list.replaceChildren(
@@ -133,8 +133,7 @@ export function mountRecall(
         const item = el("li");
         const text = el("div", "recall-q");
         text.innerHTML = questionHtml(card.question);
-        const step = el("span", "recall-q-step", `Step ${card.step + 1}`);
-        item.append(step, text, removeButton(() => store.update((d) => removeCard(d, card.id, Date.now()))));
+        item.append(text, removeButton(() => store.update((d) => removeCard(d, card.id, Date.now()))));
         return item;
       }),
     );

@@ -195,7 +195,7 @@ async function listCopy(github: GitHub, page: string): Promise<CopyListing | Fai
   const files = await readFiles(github, filesOf(homes), head);
   if (files instanceof Map) {
     const section = (s: (typeof SECTIONS)[number]) => ({ file: homes[s].file, entries: listing(entriesIn(files.get(homes[s].file)!, homes[s], s)) });
-    return { steps: section("steps"), likes: section("likes"), uses: section("uses") };
+    return { idea: section("idea"), likes: section("likes"), uses: section("uses") };
   }
   return files;
 }

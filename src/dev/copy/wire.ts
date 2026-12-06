@@ -3,16 +3,17 @@
 // (worker/staging.ts). Shared by all three, so it stays free of DOM and Node
 // APIs.
 //
-// A lesson's copy is what it says in words: its steps, then its asides, what
-// its idea is like (`likes`) and what it is for (`uses`). Each is a list of
-// entries with a title and a text, in the source as object literals.
+// A lesson's copy is what it says in words: its idea, then its asides, what
+// the idea is like (`likes`) and what it is for (`uses`). Each is a list of
+// entries with a title and a text, in the source as object literals; the
+// idea's list holds the one.
 
 /** Where the editor reads a page's copy (GET `?page=`) and saves edits to it (POST). */
 export const COPY_ENDPOINT = "/__copy";
 /** Where the editor has Claude fact-check the copy as drafted (POST a CheckRequest). */
 export const CHECK_ENDPOINT = "/__copy/check";
 
-export const SECTIONS = ["steps", "likes", "uses"] as const;
+export const SECTIONS = ["idea", "likes", "uses"] as const;
 export type Section = (typeof SECTIONS)[number];
 
 export const FIELDS = ["title", "text"] as const;

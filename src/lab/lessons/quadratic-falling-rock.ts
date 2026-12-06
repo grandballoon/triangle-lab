@@ -2,12 +2,14 @@
 // a steady speed, lose height along a straight line, and the moment it lands
 // would solve a linear equation. Gravity adds a term in t², which bends the
 // line into a curve, and the landing time then solves an equation of degree
-// two — one that the moves of the linear chapter cannot untangle.
+// two — one that the moves of the linear chapter cannot untangle. The
+// finished figure draws the steady line and the real curve together, with
+// the landing marked.
 
 import { C } from "../draw.ts";
 import { clamp, fmt } from "../geo.ts";
 import { axes, onStage, plot, type Graph } from "../kit/algebra.ts";
-import { lesson, type Readout } from "../scene.ts";
+import { lesson, term } from "../scene.ts";
 import carBrakingDistanceImage from "../../images/car-braking-distance.svg";
 import fountainJetArcImage from "../../images/fountain-jet-arc.svg";
 import gannetDiveImage from "../../images/gannet-dive.svg";
@@ -40,22 +42,12 @@ export default lesson((s) => {
   };
 
   return {
-    steps: [
-      {
-        title: "At a steady speed, a line",
-        text: "Throw a rock down from a tower $H$ feet high at $v$ feet a second. If it kept that speed, its height after $t$ seconds would be $h = H - vt$: a straight line, landing when $H - vt = 0$, at $t = \\frac{H}{v}$.",
-      },
-      {
-        title: "Gravity bends it",
-        text: "But gravity speeds the rock up, and its height is really $h = H - vt - 16t^2$. Drag $t$: the rock falls further each second than the second before, and the graph curves down ever more steeply.",
-      },
-      {
-        title: "When does it land?",
-        text: "It lands when $16t^2 + vt - H = 0$. That has degree two, and the old moves fail: solving for $t$ gives $t = \\frac{H - 16t^2}{v}$, with $t$ still on the right. The rest of this chapter is about solving such equations.",
-      },
-    ],
+    idea: {
+      title: "Gravity makes a quadratic",
+      text: "A rock thrown down from a tower $H$ feet high at $v$ feet a second would, at a steady speed, lose height along the dashed line $h = H - vt$ and land at $t = \\frac{H}{v}$. Gravity speeds it up, so its real height is $h = H - vt - 16t^2$, and the orange curve bends down ever more steeply. It lands, at the gold point, when $16t^2 + vt - H = 0$: an equation of degree two, which the moves for linear equations cannot solve, since solving for $t$ leaves $t = \\frac{H - 16t^2}{v}$ with $t$ still on the right.",
+    },
 
-    draw(g, f) {
+    draw(g) {
       const now = (clock.x - GRAPH.origin.x) * GRAPH.unit.x;
       const ground = onStage(GRAPH, { x: 0, y: 0 });
       const top = onStage(GRAPH, { x: 0, y: tower.value });
@@ -73,7 +65,7 @@ export default lesson((s) => {
       );
       g.segment({ x: TOWER_X - 1.6, y: ground.y }, { x: GRAPH.origin.x, y: ground.y }, { color: C.dim, width: 2 });
 
-      const height = f.step === 0 ? steady(now) : real(now);
+      const height = real(now);
       const rockY = onStage(GRAPH, { x: 0, y: Math.max(0, height) }).y;
       g.point({ x: TOWER_X + 1.1, y: rockY }, { color: ROCK, r: 9 });
       g.segment({ x: TOWER_X + 1.1, y: rockY }, onStage(GRAPH, { x: now, y: Math.max(0, height) }), {
@@ -82,42 +74,36 @@ export default lesson((s) => {
         dash: [3, 5],
       });
 
-      const steadyAlpha = f.step === 0 ? 1 : 0.45;
-      plot(g, GRAPH, steady, { color: STEADY, dash: [8, 6], alpha: steadyAlpha, from: 0, to: tower.value / Math.max(speed.value, 1e-9) });
-      if (f.at(1) > 0) plot(g, GRAPH, real, { color: ROCK, alpha: f.at(1), from: 0, to: landing() });
-      g.point(onStage(GRAPH, { x: now, y: Math.max(0, height) }), { color: f.step === 0 ? STEADY : ROCK, r: 6 });
+      plot(g, GRAPH, steady, { color: STEADY, dash: [8, 6], alpha: 0.6, from: 0, to: tower.value / Math.max(speed.value, 1e-9) });
+      plot(g, GRAPH, real, { color: ROCK, from: 0, to: landing() });
+      g.point(onStage(GRAPH, { x: now, y: Math.max(0, height) }), { color: ROCK, r: 6 });
 
-      if (f.at(2) > 0) {
-        const t = landing();
-        const at = onStage(GRAPH, { x: t, y: 0 });
-        g.point(at, { color: C.gold, r: 8, alpha: f.at(2) });
-        g.label(at, `lands at ${fmt(t, 2)} s`, { color: C.gold, size: 15, bold: true, dy: 22, alpha: f.at(2) });
-      }
+      const t = landing();
+      const at = onStage(GRAPH, { x: t, y: 0 });
+      g.point(at, { color: C.gold, r: 8, term: "landing" });
+      g.label(at, `lands at ${fmt(t, 2)} s`, { color: C.gold, size: 15, bold: true, dy: 22 });
     },
 
-    readout(f) {
+    readout() {
       const [H, v] = [tower.value, speed.value];
       const now = (clock.x - GRAPH.origin.x) * GRAPH.unit.x;
-      const rows: Readout[] = [
+      return [
         {
           label: "Steady speed",
           tex: v === 0 ? `h = ${H}:\\ \\text{never lands}` : `h = ${H} - ${v}t,\\quad \\text{lands at } t = \\frac{${H}}{${v}} = ${fmt(H / v, 2)}`,
-          tone: f.step === 0 ? "plain" : "dim",
+          tone: "dim",
         },
-      ];
-      if (f.step >= 1) {
-        rows.push({ label: "With gravity", tex: `h = ${H} - ${v}t - 16t^2` });
-        rows.push({
+        {
           label: `At t = ${fmt(now, 2)} s`,
           tex: `h = ${H} - ${v}(${fmt(now, 2)}) - 16(${fmt(now, 2)})^2 = ${fmt(real(now), 1)}`,
           tone: real(now) < 0 ? "dim" : "plain",
-        });
-      }
-      if (f.step >= 2) {
-        rows.push({ label: "Lands when", tex: `16t^2 + ${v}t - ${H} = 0` });
-        rows.push({ label: "Solved later in the chapter", tex: `t = ${fmt(landing(), 2)}\\ \\text{s}`, tone: "good" });
-      }
-      return rows;
+        },
+        { label: "Lands when", tex: `16t^2 + ${v}t - ${H} = 0` },
+      ];
+    },
+
+    key() {
+      return { label: "Landing time", tex: `t = ${term("landing", fmt(landing(), 2))}\\ \\text{s}` };
     },
 
     likes: [

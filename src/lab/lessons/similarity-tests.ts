@@ -1,14 +1,15 @@
-// Three ways to know two triangles are similar, all on one figure: a small
-// triangle ADE sharing the corner A of triangle ABC. A parallel to BC gives
-// equal angles (AA); two equal ratios around A give SAS; three equal ratios
-// give SSS; and the midsegment is the SAS case with ratio one half.
+// Three ways to know two triangles are similar, each a finished picture of
+// its own test picked as a case: a small triangle ADE sharing the corner A of
+// triangle ABC. A parallel to BC gives equal angles (AA); two equal ratios
+// around A give SAS; three equal ratios give SSS; and the midsegment is the
+// SAS case with ratio one half.
 
 import { C, tint } from "../draw.ts";
 import {
   add, angleAt, circleCircle, clamp, cross, dist, dot, fmt, inBox, lerp, lineLine, sub, toDeg, type Vec,
 } from "../geo.ts";
 import { agree, holds } from "../kit/triangles-centres.ts";
-import { lesson } from "../scene.ts";
+import { lesson, type Idea } from "../scene.ts";
 import aFrameBraceImage from "../../images/a-frame-brace.svg";
 import buildingShadowImage from "../../images/building-shadow.svg";
 import dragonflyInterceptImage from "../../images/dragonfly-intercept.svg";
@@ -22,6 +23,31 @@ const MODES: readonly Mode[] = ["AA", "SAS", "SSS", "Midsegment"];
 const MIN_RATIO = 0.2;
 const MAX_RATIO = 0.9;
 const SNAP = 0.025;
+
+const SHARED = "Triangle $ADE$ shares the corner $A$ with triangle $ABC$, and the panel compares their sides as ratios.";
+
+const IDEA: Record<Mode, Idea> = {
+  AA: {
+    title: "AA",
+    subtitle: "Two pairs of equal angles",
+    text: `${SHARED} $E$ is where the dashed line through $D$ parallel to $BC$ meets $AC$, so the corresponding angles at $D$ and $B$, and at $E$ and $C$, are equal. Two equal angles make the triangles similar, and all three ratios agree.`,
+  },
+  SAS: {
+    title: "SAS",
+    subtitle: "Two sides in one ratio around an equal angle",
+    text: `${SHARED} The triangles share the angle at $A$, and they are similar exactly when the two sides around it are in one ratio, $\\tfrac{AD}{AB} = \\tfrac{AE}{AC}$. Then the other angles match and $DE$ is parallel to $BC$; when the ratios differ, the angles at $D$ and $E$ turn red.`,
+  },
+  SSS: {
+    title: "SSS",
+    subtitle: "Three sides in one ratio",
+    text: `${SHARED} $E$ is found with compasses from the lengths $k \\cdot AC$ and $k \\cdot BC$ alone, where $k = \\tfrac{AD}{AB}$, as the two dashed arcs show. Three sides in one ratio force the same angles, so $E$ lands on $AC$ and the triangles are similar.`,
+  },
+  Midsegment: {
+    title: "The midsegment",
+    subtitle: "The SAS case with ratio one half",
+    text: `${SHARED} $D$ and $E$ are the midpoints of $AB$ and $AC$, so both ratios at $A$ are $\\tfrac12$ and SAS makes the triangles similar. Hence the midsegment is half the third side, $DE = \\tfrac12 BC$, and $\\angle ADE = \\angle B$ makes it parallel to $BC$.`,
+  },
+};
 
 const AT_D = C.gold;
 const AT_E = C.cyan;
@@ -88,28 +114,7 @@ export default lesson((s) => {
   };
 
   return {
-    steps: [
-      {
-        title: "A small triangle in a big one",
-        text: "Drag $D$ along $AB$, and move the corners. Triangle $ADE$ shares the corner $A$ with triangle $ABC$, and the panel compares their sides as ratios. Choose a case above to change how $E$ is found.",
-      },
-      {
-        title: "AA: a parallel line",
-        text: "Choose AA. $E$ is where the line through $D$ parallel to $BC$ meets $AC$. The corresponding angles at $D$ and $B$, and at $E$ and $C$, are equal, so the triangles are similar and all three ratios agree.",
-      },
-      {
-        title: "SAS: two ratios around an angle",
-        text: "Choose SAS and drag $E$ as well. The triangles share angle $A$. Only when $\\tfrac{AD}{AB} = \\tfrac{AE}{AC}$ do the other angles match, and then $DE$ is parallel to $BC$.",
-      },
-      {
-        title: "SSS: three ratios",
-        text: "Choose SSS. Now $E$ is found with compasses, from the lengths $k \\cdot AC$ and $k \\cdot BC$ alone, where $k = \\tfrac{AD}{AB}$. Three sides in one ratio force the same angles, and $E$ lands on $AC$.",
-      },
-      {
-        title: "The midsegment",
-        text: "Choose Midsegment: $D$ and $E$ are midpoints. Both ratios at $A$ are $\\tfrac12$, so SAS makes the triangles similar. Hence $DE = \\tfrac12 BC$, and $\\angle ADE = \\angle B$ makes $DE$ parallel to $BC$.",
-      },
-    ],
+    idea: () => IDEA[mode.value],
 
     likes: [
       {
@@ -208,7 +213,7 @@ export default lesson((s) => {
         AA: "DE ∥ BC copies the angles at B and C to D and E: similar by AA.",
         SAS: similar
           ? "AD/AB = AE/AC around the shared angle A: similar by SAS."
-          : "The ratios around angle A differ, so the triangles are not similar. Slide E.",
+          : "The ratios around angle A differ, so the triangles are not similar.",
         SSS: "E is built from the lengths k·AC and k·BC alone, and the angles come out equal.",
         Midsegment: "Both ratios are ½ around angle A, so DE = ½ BC and DE ∥ BC.",
       };

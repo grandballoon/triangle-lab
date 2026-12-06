@@ -1,10 +1,10 @@
 // Counting with two circles. Adding |A| and |B| counts the overlap twice, so
 // |A ∪ B| = |A| + |B| − |A ∩ B|. The sliders set how many elements sit in
-// each region of the Venn diagram; the same count then gives the number in
-// neither set, or the overlap from the union.
+// each region of the Venn diagram. The finished figure tints each circle on
+// its own, so the overlap counted twice shows darker, beside the count.
 
 import { C, tint } from "../draw.ts";
-import { lesson, type Readout } from "../scene.ts";
+import { lesson, term } from "../scene.ts";
 import { region, spot, VENN2 } from "../kit/venn.ts";
 import multiplesTwoOrThreeImage from "../../images/multiples-two-or-three.svg";
 import travelGroupLanguagesImage from "../../images/travel-group-languages.svg";
@@ -28,22 +28,12 @@ export default lesson((s) => {
   };
 
   return {
-    steps: [
-      {
-        title: "Counting the union",
-        text: "In a class of 30, 18 play soccer ($A$) and 12 play chess ($B$), and 5 do both. Adding $|A| + |B| = 30$ counts those 5 twice, once in each circle, so take them off once: $|A \\cup B| = |A| + |B| - |A \\cap B| = 18 + 12 - 5 = 25$. The sliders set how many sit in each region of the diagram.",
-      },
-      {
-        title: "Counting neither",
-        text: "Everyone in the universe is in $A \\cup B$ or outside it, so the number in neither set is $|U| - |A \\cup B|$. In the class, $30 - 25 = 5$ students play neither game. The region outside both circles is the complement $(A \\cup B)^c$.",
-      },
-      {
-        title: "Finding the overlap",
-        text: "The same equation, rearranged, finds the overlap from the union: $|A \\cap B| = |A| + |B| - |A \\cup B| = 18 + 12 - 25 = 5$. If the overlap is empty the sets are disjoint and the sizes simply add: $|A \\cup B| = |A| + |B|$. Set 'both' to 0 to see it.",
-      },
-    ],
+    idea: {
+      title: "Counting the union",
+      text: "Adding $|A| + |B|$ counts the elements in both circles twice, once in each, which is why the overlap shows darker. Taking them off once counts every element of the union exactly once: $|A \\cup B| = |A| + |B| - |A \\cap B|$. In a class where 18 play soccer, 12 play chess and 5 do both, $18 + 12 - 5 = 25$ play at least one, and the rest of the universe, outside both circles, plays neither.",
+    },
 
-    draw(g, f) {
+    draw(g) {
       const k = counts();
       const [dA, dB] = DISCS;
       g.polygon(
@@ -55,52 +45,44 @@ export default lesson((s) => {
         ],
         { color: C.dim, width: 1.5 },
       );
-      const lit = f.step === 1 ? [false, false] : f.step === 2 ? [true, true] : null;
-      if (lit) g.polygon(region(DISCS, lit, BOX), { color: GOLD, fill: tint(GOLD, 0.3 * f.at(f.step)), stroke: null });
+      // The union, every region inside a circle, under the circles' own tints.
+      for (const m of [[true, false], [true, true], [false, true]]) {
+        g.polygon(region(DISCS, m, BOX), { color: GOLD, fill: tint(GOLD, 0.08), stroke: null, term: "union" });
+      }
       // Each circle tinted on its own, so the overlap, counted twice, shows darker.
-      const wash = f.step === 0 ? 0.2 : 0.08;
-      g.circle(dA.c, dA.r, { color: A_COL, fill: tint(A_COL, wash), width: 2.5 });
-      g.circle(dB.c, dB.r, { color: B_COL, fill: tint(B_COL, wash), width: 2.5 });
+      g.circle(dA.c, dA.r, { color: A_COL, fill: tint(A_COL, 0.2), width: 2.5, term: "a" });
+      g.circle(dB.c, dB.r, { color: B_COL, fill: tint(B_COL, 0.2), width: 2.5, term: "b" });
       g.label({ x: -6.3, y: 3.0 }, `A: ${k.A}`, { color: A_COL, size: 18, bold: true });
       g.label({ x: -0.4, y: 3.0 }, `B: ${k.B}`, { color: B_COL, size: 18, bold: true });
       g.label({ x: BOX.x0, y: BOX.y1 }, `U: ${k.U}`, { color: C.dim, size: 16, bold: true, dx: 4, dy: 14, align: "left" });
       const at = (m: boolean[]) => spot(DISCS, m, BOX);
       g.label(at([true, false]), String(k.a), { color: C.ink, size: 24, bold: true });
-      g.label(at([true, true]), String(k.ab), { color: f.step === 2 ? GOLD : C.ink, size: 24, bold: true });
+      g.label(at([true, true]), String(k.ab), { color: C.ink, size: 24, bold: true, term: "both" });
       g.label(at([false, true]), String(k.b), { color: C.ink, size: 24, bold: true });
-      g.label({ x: -3.35, y: -2.35 }, `neither: ${k.n}`, { color: f.step === 1 ? GOLD : C.dim, size: 16, bold: true });
+      g.label({ x: -3.35, y: -2.35 }, `neither: ${k.n}`, { color: C.dim, size: 16, bold: true, term: "neither" });
 
-      const line = (row: number, text: string, color: string, size = 18, alpha = 1): void => {
-        g.label({ x: 1.6, y: 3.3 - row * 0.9 }, text, { color, size, bold: true, align: "left", alpha });
+      const line = (row: number, text: string, color: string, size = 18): void => {
+        g.label({ x: 1.6, y: 3.3 - row * 0.9 }, text, { color, size, bold: true, align: "left" });
       };
-      if (f.step === 0) {
-        line(0, `|A| = ${k.a} + ${k.ab} = ${k.A}`, A_COL);
-        line(1, `|B| = ${k.ab} + ${k.b} = ${k.B}`, B_COL);
-        line(2, `|A| + |B| = ${k.A + k.B}`, C.ink);
-        line(2.7, `counts the ${k.ab} in both twice`, C.dim, 14);
-        line(4, `|A ∪ B| = ${k.A + k.B} − ${k.ab} = ${k.union}`, GOLD, 20, f.at(0));
-        return;
-      }
-      if (f.step === 1) {
-        line(0, `|U| = ${k.U}`, C.ink);
-        line(1, `|A ∪ B| = ${k.union}`, C.ink);
-        line(2.3, `neither = ${k.U} − ${k.union} = ${k.n}`, GOLD, 20, f.at(1));
-        return;
-      }
-      line(0, `|A| + |B| = ${k.A + k.B}`, C.ink);
-      line(1, `|A ∪ B| = ${k.union}`, C.ink);
-      line(2.3, `|A ∩ B| = ${k.A + k.B} − ${k.union} = ${k.ab}`, GOLD, 20, f.at(2));
-      if (k.ab === 0) line(3.5, "disjoint: the sizes just add", GOLD, 16, f.at(2));
+      line(0, `|A| = ${k.a} + ${k.ab} = ${k.A}`, A_COL);
+      line(1, `|B| = ${k.ab} + ${k.b} = ${k.B}`, B_COL);
+      line(2, `|A| + |B| = ${k.A + k.B}`, C.ink);
+      line(2.7, `counts the ${k.ab} in both twice`, C.dim, 14);
+      line(4, `|A ∪ B| = ${k.A + k.B} − ${k.ab} = ${k.union}`, GOLD, 20);
     },
 
-    readout(f) {
+    readout() {
       const k = counts();
-      const rows: Readout[] = [
-        { label: "Union", tex: `|A \\cup B| = ${k.A} + ${k.B} - ${k.ab} = ${k.union}`, tone: "good" },
-      ];
-      if (f.step >= 1) rows.push({ label: "Neither", tex: `|(A \\cup B)^c| = ${k.U} - ${k.union} = ${k.n}` });
-      if (f.step >= 2) rows.push({ label: "Overlap", tex: `|A \\cap B| = ${k.A} + ${k.B} - ${k.union} = ${k.ab}`, tone: "good" });
-      return rows;
+      return [{ label: "Neither", tex: `|(A \\cup B)^c| = ${k.U} - ${k.union} = ${term("neither", `${k.n}`)}` }];
+    },
+
+    key() {
+      const k = counts();
+      return {
+        label: "Union",
+        tex: `|A \\cup B| = ${term("a", `${k.A}`)} + ${term("b", `${k.B}`)} - ${term("both", `${k.ab}`)} = ${term("union", `${k.union}`)}`,
+        tone: "good",
+      };
     },
 
     likes: [

@@ -41,7 +41,7 @@ export const trianglesMeasure: Lesson[] = [
     slug: "area-inradius",
     part: "Area · Two",
     name: "Inradius Times Semiperimeter",
-    desc: "Cut a triangle into three from its incentre, then run the formula backwards to find r.",
+    desc: "Cut a triangle into three from its incentre: every piece has height r, so the area is r times s.",
     accent: "#a3e635",
     icon: `<polygon points="4,26 28,26 14,5" fill="none" stroke="currentColor"
       stroke-width="2.5" stroke-linejoin="round" />

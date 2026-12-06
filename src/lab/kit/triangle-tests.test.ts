@@ -132,12 +132,20 @@ describe("snapRight", () => {
   });
 });
 
-describe("the lesson's steps", () => {
-  it("open with an introduction, then name one test a step, in TESTS order", async () => {
-    const { Scene } = await import("../scene.ts");
+describe("the lesson's tests", () => {
+  it("offers one chip a test, in TESTS order, each with its own idea naming it", async () => {
+    const { ideaOf, Scene } = await import("../scene.ts");
     const { default: build } = await import("../lessons/triangle-tests.ts");
-    const titles = build(new Scene("#38d9a9")).steps.map((s) => s.title);
-    expect(titles.length).toBe(TESTS.length + 1);
-    TESTS.forEach((test, i) => expect(titles[i + 1], test.key).toContain(test.key.replace("~", "")));
+    const scene = new Scene("#38d9a9");
+    const view = build(scene);
+    const chips = scene.controls.find((c) => c.kind === "choice");
+    if (chips?.kind !== "choice") throw new Error("no choice of test");
+    expect(chips.options.length).toBe(TESTS.length);
+    const titles = chips.options.map((option) => {
+      chips.value = option;
+      return ideaOf(view).title;
+    });
+    TESTS.forEach((test, i) => expect(titles[i], test.key).toContain(test.key.replace("~", "")));
+    expect(new Set(titles).size).toBe(TESTS.length);
   });
 });

@@ -1,11 +1,12 @@
-// Complex numbers as points of a plane, and adding them. A number a + bi has
-// a real part and an imaginary part, so it needs two axes; adding two numbers
-// adds their parts separately, which lays their arrows head to tail.
+// Adding complex numbers. A number a + bi is drawn as the point (a, b), and
+// adding two numbers adds their real parts and their imaginary parts apart,
+// which lays w's arrow on from the tip of z's: the sum is the far corner of
+// the parallelogram on z and w.
 
 import { C, tint } from "../draw.ts";
 import { both, inBox, snapToGrid } from "../geo.ts";
-import { cx, minus, plane, plus, texCx, texFactor, texTerm, textCx, vector } from "../kit/complex.ts";
-import { lesson, type Readout } from "../scene.ts";
+import { cx, plane, plus, texCx, texFactor, texTerm, textCx, vector } from "../kit/complex.ts";
+import { lesson } from "../scene.ts";
 import impedanceSeriesImage from "../../images/impedance-series.svg";
 import walkingLegsSumImage from "../../images/walking-legs-sum.svg";
 
@@ -19,76 +20,34 @@ export default lesson((s) => {
   const w = s.point(1, 2, { label: "w", color: W, constrain: keep });
 
   return {
-    steps: [
-      {
-        title: "A number with two parts",
-        text: "A complex number is $z = a + bi$, with $a$ and $b$ real. Its real part is $a$ and its imaginary part is $b$, so it needs two axes: draw $z$ as the point $(a, b)$. The real numbers lie along the horizontal axis and the pure imaginary numbers $bi$ up the vertical one.",
-      },
-      {
-        title: "Adding adds the parts",
-        text: "$(a + bi) + (c + di) = (a + c) + (b + d)i$: real parts add to real parts, imaginary to imaginary. On the plane that is moving $c$ across and $d$ up from $z$, so $z + w$ sits where $w$'s arrow ends when it starts at $z$'s tip, the far corner of a parallelogram.",
-      },
-      {
-        title: "Subtracting",
-        text: "$z - w = (a - c) + (b - d)i$. It is the number you add to $w$ to get $z$, so it is the arrow from $w$ to $z$, slid back to start at 0. Two complex numbers are equal only when both their parts are equal.",
-      },
-    ],
+    idea: {
+      title: "Adding on the plane",
+      text: "A complex number $a + bi$ is drawn as the point $(a, b)$: real part across, imaginary part up. Adding adds the parts separately, $(a + bi) + (c + di) = (a + c) + (b + d)i$, so on the plane $z + w$ is where $w$'s arrow ends when it starts from the tip of $z$. Either order reaches the same far corner of the parallelogram on $z$ and $w$.",
+    },
 
-    draw(g, f) {
+    draw(g) {
       plane(g);
       const zz = cx(z.x, z.y);
       const ww = cx(w.x, w.y);
-
-      if (f.step === 0) {
-        g.segment({ x: z.x, y: 0 }, z, { color: Z, width: 2, dash: [4, 4] });
-        g.segment({ x: 0, y: z.y }, z, { color: Z, width: 2, dash: [4, 4] });
-        g.label({ x: z.x, y: 0 }, "real part", { color: Z, size: 12, dy: z.y >= 0 ? -16 : 10 });
-        g.label({ x: 0, y: z.y }, "imaginary part", { color: Z, size: 12, dx: z.x >= 0 ? -10 : 10, align: z.x >= 0 ? "right" : "left" });
-        vector(g, zz, { color: Z, label: textCx(zz) });
-        vector(g, ww, { color: W, label: textCx(ww), alpha: 0.4 });
-        return;
-      }
-
-      if (f.step === 1) {
-        const sum = plus(zz, ww);
-        g.polygon([cx(0, 0), zz, sum, ww], { color: SUM, fill: tint(SUM, 0.08), width: 1, alpha: 0.6 });
-        vector(g, zz, { color: Z });
-        vector(g, ww, { color: W, alpha: 0.5 });
-        vector(g, ww, { color: W, from: zz });
-        vector(g, sum, { color: SUM, label: `z + w = ${textCx(sum)}` });
-        return;
-      }
-
-      const diff = minus(zz, ww);
-      vector(g, zz, { color: Z, alpha: 0.5 });
+      const sum = plus(zz, ww);
+      g.polygon([cx(0, 0), zz, sum, ww], { color: SUM, fill: tint(SUM, 0.08), width: 1, alpha: 0.6 });
+      vector(g, zz, { color: Z });
       vector(g, ww, { color: W, alpha: 0.5 });
-      vector(g, diff, { color: SUM, from: ww, dash: [6, 5] });
-      vector(g, diff, { color: SUM, label: `z − w = ${textCx(diff)}` });
+      vector(g, ww, { color: W, from: zz });
+      vector(g, sum, { color: SUM, label: `z + w = ${textCx(sum)}` });
     },
 
-    readout(f) {
+    readout() {
       const zz = cx(z.x, z.y);
       const ww = cx(w.x, w.y);
-      const rows: Readout[] = [
-        { label: "z", tex: `z = ${texCx(zz)}`, tone: "plain" },
-        { label: "w", tex: `w = ${texCx(ww)}` },
-      ];
-      if (f.step === 0) {
-        rows.push({ label: "Parts of z", tex: `\\operatorname{Re} z = ${z.x},\\quad \\operatorname{Im} z = ${z.y}` });
-      } else if (f.step === 1) {
-        rows.push({
+      return [
+        { label: "z and w", tex: `z = ${texCx(zz)},\\quad w = ${texCx(ww)}` },
+        {
           label: "Sum",
           tex: `${texFactor(zz)} + ${texFactor(ww)} = (${z.x} + ${texTerm(w.x)}) + (${z.y} + ${texTerm(w.y)})i = ${texCx(plus(zz, ww))}`,
           tone: "good",
-        });
-      } else {
-        rows.push({
-          label: "Difference",
-          tex: `${texFactor(zz)} - ${texFactor(ww)} = (${z.x} - ${texTerm(w.x)}) + (${z.y} - ${texTerm(w.y)})i = ${texCx(minus(zz, ww))}`,
-          tone: "good",
-        });
-      }
-      return rows;
+        },
+      ];
     },
 
     likes: [

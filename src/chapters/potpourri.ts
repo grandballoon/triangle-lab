@@ -5,7 +5,7 @@ export const potpourri: Lesson[] = [
     slug: "shortest-path-reflection",
     part: "Classics · One",
     name: "The Shortest Detour",
-    desc: "Slide the touch point along a line and find the shortest trip by mirroring the goal.",
+    desc: "Slide the touch point along a line and beat it with the shortest trip, found by mirroring the goal.",
     accent: "#22d3ee",
     icon: `<line x1="3" y1="20" x2="29" y2="20" stroke="currentColor" stroke-width="2.5"
       stroke-linecap="round" />

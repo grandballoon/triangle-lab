@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360">
+  <rect width="640" height="360" fill="#131a23"/>
+  <path d="M40 290 H480" stroke="#8fa3b8" stroke-width="4" stroke-linecap="round"/>
+  <g fill="#5fb0e8" stroke="#0b0f14" stroke-width="3">
+    <rect x="60" y="146" width="60" height="144"/><rect x="150" y="182" width="60" height="108"/><rect x="240" y="164" width="60" height="126"/><rect x="330" y="146" width="60" height="144"/><rect x="420" y="200" width="60" height="90"/>
+  </g>
+  <path d="M60 272 H120 M60 254 H120 M60 236 H120 M60 218 H120 M60 200 H120 M60 182 H120 M60 164 H120 M150 272 H210 M150 254 H210 M150 236 H210 M150 218 H210 M150 200 H210 M240 272 H300 M240 254 H300 M240 236 H300 M240 218 H300 M240 200 H300 M240 182 H300 M330 272 H390 M330 254 H390 M330 236 H390 M330 218 H390 M330 200 H390 M330 182 H390 M330 164 H390 M420 272 H480 M420 254 H480 M420 236 H480 M420 218 H480" stroke="#0b0f14" stroke-width="2"/>
+  <g fill="#f2c14e" fill-opacity="0.3" stroke="#f2c14e" stroke-width="4" stroke-dasharray="8 6" stroke-linejoin="round">
+    <rect x="60" y="116" width="60" height="26" rx="3"/><rect x="150" y="152" width="60" height="26" rx="3"/><rect x="240" y="134" width="60" height="26" rx="3"/><rect x="330" y="116" width="60" height="26" rx="3"/><rect x="420" y="170" width="60" height="26" rx="3"/>
+  </g>
+  <g font-family="system-ui, sans-serif" font-weight="700" text-anchor="middle">
+    <g font-size="16" fill="#f2c14e"><text x="90" y="135">10</text><text x="180" y="171">10</text><text x="270" y="153">10</text><text x="360" y="135">10</text><text x="450" y="189">10</text></g>
+    <g font-size="18" fill="#8fa3b8"><text x="90" y="318">8 h</text><text x="180" y="318">6 h</text><text x="270" y="318">7 h</text><text x="360" y="318">8 h</text><text x="450" y="318">5 h</text></g>
+    <text x="562" y="150" font-size="22" fill="#f2c14e">5 × 10</text>
+    <text x="562" y="190" font-size="22" fill="#8fa3b8">+</text>
+    <text x="562" y="230" font-size="22" fill="#5fb0e8">15 × 34 h</text>
+  </g>
+</svg>

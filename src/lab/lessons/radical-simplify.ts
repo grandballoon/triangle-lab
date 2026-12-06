@@ -1,10 +1,11 @@
 // Simplifying a square root with an area model. A square of area n has side
 // √n. When n = k²·m, the square cuts into a k-by-k grid of squares of area m,
 // each with side √m, so its side is k of them laid end to end: √n = k√m.
+// The finished figure shows the grid, the k small sides and the factoring.
 
 import { C, tint } from "../draw.ts";
 import { fmt } from "../geo.ts";
-import { lesson, type Readout } from "../scene.ts";
+import { lesson, term, type Readout } from "../scene.ts";
 import pipeOffset45Image from "../../images/pipe-offset-45-travel.svg";
 import squareFrameBraceImage from "../../images/square-frame-brace.svg";
 
@@ -31,26 +32,12 @@ export default lesson((s) => {
   const area = s.slider({ label: "n =", at: { x: -6, y: -4.3 }, width: 10, min: 2, max: 100, value: 72, step: 1 });
 
   return {
-    steps: [
-      {
-        title: "A square's side is a root",
-        text: "A square of area $n$ has side $\\sqrt{n}$, since side times side is the area. For $n = 72$ the side is $\\sqrt{72} \\approx 8.49$, which is hard to say much about as it stands.",
-      },
-      {
-        title: "Cut it into equal squares",
-        text: "Look for the largest perfect square that divides $n$: $72 = 36 \\cdot 2 = 6^2 \\cdot 2$. Then the big square cuts into a $6 \\times 6$ grid of small squares, each of area 2.",
-      },
-      {
-        title: "Count along the side",
-        text: "Each small square has side $\\sqrt2$, and six of them line up along the big square's side. So $\\sqrt{72} = 6\\sqrt2$. In general $\\sqrt{k^2 m} = k\\sqrt{m}$, which is the rule $\\sqrt{ab} = \\sqrt{a}\\sqrt{b}$ with $a = k^2$.",
-      },
-      {
-        title: "Simplest form",
-        text: "A root is in simplest form when what is left under it has no square factor but 1. $\\sqrt{30}$ is already simplest, since $30 = 2 \\cdot 3 \\cdot 5$. Using a smaller square first works too, only slower: $\\sqrt{72} = 2\\sqrt{18} = 2 \\cdot 3\\sqrt2$.",
-      },
-    ],
+    idea: {
+      title: "Simplifying a square root",
+      text: "A square of area $n$ has side $\\sqrt{n}$. When $n = k^2 m$, the square cuts into a $k \\times k$ grid of small squares of area $m$, each with side $\\sqrt{m}$, and $k$ of those small sides line up along the gold edge. So $\\sqrt{k^2 m} = k\\sqrt{m}$, and $\\sqrt{72} = 6\\sqrt2$. Taking the largest square factor leaves the root in simplest form, with no square factor but 1 left under it.",
+    },
 
-    draw(g, f) {
+    draw(g) {
       const n = area.value;
       const { k, m } = squareFactor(n);
       const cell = SIDE / k;
@@ -63,76 +50,50 @@ export default lesson((s) => {
       ];
 
       g.polygon(corners, { ...outline, fill: tint(CELL, 0.08) });
-      g.label({ x: CORNER.x + SIDE / 2, y: CORNER.y + SIDE / 2 }, `area ${n}`, {
-        color: C.ink,
-        size: 18,
-        bold: true,
-        dy: -6,
-        alpha: f.step === 0 ? 1 : 0,
-      });
-
-      if (f.step >= 1) {
-        const alpha = f.at(1);
-        for (let i = 1; i < k; i++) {
-          g.segment({ x: CORNER.x + i * cell, y: CORNER.y }, { x: CORNER.x + i * cell, y: CORNER.y + SIDE }, { color: CELL, width: 1.5, alpha });
-          g.segment({ x: CORNER.x, y: CORNER.y + i * cell }, { x: CORNER.x + SIDE, y: CORNER.y + i * cell }, { color: CELL, width: 1.5, alpha });
-        }
-        if (k <= 7) {
-          for (let i = 0; i < k; i++) {
-            for (let j = 0; j < k; j++) {
-              g.label({ x: CORNER.x + (i + 0.5) * cell, y: CORNER.y + (j + 0.5) * cell }, String(m), {
-                color: C.ink,
-                size: k <= 4 ? 16 : 12,
-                dy: -5,
-                alpha,
-              });
-            }
+      for (let i = 1; i < k; i++) {
+        g.segment({ x: CORNER.x + i * cell, y: CORNER.y }, { x: CORNER.x + i * cell, y: CORNER.y + SIDE }, { color: CELL, width: 1.5 });
+        g.segment({ x: CORNER.x, y: CORNER.y + i * cell }, { x: CORNER.x + SIDE, y: CORNER.y + i * cell }, { color: CELL, width: 1.5 });
+      }
+      if (k <= 7) {
+        for (let i = 0; i < k; i++) {
+          for (let j = 0; j < k; j++) {
+            g.label({ x: CORNER.x + (i + 0.5) * cell, y: CORNER.y + (j + 0.5) * cell }, String(m), { color: C.ink, size: k <= 4 ? 16 : 12, dy: -5 });
           }
         }
       }
 
-      // The side, as one root and, from step 2, as k small sides.
+      // The side, as k small sides end to end.
       const below = CORNER.y - 0.45;
-      if (f.step >= 2) {
-        for (let i = 0; i < k; i++) {
-          const a = { x: CORNER.x + i * cell + 0.06, y: below };
-          const b = { x: CORNER.x + (i + 1) * cell - 0.06, y: below };
-          g.segment(a, b, { color: C.gold, width: 4, alpha: f.at(2) });
-        }
-      } else {
-        g.segment({ x: CORNER.x, y: below }, { x: CORNER.x + SIDE, y: below }, { color: C.gold, width: 4 });
+      for (let i = 0; i < k; i++) {
+        const a = { x: CORNER.x + i * cell + 0.06, y: below };
+        const b = { x: CORNER.x + (i + 1) * cell - 0.06, y: below };
+        g.segment(a, b, { color: C.gold, width: 4, term: "sides" });
       }
       g.label({ x: CORNER.x - 0.4, y: CORNER.y + SIDE / 2 }, `√${n}`, { color: C.gold, size: 16, bold: true, align: "right", dy: -6 });
 
       // The factoring, beside the square.
       const right = CORNER.x + SIDE + 0.8;
-      g.label({ x: right, y: 2.4 }, `${n} = ${k}² × ${m}`, { color: C.ink, size: 18, bold: true, align: "left", alpha: f.step >= 1 ? 1 : 0 });
-      g.label({ x: right, y: 1.2 }, k === 1 ? "no square factor" : `${k} × ${k} grid of ${m}s`, {
-        color: C.dim,
-        size: 15,
-        align: "left",
-        alpha: f.step >= 1 ? 1 : 0,
-      });
-      if (f.step >= 2) {
-        const simple = m === 1 ? String(k) : k === 1 ? `√${m}` : `${k}√${m}`;
-        g.label({ x: right, y: -0.4 }, `√${n} = ${simple}`, { color: C.gold, size: 20, bold: true, align: "left", alpha: f.at(2) });
-      }
+      g.label({ x: right, y: 2.4 }, `${n} = ${k}² × ${m}`, { color: C.ink, size: 18, bold: true, align: "left" });
+      g.label({ x: right, y: 1.2 }, k === 1 ? "no square factor" : `${k} × ${k} grid of ${m}s`, { color: C.dim, size: 15, align: "left" });
+      const simple = m === 1 ? String(k) : k === 1 ? `√${m}` : `${k}√${m}`;
+      g.label({ x: right, y: -0.4 }, `√${n} = ${simple}`, { color: C.gold, size: 20, bold: true, align: "left" });
     },
 
-    readout(f) {
+    readout() {
       const n = area.value;
       const { k, m } = squareFactor(n);
-      const rows: Readout[] = [{ label: "The side", tex: `\\sqrt{${n}} \\approx ${fmt(Math.sqrt(n), 3)}` }];
-      if (f.step >= 1) rows.push({ label: "Largest square factor", tex: `${n} = ${k * k} \\cdot ${m} = ${k}^2 \\cdot ${m}` });
-      if (f.step >= 2) {
-        rows.push({
-          label: "Simplified",
-          tex: m === 1 ? `\\sqrt{${n}} = ${k}` : k === 1 ? `\\sqrt{${n}}\\ \\text{is already simplest}` : `\\sqrt{${n}} = \\sqrt{${k}^2}\\sqrt{${m}} = ${simplestTex(n)}`,
-          tone: "good",
-        });
-        if (k > 1 && m > 1) rows.push({ label: "Check", tex: `${k} \\times ${fmt(Math.sqrt(m), 4)} \\approx ${fmt(k * Math.sqrt(m), 3)}` });
-      }
+      const rows: Readout[] = [
+        { label: "The side", tex: `\\sqrt{${n}} \\approx ${fmt(Math.sqrt(n), 3)}` },
+        { label: "Largest square factor", tex: `${n} = ${k * k} \\cdot ${m} = ${k}^2 \\cdot ${m}` },
+      ];
+      if (k > 1 && m > 1) rows.push({ label: "Check", tex: `${k} \\times ${fmt(Math.sqrt(m), 4)} \\approx ${fmt(k * Math.sqrt(m), 3)}` });
       return rows;
+    },
+
+    key() {
+      const n = area.value;
+      const { k, m } = squareFactor(n);
+      return { label: "Small sides along the edge", tex: `\\sqrt{${n}} = ${term("sides", String(k))} \\cdot \\sqrt{${m}}`, tone: "good" };
     },
 
     likes: [

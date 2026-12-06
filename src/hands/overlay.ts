@@ -8,8 +8,8 @@ import type { HandFrame } from "./pose.ts";
 import type { Action } from "./settings.ts";
 
 export const ACTION_LABEL: Record<Action, string> = {
-  next: "Next step",
-  previous: "Previous step",
+  next: "Next lesson",
+  previous: "Previous lesson",
   reset: "Reset",
   notes: "Formulas",
 };

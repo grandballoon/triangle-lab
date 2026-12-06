@@ -408,7 +408,7 @@ describe("reading a free association", () => {
 });
 
 describe("checking an explanation", () => {
-  const request = { lesson: "medians", step: "Step 2: Find the centroid", text: "The medians meet at the incentre." };
+  const request = { lesson: "medians", idea: "The centroid", text: "The medians meet at the incentre." };
   const explain = (body: unknown = request, headers: Record<string, string> = {}) => call("POST", body, headers, "/explain");
 
   it("asks Claude with the lesson and the explanation, and answers with its verdict", async () => {
@@ -419,7 +419,7 @@ describe("checking an explanation", () => {
     expect(claude.asked).toHaveLength(1);
     const content = JSON.stringify(claude.asked[0].body.messages);
     expect(content).toContain("Medians (");
-    expect(content).toContain("Step 2: Find the centroid");
+    expect(content).toContain("<idea>The centroid</idea>");
     expect(content).toContain("The medians meet at the incentre.");
   });
 

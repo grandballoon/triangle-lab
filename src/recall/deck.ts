@@ -132,13 +132,18 @@ export interface KeptResponse {
   updated: number;
 }
 
-/** Where a question was asked: a lesson and the step it had current. */
+/**
+ * Where a question was asked: a lesson and the idea it had on show. The
+ * field names are those of the synced deck, from when a lesson showed its
+ * idea in numbered steps: `step` is 0 for a question asked since, and
+ * `stepTitle` holds the idea's title.
+ */
 export interface Place {
   /** The lesson's slug (lessons.ts). */
   lesson: string;
-  /** The step, counted from 0. */
+  /** The step a question asked before lessons became single ideas was on, counted from 0; 0 since. */
   step: number;
-  /** The step's title at the time, kept in case the lesson's steps change. */
+  /** The title on show at the time (the idea's, or an old step's), kept in case the lesson changes. */
   stepTitle: string;
 }
 

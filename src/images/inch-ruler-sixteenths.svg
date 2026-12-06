@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360">
+  <rect width="640" height="360" fill="#131a23"/>
+  <rect x="36" y="120" width="568" height="90" rx="6" fill="#d9a066" stroke="#0b0f14" stroke-width="6"/>
+  <path d="M60 123 V183 M92 123 V141 M124 123 V151 M156 123 V141 M188 123 V161 M220 123 V141 M252 123 V151 M284 123 V141 M316 123 V171 M348 123 V141 M380 123 V151 M412 123 V141 M444 123 V161 M476 123 V141 M508 123 V151 M540 123 V141 M572 123 V183" stroke="#0b0f14" stroke-width="4"/>
+  <g font-family="system-ui, sans-serif" font-weight="700" font-size="24" text-anchor="middle" fill="#0b0f14"><text x="72" y="202" text-anchor="start">0</text><text x="560" y="202" text-anchor="end">1</text></g>
+  <rect x="60" y="114" width="160" height="102" fill="#f2c14e" fill-opacity="0.2" stroke="#f2c14e" stroke-width="4" stroke-dasharray="10 8"/>
+  <text x="140" y="96" font-family="system-ui, sans-serif" font-weight="700" font-size="34" text-anchor="middle" fill="#f2c14e">5/16</text>
+  <text x="320" y="290" font-family="system-ui, sans-serif" font-weight="700" font-size="44" text-anchor="middle" fill="#f3ead8">5/16 = <tspan fill="#f2c14e">0.3125</tspan></text>
+</svg>

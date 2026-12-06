@@ -4,10 +4,11 @@
 // the reading and writing.
 //
 // A lab lesson writes all its copy in its module (src/lab/lessons): the
-// `steps`, `likes` and `uses` arrays. A standalone page writes its steps as
-// its entry in `directions` (src/directions.ts) and its asides as its entry
-// in `asides` (src/asides.ts). Either way an entry is an object literal, and
-// a field the editor can change is one written as a plain string literal.
+// `idea` object and the `likes` and `uses` arrays. A standalone page writes
+// its idea as its entry in `directions` (src/directions.ts) and its asides as
+// its entry in `asides` (src/asides.ts). Either way an entry is an object
+// literal, and a field the editor can change is one written as a plain string
+// literal.
 // The source is parsed (Babel's parser, small enough for a Worker) rather
 // than matched with patterns, so comments, other strings and formatting
 // never confuse it, and a rewrite touches only the literal's span.
@@ -26,10 +27,10 @@ export const ASIDES_FILE = "src/asides.ts";
 export interface Home {
   file: string;
   /**
-   * The way from a top-level `const` to the section's array, as
-   * `["directions", "angles"]` or `["asides", "angles", "likes"]`; null for a
-   * lab module, every one of whose arrays named after the section is the
-   * lesson's.
+   * The way from a top-level `const` to the section's array or lone entry,
+   * as `["directions", "angles"]` or `["asides", "angles", "likes"]`; null
+   * for a lab module, every one of whose properties named after the section
+   * is the lesson's.
    */
   path: string[] | null;
 }
@@ -43,10 +44,10 @@ export function homesOf(page: string): Homes | null {
   const { slug } = lesson;
   if (lesson.lab) {
     const home = { file: `src/lab/lessons/${slug}.ts`, path: null };
-    return { steps: home, likes: home, uses: home };
+    return { idea: home, likes: home, uses: home };
   }
   return {
-    steps: { file: DIRECTIONS_FILE, path: ["directions", slug] },
+    idea: { file: DIRECTIONS_FILE, path: ["directions", slug] },
     likes: { file: ASIDES_FILE, path: ["asides", slug, "likes"] },
     uses: { file: ASIDES_FILE, path: ["asides", slug, "uses"] },
   };
@@ -95,26 +96,32 @@ function literal(node: t.Node | null, source: string): Literal | null {
   return cooked == null ? null : { ...at, value: cooked };
 }
 
-/** The entries of one array literal, in order; an element that is not an object literal has no fields. */
-function entriesOf(array: t.ArrayExpression, source: string): Located[] {
-  return array.elements.map((element) => {
-    const object = element && bare(element);
+/**
+ * The entries a section's value holds: each element of an array literal in
+ * order, or an object literal alone; an element that is not an object
+ * literal has no fields.
+ */
+function entriesOf(value: t.Node, source: string): Located[] {
+  const entry = (node: t.Node | null): Located => {
+    const object = node && bare(node);
     if (object?.type !== "ObjectExpression") return { title: null, text: null };
     return { title: literal(property(object, "title"), source), text: literal(property(object, "text"), source) };
-  });
+  };
+  if (value.type === "ArrayExpression") return value.elements.map(entry);
+  return value.type === "ObjectExpression" ? [entry(value)] : [];
 }
 
 const isNode = (v: unknown): v is t.Node => typeof v === "object" && v !== null && typeof (v as t.Node).type === "string";
 /** Keys of a node that hold no children. */
 const NOT_CHILDREN = new Set(["loc", "extra", "leadingComments", "trailingComments", "innerComments"]);
 
-/** Every array literal assigned to a property `name`, in source order. */
-function arraysNamed(file: t.File, name: string): t.ArrayExpression[] {
-  const found: t.ArrayExpression[] = [];
+/** Every array or object literal assigned to a property `name`, in source order. */
+function valuesNamed(file: t.File, name: string): t.Node[] {
+  const found: t.Node[] = [];
   const visit = (node: t.Node): void => {
     if (node.type === "ObjectProperty" && !node.computed && nameOf(node.key) === name) {
       const value = bare(node.value);
-      if (value.type === "ArrayExpression") found.push(value);
+      if (value.type === "ArrayExpression" || value.type === "ObjectExpression") found.push(value);
     }
     for (const [key, child] of Object.entries(node)) {
       if (NOT_CHILDREN.has(key)) continue;
@@ -126,8 +133,8 @@ function arraysNamed(file: t.File, name: string): t.ArrayExpression[] {
   return found;
 }
 
-/** The array literal at `path`: a top-level `const`, then property after property. */
-function arrayAt(file: t.File, [name, ...keys]: string[]): t.ArrayExpression | null {
+/** The literal at `path`: a top-level `const`, then property after property. */
+function valueAt(file: t.File, [name, ...keys]: string[]): t.Node | null {
   for (let statement of file.program.body) {
     if (statement.type === "ExportNamedDeclaration" && statement.declaration) statement = statement.declaration;
     if (statement.type !== "VariableDeclaration") continue;
@@ -135,7 +142,7 @@ function arrayAt(file: t.File, [name, ...keys]: string[]): t.ArrayExpression | n
       if (d.id.type !== "Identifier" || d.id.name !== name || !d.init) continue;
       let node: t.Node | null = bare(d.init);
       for (const key of keys) node = node?.type === "ObjectExpression" ? property(node, key) : null;
-      return node?.type === "ArrayExpression" ? node : null;
+      return node;
     }
   }
   return null;
@@ -143,14 +150,14 @@ function arrayAt(file: t.File, [name, ...keys]: string[]): t.ArrayExpression | n
 
 /**
  * The entries of `section` written in `source`, at `home`: for a path, the
- * array there; otherwise every array of that name in the module, one after
- * another.
+ * literal there; otherwise every literal of that name in the module, one
+ * after another.
  */
 export function entriesIn(source: string, home: Home, section: Section): Located[] {
   const file = parse(source, { sourceType: "module", plugins: ["typescript"] });
-  if (home.path === null) return arraysNamed(file, section).flatMap((array) => entriesOf(array, source));
-  const array = arrayAt(file, home.path);
-  return array ? entriesOf(array, source) : [];
+  if (home.path === null) return valuesNamed(file, section).flatMap((value) => entriesOf(value, source));
+  const value = valueAt(file, home.path);
+  return value ? entriesOf(value, source) : [];
 }
 
 /** Located entries as the editor is shown them. */
@@ -181,10 +188,11 @@ export type Rewrite = { ok: true; source: string; changed: boolean } | { ok: fal
 const sameEntry = (e: Located, was: Entry): boolean =>
   (e.title?.value ?? null) === was.title && (e.text?.value ?? null) === was.text;
 
-const NAMES: Record<Section, string> = { steps: "step", likes: "likeness", uses: "use" };
+const NAMES: Record<Section, string> = { idea: "idea", likes: "likeness", uses: "use" };
 
-/** What the editor calls an entry, as "step 3". */
-export const entryName = (section: Section, index: number): string => `${NAMES[section]} ${index + 1}`;
+/** What the editor calls an entry, as "use 3", or "the idea" for the lone one. */
+export const entryName = (section: Section, index: number): string =>
+  section === "idea" ? "the idea" : `${NAMES[section]} ${index + 1}`;
 
 /**
  * `source` with one entry's fields replaced, keeping their quotes. The entry

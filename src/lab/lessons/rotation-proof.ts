@@ -2,13 +2,15 @@
 // sides of a triangle ABC. A 60° turn about A carries D to B and C to E, so it
 // carries segment DC onto segment BE: the two are equal because a rotation
 // keeps lengths, and they cross at 60° because it turns every line by its
-// angle. The vertices are held in three boxes that keep ABC counter-clockwise
+// angle. The finished figure draws the turn at once: the arcs D → B and
+// C → E, triangle ADC landed on ABE, the equal segments and the 60° at P.
+// The vertices are held in three boxes that keep ABC counter-clockwise
 // (A above line BC, B left of C), so the turn is always anticlockwise and the
 // outward triangles stay on the stage.
 
 import { C, tint } from "../draw.ts";
-import { angleAt, angleOf, dist, fmt, inBox, lineLine, rotateAbout, toDeg, toRad, type Vec } from "../geo.ts";
-import { lesson, type Readout } from "../scene.ts";
+import { angleAt, angleOf, dist, fmt, inBox, lineLine, rotateAbout, toDeg, toRad } from "../geo.ts";
+import { lesson, term } from "../scene.ts";
 import fermatHubRoadsImage from "../../images/fermat-hub-roads.svg";
 import rotaryTableHexagonImage from "../../images/rotary-table-hexagon.svg";
 
@@ -33,28 +35,10 @@ export default lesson((s) => {
   };
 
   return {
-    steps: [
-      {
-        title: "Equilateral triangles on two sides",
-        text: "On sides $AB$ and $AC$ of a triangle, stand equilateral triangles $ABD$ and $ACE$, pointing outward. Drag $A$, $B$ and $C$: the segments $DC$ and $BE$ always come out the same length. Why?",
-      },
-      {
-        title: "Find the motion",
-        text: "Turn the whole picture $60^\\circ$ anticlockwise about $A$. Since $AD = AB$ and $\\angle DAB = 60^\\circ$, the turn carries $D$ onto $B$. Since $AC = AE$ and $\\angle CAE = 60^\\circ$, it carries $C$ onto $E$.",
-      },
-      {
-        title: "A turn keeps lengths",
-        text: "A turn that sends $D$ to $B$ and $C$ to $E$ sends the segment $DC$ onto the segment $BE$. A rotation keeps every length, so $DC = BE$. Triangle $ADC$ lands on triangle $ABE$, so those two are congruent as well.",
-      },
-      {
-        title: "It also gives the angle",
-        text: "A rotation through $60^\\circ$ turns every line through $60^\\circ$. Line $DC$ is turned onto line $BE$, so the two lines cross at $60^\\circ$: where they meet at $P$, $\\angle DPB = 60^\\circ$ for every triangle.",
-      },
-      {
-        title: "Writing it up",
-        text: "The proof is short once the motion is found: let $R$ be the $60^\\circ$ turn about $A$; then $R(D) = B$ and $R(C) = E$, so $R$ maps $DC$ onto $BE$, and $DC = BE$. Checking triangles $ADC$ and $ABE$ by SAS proves the length too, but the turn is what tells you which triangles to compare, and it gives the $60^\\circ$ for free.",
-      },
-    ],
+    idea: {
+      title: "A proof by turning",
+      text: "Equilateral triangles $ABD$ and $ACE$ stand outward on sides $AB$ and $AC$. A $60^\\circ$ turn about $A$ carries $D$ onto $B$, since $AD = AB$ and $\\angle DAB = 60^\\circ$, and carries $C$ onto $E$ the same way, as the dashed arcs show; so it carries the gold segment $DC$ onto the orange segment $BE$, and triangle $ADC$ onto the pink triangle $ABE$. A rotation keeps lengths, so $DC = BE$, and it turns every line by its angle, so the two lines cross at $P$ at $60^\\circ$, for every triangle.",
+    },
 
     likes: [
       {
@@ -90,7 +74,7 @@ export default lesson((s) => {
       },
     ],
 
-    draw(g, f) {
+    draw(g) {
       const { D, E, P } = figure();
       const tri = [A, B, Cv];
 
@@ -98,70 +82,48 @@ export default lesson((s) => {
       g.polygon([A, D, B], { fill: tint(ON_AB, 0.14), color: ON_AB, width: 2 });
       g.polygon([A, Cv, E], { fill: tint(ON_AC, 0.14), color: ON_AC, width: 2 });
 
+      // Triangle ADC turned 60° about A lands on ABE; the arcs are the paths D → B and C → E.
+      for (const from of [D, Cv]) {
+        const a = angleOf({ x: from.x - A.x, y: from.y - A.y });
+        g.arc(A, dist(A, from), a, a + TURN, { color: C.dim, width: 2, dash: [5, 5] });
+      }
+      g.polygon([A, B, E], { fill: tint(MOVING, 0.18), color: MOVING, width: 2, alpha: 0.6 });
+      g.angle(D, A, B, { color: ON_AB, r: 30, label: "60°" });
+      g.angle(Cv, A, E, { color: ON_AC, r: 30, label: "60°" });
+
       // The two segments the proof compares.
-      const second = f.step === 1 ? 0.45 : 1;
-      g.segment(D, Cv, { color: FIRST, width: 4 });
-      g.segment(B, E, { color: SECOND, width: 4, alpha: second });
-      if (f.step === 0) {
-        g.along(D, Cv, fmt(dist(D, Cv)), { color: FIRST, offset: -16 });
-        g.along(B, E, fmt(dist(B, E)), { color: SECOND, offset: 16 });
-      }
+      g.segment(D, Cv, { color: FIRST, width: 4, term: "length" });
+      g.segment(B, E, { color: SECOND, width: 4, term: "length" });
+      g.ticks(D, Cv, 2, { color: FIRST });
+      g.ticks(B, E, 2, { color: SECOND });
 
-      if (f.step >= 1) {
-        // Triangle ADC turning about A, with the paths D → B and C → E.
-        const t = f.at(1);
-        const turned = [A, D, Cv].map((p) => rotateAbout(p, A, TURN * t));
-        for (const [from, r] of [
-          [D, dist(A, D)],
-          [Cv, dist(A, Cv)],
-        ] as [Vec, number][]) {
-          const a = angleOf({ x: from.x - A.x, y: from.y - A.y });
-          if (t > 0.01) g.arc(A, r, a, a + TURN * t, { color: C.dim, width: 2, dash: [5, 5] });
-        }
-        g.polygon(turned, { fill: tint(MOVING, 0.18), color: MOVING, width: 2, alpha: f.step >= 2 ? 0.6 : 1 });
-        g.angle(D, A, B, { color: ON_AB, r: 30, label: "60°", alpha: f.step === 1 ? 1 : 0.5 });
-        g.angle(Cv, A, E, { color: ON_AC, r: 30, label: "60°", alpha: f.step === 1 ? 1 : 0.5 });
-      }
-
-      if (f.step >= 2) {
-        const a = f.at(2);
-        g.ticks(D, Cv, 2, { color: FIRST, alpha: a });
-        g.ticks(B, E, 2, { color: SECOND, alpha: a });
-      }
-
-      if (f.step >= 3 && P) {
-        const a = f.at(3);
-        g.angle(D, P, B, { color: C.gold, fill: true, r: 34, label: "60°", alpha: a });
-        g.point(P, { label: "P", alpha: a });
+      if (P) {
+        g.angle(D, P, B, { color: C.gold, fill: true, r: 34, label: "60°" });
+        g.point(P, { label: "P" });
       }
 
       g.point(D, { label: "D", color: ON_AB });
       g.point(E, { label: "E", color: ON_AC });
     },
 
-    readout(f) {
+    readout() {
       const { D, E, P } = figure();
-      const dc = dist(D, Cv);
-      const be = dist(B, E);
-      if (f.step === 4) {
-        return [
-          { label: "Let R be the 60° turn about A", tex: "R:\\; \\text{rotation through } 60^\\circ \\text{ about } A" },
-          { label: "AD = AB and ∠DAB = 60°", tex: "R(D) = B" },
-          { label: "AC = AE and ∠CAE = 60°", tex: "R(C) = E" },
-          { label: "R maps the segment between them", tex: "R(DC) = BE" },
-          { label: "A rotation keeps lengths", tex: `DC = BE = ${fmt(be)}`, tone: "good" },
-          { label: "A 60° rotation turns lines by 60°", tex: "\\angle DPB = 60^\\circ", tone: "good" },
-        ];
-      }
-      const rows: Readout[] = [
-        { label: "The two segments", tex: `DC = ${fmt(dc)},\\quad BE = ${fmt(be)}`, tone: f.step >= 2 ? "good" : "plain" },
+      return [
         { label: "D turns onto B", tex: `AD = AB = ${fmt(dist(A, B))},\\quad \\angle DAB = ${fmt(toDeg(angleAt(D, A, B)))}^\\circ` },
         { label: "C turns onto E", tex: `AC = AE = ${fmt(dist(A, Cv))},\\quad \\angle CAE = ${fmt(toDeg(angleAt(Cv, A, E)))}^\\circ` },
+        P
+          ? { label: "Where the lines cross", tex: `\\angle DPB = ${fmt(toDeg(angleAt(D, P, B)))}^\\circ`, tone: "good" }
+          : { label: "Where the lines cross", tex: "\\text{off the stage}", tone: "dim" },
       ];
-      if (f.step >= 3 && P) {
-        rows.push({ label: "Where the lines cross", tex: `\\angle DPB = ${fmt(toDeg(angleAt(D, P, B)))}^\\circ`, tone: "good" });
-      }
-      return rows;
+    },
+
+    key() {
+      const { D, E } = figure();
+      return {
+        label: "The two segments",
+        tex: `DC = ${term("length", fmt(dist(D, Cv)))}, \\quad BE = ${term("length", fmt(dist(B, E)))}`,
+        tone: "good",
+      };
     },
   };
 });

@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360">
+  <rect width="640" height="360" fill="#131a23"/>
+  <path d="M320 64 L176 128 M320 64 L232 226 M320 64 L464 128 M176 128 L232 226 M464 128 L560 222" stroke="#8fa3b8" stroke-width="5" stroke-linecap="round"/>
+  <g stroke-width="4">
+    <circle cx="320" cy="64" r="30" fill="#1e2833" stroke="#f2c14e"/>
+    <circle cx="176" cy="128" r="30" fill="#1e2833" stroke="#eef4fb"/>
+    <circle cx="232" cy="226" r="30" fill="#1e2833" stroke="#eef4fb"/>
+    <circle cx="464" cy="128" r="30" fill="#1e2833" stroke="#eef4fb"/>
+    <circle cx="560" cy="222" r="30" fill="#1e2833" stroke="#f2c14e"/>
+  </g>
+  <g font-family="system-ui, sans-serif" font-weight="700" font-size="28" text-anchor="middle">
+    <text x="320" y="74" fill="#f2c14e">3</text>
+    <text x="176" y="138" fill="#eef4fb">2</text>
+    <text x="232" y="236" fill="#eef4fb">2</text>
+    <text x="464" y="138" fill="#eef4fb">2</text>
+    <text x="560" y="232" fill="#f2c14e">1</text>
+  </g>
+  <text x="320" y="298" font-family="system-ui, sans-serif" font-weight="700" font-size="30" text-anchor="middle" fill="#eef4fb"><tspan fill="#f2c14e">3</tspan> + 2 + 2 + 2 + <tspan fill="#f2c14e">1</tspan> = 10 = 2 × 5</text>
+  <text x="320" y="340" font-family="system-ui, sans-serif" font-weight="700" font-size="22" text-anchor="middle" fill="#8fa3b8">5 handshakes, <tspan fill="#f2c14e">2 odd counts</tspan></text>
+</svg>

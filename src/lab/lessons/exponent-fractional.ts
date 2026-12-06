@@ -1,11 +1,12 @@
 // Fractional exponents, read off the curve y = bˣ between its whole-number
 // points. The product rule forces b^(1/2) · b^(1/2) = b, so a half power is a
 // square root; a 1/q power is a q-th root, and p/q is that root taken p times.
+// The finished figure marks every power of the root along the curve at once.
 
 import { C } from "../draw.ts";
 import { clamp, fmt } from "../geo.ts";
 import { onStage, plot, type Graph } from "../kit/algebra.ts";
-import { lesson, type Readout } from "../scene.ts";
+import { lesson, term, type Readout } from "../scene.ts";
 import animalMetabolismImage from "../../images/animal-metabolism.svg";
 import pianoSemitonesImage from "../../images/piano-semitones.svg";
 
@@ -23,7 +24,7 @@ const gcd = (a: number, b: number): number => (b === 0 ? a : gcd(b, a % b));
 
 export default lesson((s) => {
   const which = s.choice("b =", BASES, "8");
-  const snap = s.toggle("Snap to fractions", true);
+  const snap = s.toggle("Snap to fractions");
   const graph = (): Graph => {
     const b = Number(which.value);
     return { origin: ORIGIN, unit: { x: X_UNIT, y: (b * b) / 8 } };
@@ -41,51 +42,32 @@ export default lesson((s) => {
   const xValue = (): number => (x.x - ORIGIN.x) * X_UNIT;
 
   return {
-    steps: [
-      {
-        title: "The whole powers",
-        text: "The curve is $y = b^x$. At the whole numbers it is what we know: $b^0 = 1$, $b^1 = b$, $b^2 = b \\cdot b$. But a smooth curve runs between them, so what can a power like $b^{1/2}$ mean, half a factor?",
-      },
-      {
-        title: "Half a power is a square root",
-        text: "Whatever $b^{1/2}$ is, the product rule says $b^{1/2} \\cdot b^{1/2} = b^{1/2 + 1/2} = b^1 = b$. A number that times itself gives $b$ is $\\sqrt{b}$, so $b^{1/2} = \\sqrt{b}$. With $b = 4$ the curve passes through 2 at $x = \\frac12$.",
-      },
-      {
-        title: "Other roots",
-        text: "In the same way, $q$ copies of $b^{1/q}$ multiply to $b$, so $b^{1/q} = \\sqrt[q]{b}$, the $q$-th root. With $b = 8$, $8^{1/3} = 2$, since $2 \\cdot 2 \\cdot 2 = 8$; with $b = 16$, $16^{1/4} = 2$.",
-      },
-      {
-        title: "Any fraction",
-        text: "Then $b^{p/q} = (b^{1/q})^p = (\\sqrt[q]{b})^p$, the root taken $p$ times, and the same as $\\sqrt[q]{b^p}$. So $8^{2/3} = 2^2 = 4$, and $8^{-2/3} = \\frac14$. Turn snapping off to drag to any $x$: the curve fills in every number between.",
-      },
-    ],
+    idea: {
+      title: "Fractional powers are roots",
+      text: "The curve $y = b^x$ runs smoothly between the whole powers $b^0 = 1$, $b^1 = b$ and $b^2$. By the product rule, $q$ copies of $b^{1/q}$ multiply to $b^{q/q} = b$, so $b^{1/q} = \\sqrt[q]{b}$: the gold points sit at the powers of that root, and $b^{1/2} = \\sqrt{b}$. Any fraction is that root taken $p$ times, $b^{p/q} = (\\sqrt[q]{b})^p$, so $8^{2/3} = 2^2 = 4$.",
+    },
 
-    draw(g, f) {
+    draw(g) {
       const b = Number(which.value);
       const gr = graph();
       const qq = q();
-      const root = 2;
+      const root = b ** (1 / qq);
       g.grid(1);
       g.axes({ origin: ORIGIN, units: gr.unit, positive: true, every: 4 });
 
       plot(g, gr, (t) => b ** t, { color: CURVE, width: 3, from: 0, to: X_MAX });
 
-      // The whole powers, and from step 2 the q-th root and its powers.
+      // The whole powers, the powers of the q-th root between them, and the
+      // root's steps up the y-axis: 1, 2, 4, 8, ..., each one more factor of it.
       for (let k = 0; k <= 2; k++) g.point(onStage(gr, { x: k, y: b ** k }), { color: CURVE, r: 6 });
-      if (f.step >= 1) {
-        const marks = f.step === 1 ? [1 / 2] : Array.from({ length: 2 * qq - 1 }, (_, i) => (i + 1) / qq);
-        for (const t of marks) {
-          if (Math.abs(t - Math.round(t)) < 1e-9) continue;
-          const v = b ** t;
-          g.point(onStage(gr, { x: t, y: v }), { color: C.gold, r: 5, alpha: f.at(1) });
-        }
-        if (f.step >= 2) {
-          // Root steps up the y-axis: 1, 2, 4, 8, ... each a factor of the root.
-          for (let k = 1; root ** k <= b * b; k++) {
-            const at = onStage(gr, { x: 0, y: root ** k });
-            g.segment(at, { x: at.x + 0.3, y: at.y }, { color: C.gold, width: 2 });
-          }
-        }
+      for (let i = 1; i < 2 * qq; i++) {
+        if (i % qq === 0) continue;
+        const t = i / qq;
+        g.point(onStage(gr, { x: t, y: b ** t }), { color: C.gold, r: 5 });
+      }
+      for (let k = 1; root ** k <= b * b + 1e-9; k++) {
+        const at = onStage(gr, { x: 0, y: root ** k });
+        g.segment(at, { x: at.x + 0.3, y: at.y }, { color: C.gold, width: 2 });
       }
 
       // The point being read.
@@ -96,10 +78,10 @@ export default lesson((s) => {
       g.segment(x, onCurve, { color: C.faint, width: 1.5, dash: [3, 5] });
       g.segment(onCurve, foot, { color: C.faint, width: 1.5, dash: [3, 5] });
       g.point(onCurve, { color: C.ink, r: 6 });
-      g.label(onCurve, fmt(v, 3), { color: C.ink, size: 15, bold: true, dx: -12, dy: 16, align: "right" });
+      g.label(onCurve, fmt(v, 3), { color: C.ink, size: 15, bold: true, dx: -12, dy: 16, align: "right", term: "height" });
     },
 
-    readout(f) {
+    readout() {
       const b = Number(which.value);
       const qq = q();
       const t = xValue();
@@ -117,12 +99,15 @@ export default lesson((s) => {
         const rootTex = r === 1 ? String(b) : r === 2 ? `\\sqrt{${b}}` : `\\sqrt[${r}]{${b}}`;
         rows.push({ label: "Where x is", tex: `x = ${exponent}` });
         if (r === 1) rows.push({ label: "A whole power", tex: `${b}^{${p}} = ${fmt(v, 3)}` });
-        else rows.push({ label: f.step === 0 ? "On the curve" : "As a root", tex: `${b}^{${exponent}} = \\left(${rootTex}\\right)^{${p}} = ${fmt(rootValue, 3)}^{${p}} = ${fmt(v, 3)}`, tone: f.step === 0 ? "plain" : "good" });
+        else rows.push({ label: "As a root", tex: `${b}^{${exponent}} = \\left(${rootTex}\\right)^{${p}} = ${fmt(rootValue, 3)}^{${p}} = ${fmt(v, 3)}` });
       }
-      if (f.step >= 2) {
-        rows.push({ label: "Why", tex: `\\underbrace{${b}^{1/${qq}} \\cdots ${b}^{1/${qq}}}_{${qq} \\text{ factors}} = ${b}^{${qq}/${qq}} = ${b}` });
-      }
+      rows.push({ label: "Why", tex: `\\underbrace{${b}^{1/${qq}} \\cdots ${b}^{1/${qq}}}_{${qq} \\text{ factors}} = ${b}^{${qq}/${qq}} = ${b}` });
       return rows;
+    },
+
+    key() {
+      const b = Number(which.value);
+      return { label: "Height of the curve", tex: `y = ${b}^{x} = ${term("height", fmt(b ** xValue(), 3))}` };
     },
 
     likes: [

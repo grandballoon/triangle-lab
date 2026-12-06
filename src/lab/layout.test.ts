@@ -2,17 +2,17 @@ import { describe, expect, it } from "vitest";
 import { layoutChrome, stageView, type Box, type LayoutInput } from "./layout.ts";
 import { STAGE } from "./scene.ts";
 
-const LAB = { rail: 0, formulas: true, controls: false, steps: 180 } as const;
+const LAB = { rail: 0, formulas: true, controls: false, column: 180 } as const;
 
 const at = (width: number, height: number, more: Partial<LayoutInput> = {}): ReturnType<typeof layoutChrome> =>
   layoutChrome({ ...LAB, width, height, ...more });
 
 describe("layoutChrome, wide", () => {
-  it("puts the steps on the right, the band along the bottom and the figure between", () => {
+  it("puts the idea column on the right, the band along the bottom and the figure between", () => {
     const l = at(1440, 900);
     expect(l.mode).toBe("wide");
     expect(l.compact).toBe(false);
-    expect(l.steps).toEqual({ x: 1082, y: 60, width: 340, height: 688 });
+    expect(l.column).toEqual({ x: 1082, y: 60, width: 340, height: 688 });
     expect(l.formulas).toEqual({ x: 18, y: 766, width: 1404, height: 116 });
     expect(l.figure).toEqual({ x: 18, y: 104, width: 1046, height: 644 });
     expect(l.controls).toEqual({ x: 18, y: 60, width: 1046 });
@@ -20,10 +20,10 @@ describe("layoutChrome, wide", () => {
     expect(l.railBottom).toBe(152);
   });
 
-  it("gives the steps and a standalone canvas the full height without a band", () => {
+  it("gives the column and a standalone canvas the full height without a band", () => {
     const l = at(1440, 900, { formulas: false });
     expect(l.formulas).toBeNull();
-    expect(l.steps.height).toBe(900 - 18 - 60);
+    expect(l.column.height).toBe(900 - 18 - 60);
     expect(l.canvas.height).toBe(900);
     expect(l.railBottom).toBeNull();
   });
@@ -47,16 +47,16 @@ describe("layoutChrome, wide", () => {
   it("gives a narrow phone on its side the column too, not a stack that squeezes the figure", () => {
     const l = at(667, 375, { controls: true });
     expect(l.mode).toBe("wide");
-    expect(l.stepsRange).toBeNull();
+    expect(l.columnRange).toBeNull();
     expect(l.figure.height).toBeGreaterThan(150);
   });
 });
 
 describe("layoutChrome, stacked", () => {
-  it("stacks the band and as much room as the tallest step needs under the figure", () => {
+  it("stacks the band and as much room as the idea needs under the figure", () => {
     const l = at(390, 664, { controls: true });
     expect(l.mode).toBe("stacked");
-    expect(l.steps).toEqual({ x: 10, y: 474, width: 370, height: 180 });
+    expect(l.column).toEqual({ x: 10, y: 474, width: 370, height: 180 });
     expect(l.formulas).toEqual({ x: 10, y: 376, width: 370, height: 88 });
     expect(l.controls).toEqual({ x: 10, y: 76, width: 370 });
     expect(l.figure).toEqual({ x: 10, y: 120, width: 370, height: 246 });
@@ -68,31 +68,47 @@ describe("layoutChrome, stacked", () => {
     expect(at(390, 664).figure.y).toBe(76);
   });
 
-  it("keeps room for the pager and a few lines before the steps are measured", () => {
-    expect(at(390, 664, { steps: 0 }).steps.height).toBe(96);
+  it("keeps room for a few lines before the column is measured", () => {
+    expect(at(390, 664, { column: 0 }).column.height).toBe(96);
   });
 
-  it("lets a long step take no more than a third of the window, and scroll", () => {
-    expect(at(390, 1400, { steps: 1000 }).steps.height).toBe(476);
+  it("lets a long idea take no more than a third of the window, and scroll", () => {
+    expect(at(390, 1400, { column: 1000 }).column.height).toBe(476);
   });
 
   it("ignores the rail, which floats over a phone", () => {
     expect(at(390, 664, { rail: 278 }).figure.x).toBe(10);
   });
 
-  it("gives the steps the height the reader dragged them to", () => {
-    const l = at(390, 664, { controls: true, chosenSteps: 300 });
-    expect(l.steps).toEqual({ x: 10, y: 354, width: 370, height: 300 });
+  it("gives the column the height the reader dragged it to", () => {
+    const l = at(390, 664, { controls: true, chosenColumn: 300 });
+    expect(l.column).toEqual({ x: 10, y: 354, width: 370, height: 300 });
     expect(l.figure.y + l.figure.height).toBe(l.formulas!.y - 10);
   });
 
-  it("lets the steps be dragged from a few lines up to all but a usable figure", () => {
+  it("lets the column be dragged from a few lines up to all but a usable figure", () => {
     const l = at(390, 664, { controls: true });
-    expect(l.stepsRange).toEqual({ min: 96, max: 664 - 10 - (120 + 120 + 10 + 88 + 10) });
-    const tallest = at(390, 664, { controls: true, chosenSteps: 5000 });
-    expect(tallest.steps.height).toBe(l.stepsRange!.max);
+    expect(l.columnRange).toEqual({ min: 96, max: 664 - 10 - (120 + 120 + 10 + 88 + 10) });
+    const tallest = at(390, 664, { controls: true, chosenColumn: 5000 });
+    expect(tallest.column.height).toBe(l.columnRange!.max);
     expect(tallest.figure.height).toBe(120);
-    expect(at(390, 664, { chosenSteps: 10 }).steps.height).toBe(96);
+    expect(at(390, 664, { chosenColumn: 10 }).column.height).toBe(96);
+  });
+});
+
+describe("layoutChrome, with a key number", () => {
+  it("gives it a strip down the figure's left when wide, the figure keeping the rest", () => {
+    const l = at(1440, 900, { key: true });
+    const without = at(1440, 900);
+    expect(l.key).toEqual({ x: 18, y: 104, width: 200, height: 644 });
+    expect(l.figure).toEqual({ x: 18 + 200 + 18, y: 104, width: without.figure.width - 218, height: 644 });
+    expect(without.key).toBeNull();
+  });
+
+  it("gives it a strip over the figure when stacked", () => {
+    const l = at(390, 664, { controls: true, key: true });
+    expect(l.key).toEqual({ x: 10, y: 120, width: 370, height: 64 });
+    expect(l.figure.y).toBe(184);
   });
 });
 
@@ -112,8 +128,10 @@ describe("layoutChrome, any window", () => {
   const cases = sizes.flatMap(([w, h]) =>
     [true, false].flatMap((formulas) =>
       [true, false].flatMap((controls) =>
-        [0, 180, 2000].flatMap((steps) =>
-          [null, 10, 5000].map((chosenSteps) => ({ w, h, formulas, controls, steps, chosenSteps })),
+        [0, 180, 2000].flatMap((column) =>
+          [null, 10, 5000].flatMap((chosenColumn) =>
+            [true, false].map((key) => ({ w, h, formulas, controls, column, chosenColumn, key })),
+          ),
         ),
       ),
     ),
@@ -124,9 +142,9 @@ describe("layoutChrome, any window", () => {
   const inside = (a: Box, w: number, h: number): boolean =>
     a.x >= 0 && a.y >= 0 && a.x + a.width <= w && a.y + a.height <= h;
 
-  it.each(cases)("keeps the chrome and the figure apart at $w×$h", ({ w, h, formulas, controls, steps, chosenSteps }) => {
-    const l = at(w, h, { formulas, controls, steps, chosenSteps });
-    const pieces = [l.steps, l.figure, ...(l.formulas ? [l.formulas] : [])];
+  it.each(cases)("keeps the chrome and the figure apart at $w×$h", ({ w, h, formulas, controls, column, chosenColumn, key }) => {
+    const l = at(w, h, { formulas, controls, column, chosenColumn, key });
+    const pieces = [l.column, l.figure, ...(l.formulas ? [l.formulas] : []), ...(l.key ? [l.key] : [])];
     for (const p of pieces) {
       expect(inside(p, w, h)).toBe(true);
       expect(p.width).toBeGreaterThan(0);
@@ -135,7 +153,10 @@ describe("layoutChrome, any window", () => {
     for (let i = 0; i < pieces.length; i++) {
       for (let j = i + 1; j < pieces.length; j++) expect(overlap(pieces[i], pieces[j])).toBe(false);
     }
-    expect(overlap(l.canvas, l.steps)).toBe(false);
+    expect(overlap(l.canvas, l.column)).toBe(false);
     if (l.formulas) expect(overlap(l.canvas, l.formulas)).toBe(false);
+    // A standalone page keeps the top 64px of its canvas clear for the bar.
+    const drawn = { ...l.canvas, y: l.canvas.y + 64, height: l.canvas.height - 64 };
+    if (l.key) expect(overlap(drawn, l.key)).toBe(false);
   });
 });

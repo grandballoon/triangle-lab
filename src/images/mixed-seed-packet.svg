@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360">
+  <defs>
+    <g id="sprout"><path d="M0 12 V-6" stroke="#5fbf72" stroke-width="4" stroke-linecap="round"/><path d="M0 -2 Q-16 -12 -16 2 Q-6 4 0 -2 Z M0 -6 Q14 -20 16 -4 Q6 0 0 -6 Z" fill="#5fbf72" stroke="#0b0f14" stroke-width="2" stroke-linejoin="round"/></g>
+    <ellipse id="dud" rx="7" ry="5" fill="#b07a45" stroke="#0b0f14" stroke-width="2"/>
+  </defs>
+  <rect width="640" height="360" fill="#131a23"/>
+  <g stroke="#0b0f14" stroke-width="5" stroke-linejoin="round">
+    <path d="M40 76 L50 64 L60 76 L70 64 L80 76 L90 64 L100 76 L110 64 L120 76 L130 64 L140 76 L150 64 L160 76 L170 64 L180 76 V252 H40 Z" fill="#e8d6b0"/>
+    <rect x="70" y="100" width="80" height="102" fill="#5fbf72"/>
+    <rect x="70" y="202" width="80" height="34" fill="#a7d98f"/>
+  </g>
+  <g font-family="system-ui, sans-serif" font-weight="700" font-size="22" text-anchor="middle" fill="#0b0f14"><text x="110" y="158">¾</text><text x="110" y="227">¼</text></g>
+  <rect x="216" y="60" width="344" height="204" rx="6" fill="#6b4a32" stroke="#0b0f14" stroke-width="5"/>
+  <path d="M284 60 V264 M352 60 V264 M420 60 V264 M488 60 V264 M216 111 H560 M216 162 H560 M216 213 H560" stroke="#0b0f14" stroke-width="3"/>
+  <g>
+    <use href="#sprout" x="250" y="85"/><use href="#sprout" x="318" y="85"/><use href="#sprout" x="386" y="85"/><use href="#dud" x="454" y="90"/><use href="#sprout" x="522" y="85"/>
+    <use href="#sprout" x="250" y="136"/><use href="#dud" x="318" y="141"/><use href="#sprout" x="386" y="136"/><use href="#sprout" x="454" y="136"/><use href="#sprout" x="522" y="136"/>
+    <use href="#sprout" x="250" y="187"/><use href="#sprout" x="318" y="187"/><use href="#sprout" x="386" y="187"/><use href="#sprout" x="454" y="187"/><use href="#dud" x="522" y="192"/>
+    <use href="#sprout" x="250" y="238"/><use href="#dud" x="318" y="243"/><use href="#sprout" x="386" y="238"/><use href="#dud" x="454" y="243"/><use href="#sprout" x="522" y="238"/>
+  </g>
+  <path d="M574 64 V207 M574 219 V260" stroke="#8fa3b8" stroke-width="4" stroke-linecap="round"/>
+  <g font-family="system-ui, sans-serif" font-weight="700" font-size="20" text-anchor="middle" fill="#8fa3b8"><text x="608" y="142">80%</text><text x="608" y="246">60%</text></g>
+  <text x="320" y="326" font-family="system-ui, sans-serif" font-weight="700" font-size="28" text-anchor="middle" fill="#eef4fb">0.75 × 0.8 + 0.25 × 0.6 = <tspan fill="#f2c14e">0.75</tspan></text>
+</svg>

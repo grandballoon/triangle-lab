@@ -1,6 +1,7 @@
 // Shared pieces of the solid-geometry lessons: a little 3D vector algebra,
 // builders for the face lists of prisms, pyramids and boxes, outlines for the
-// round solids, and convex polyhedra recovered from their vertices alone.
+// round solids, convex polyhedra recovered from their vertices alone, and the
+// five regular solids built that way.
 //
 // Everything is drawn through an Orbit (solid.ts). 3D axes: x right, y up,
 // z toward the viewer.
@@ -155,9 +156,10 @@ export function coneOutline(cam: Orbit, apex: P3, rim: readonly P3[]): [number, 
 
 /**
  * Draw a right circular cone as glass: its silhouette shaded, the rim, and the
- * two outline rulings. `rim` is an open ring of distinct points.
+ * two outline rulings. `rim` is an open ring of distinct points. `term` names
+ * the formula term the shaded solid shows, lit as an area.
  */
-export function cone3(g: Draw, cam: Orbit, apex: P3, rim: readonly P3[], color: string): void {
+export function cone3(g: Draw, cam: Orbit, apex: P3, rim: readonly P3[], color: string, term?: string): void {
   const edge: Stroke = { color: tint(color, 0.9), width: 2 };
   const flat = rim.map((p) => cam.project(p));
   const tip = cam.project(apex);
@@ -172,7 +174,7 @@ export function cone3(g: Draw, cam: Orbit, apex: P3, rim: readonly P3[], color: 
     const reach = (arc: Vec[]): number => Math.hypot(arc[arc.length >> 1].x - tip.x, arc[arc.length >> 1].y - tip.y);
     silhouette = [tip, ...(reach(inner) > reach(outer) ? inner : outer)];
   }
-  g.polygon(silhouette, { fill: tint(color, 0.1), stroke: null });
+  g.polygon(silhouette, { fill: tint(color, 0.1), stroke: null, ...(term ? { term, feature: "area" as const } : {}) });
   if (outline) for (const i of outline) g.segment(tip, flat[i], edge);
   g.polygon(flat, { stroke: edge.color, width: 2 });
 }
@@ -232,4 +234,51 @@ export function convexHull(vertices: readonly P3[]): Polyhedron {
     });
   }
   return { vertices: [...vertices], faces, edges: [...edges.values()] };
+}
+
+// --- The five regular solids ------------------------------------------------------
+
+const PHI = (1 + Math.sqrt(5)) / 2;
+const SIGNS = [-1, 1];
+
+/** (±a, ±b, ±c) in all three cyclic orders of the coordinates. */
+function cyclic(a: number, b: number, c: number): P3[] {
+  const pts: P3[] = [];
+  for (const sa of a === 0 ? [1] : SIGNS) {
+    for (const sb of b === 0 ? [1] : SIGNS) {
+      for (const sc of c === 0 ? [1] : SIGNS) {
+        const [x, y, z] = [sa * a, sb * b, sc * c];
+        pts.push(p3(x, y, z), p3(z, x, y), p3(y, z, x));
+      }
+    }
+  }
+  return pts;
+}
+
+const cubeCorners = SIGNS.flatMap((x) => SIGNS.flatMap((y) => SIGNS.map((z) => p3(x, y, z))));
+
+const PLATONIC_CORNERS = {
+  tetrahedron: [p3(1, 1, 1), p3(1, -1, -1), p3(-1, 1, -1), p3(-1, -1, 1)],
+  cube: cubeCorners,
+  octahedron: cyclic(1, 0, 0),
+  // A cube's corners plus three golden rectangles' worth, one per axis.
+  dodecahedron: [...cubeCorners, ...cyclic(0, 1 / PHI, PHI)],
+  // The corners of three mutually perpendicular golden rectangles.
+  icosahedron: cyclic(0, 1, PHI),
+};
+
+export type PlatonicName = keyof typeof PLATONIC_CORNERS;
+export const PLATONIC_NAMES = Object.keys(PLATONIC_CORNERS) as PlatonicName[];
+
+/** A regular polyhedron, with its faces' sides `p` and the faces `q` meeting at each corner. */
+export interface RegularSolid extends Polyhedron {
+  p: number;
+  q: number;
+}
+
+/** The regular solid `name`, built from its corners alone and inscribed in a sphere of radius `radius`. */
+export function platonic(name: PlatonicName, radius: number): RegularSolid {
+  const fitted = PLATONIC_CORNERS[name].map((v) => scale3(v, radius / len3(v)));
+  const hull = convexHull(fitted);
+  return { ...hull, p: hull.faces[0].length, q: hull.faces.filter((face) => face.includes(0)).length };
 }

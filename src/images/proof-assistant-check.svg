@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360">
+  <rect width="640" height="360" fill="#131a23"/>
+  <rect x="24" y="18" width="592" height="324" rx="14" fill="#1e2833" stroke="#0b0f14" stroke-width="5"/>
+  <text x="44" y="62" font-family="system-ui, sans-serif" font-weight="700" font-size="22" text-anchor="start" fill="#eef4fb">prove ∠AOB = ∠COD</text>
+  <path d="M40 84 H600" stroke="#5a6878" stroke-width="3"/>
+  <path d="M376 96 V272" stroke="#5a6878" stroke-width="3"/>
+  <g font-family="system-ui, sans-serif" font-weight="700" font-size="18" text-anchor="start">
+    <text x="44" y="126" fill="#8fa3b8">1</text><text x="72" y="126" fill="#eef4fb">∠AOB + ∠BOC = 180°</text><text x="392" y="126" fill="#8fa3b8">AOC straight</text>
+    <text x="44" y="170" fill="#8fa3b8">2</text><text x="72" y="170" fill="#eef4fb">∠BOC + ∠COD = 180°</text><text x="392" y="170" fill="#8fa3b8">BOD straight</text>
+    <text x="44" y="214" fill="#8fa3b8">3</text><text x="72" y="214" fill="#eef4fb">∠AOB + ∠BOC = ∠BOC + ∠COD</text><text x="392" y="214" fill="#8fa3b8">by 1 and 2</text>
+    <text x="44" y="258" fill="#8fa3b8">4</text><text x="72" y="258" fill="#eef4fb">∠AOB = ∠COD</text><text x="392" y="258" fill="#8fa3b8">take ∠BOC away</text>
+  </g>
+  <path d="M568 118 L577 127 L594 108 M568 162 L577 171 L594 152 M568 206 L577 215 L594 196 M568 250 L577 259 L594 240" fill="none" stroke="#5fbf72" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M40 286 H600" stroke="#5a6878" stroke-width="3"/>
+  <text x="320" y="322" font-family="system-ui, sans-serif" font-weight="700" font-size="24" text-anchor="middle" fill="#f2c14e">every line checked: goal proved</text>
+</svg>

@@ -2,13 +2,14 @@
 // difference of the far and near arcs they cut off. One chord, from the far
 // end of one secant to the near end of the other, makes a triangle in which an
 // inscribed angle on the far arc is exterior and one on the near arc is
-// interior. B and D can be slid to the ends of their arc, where a secant
-// becomes a tangent and the same rule still holds.
+// interior; the finished figure draws that triangle and both inscribed angles
+// at once. B and D can be slid to the ends of their arc, where a secant
+// becomes a tangent.
 
 import { C, tint } from "../draw.ts";
-import { add, angleAt, both, dist, inBox, inRing, polar, sub, toRad, vec, wrapAngle, type Vec } from "../geo.ts";
-import { arcTex, bearing, degTex, farArc, farPair, nameOutside, nearPoint } from "../kit/circle-angles.ts";
-import { lesson, type Readout } from "../scene.ts";
+import { add, angleAt, both, dist, inBox, inRing, sub, toRad, vec, wrapAngle, type Vec } from "../geo.ts";
+import { arcTex, bearing, degTex, farPair, nameOutside, nearPoint } from "../kit/circle-angles.ts";
+import { lesson, term } from "../scene.ts";
 import geostationaryCoverageImage from "../../images/geostationary-coverage.svg";
 import issEarthHorizonImage from "../../images/iss-earth-horizon.svg";
 
@@ -48,28 +49,10 @@ export default lesson((s) => {
   };
 
   return {
-    steps: [
-      {
-        title: "An angle from outside",
-        text: "Drag $P$, $B$ and $D$. The two lines from $P$ cut off a far arc $BD$ and a near arc $AC$. Compare the angle at $P$ with those two arcs.",
-      },
-      {
-        title: "Join B to C",
-        text: "One chord, from the far end of one secant to the near end of the other, makes triangle $PBC$, with the angle we want at $P$.",
-      },
-      {
-        title: "Two inscribed angles",
-        text: "$\\angle BCD$ stands on the far arc $BD$, so it is half of it. $\\angle PBC$ stands on the near arc $AC$, so it is half of that.",
-      },
-      {
-        title: "An exterior angle",
-        text: "$\\angle BCD$ is an exterior angle of triangle $PBC$, so $\\angle BCD = \\angle P + \\angle PBC$. Subtract: $\\angle P$ is half the far arc minus half the near arc.",
-      },
-      {
-        title: "Tangents at the limit",
-        text: "Slide $B$ to the end of its range: $A$ and $B$ merge and the secant becomes a tangent, and the rule still holds. Do the same with $D$ for two tangents. The proof then needs the tangent–chord angle, coming next.",
-      },
-    ],
+    idea: {
+      title: "Two secants from outside",
+      text: "Two secants from a point $P$ outside a circle make an angle equal to half the difference of the arcs they cut off, the far arc $BD$ and the near arc $AC$: $\\angle P = \\tfrac12(\\overset{\\frown}{BD} - \\overset{\\frown}{AC})$. The dashed chord $BC$ shows why. In triangle $PBC$, the angle $\\angle BCD$ outside it at $C$ is inscribed on the blue far arc and the angle at $B$ on the gold near arc, so each is half its arc; and an exterior angle is the sum of the two far interior angles, so $\\angle BCD = \\angle P + \\angle PBC$.",
+    },
 
     likes: [
       {
@@ -105,7 +88,7 @@ export default lesson((s) => {
       },
     ],
 
-    draw(g, f) {
+    draw(g) {
       const m = measure();
       const { A, ptC } = m;
 
@@ -113,26 +96,16 @@ export default lesson((s) => {
       g.arc(O, R, m.b, m.b + m.farArc, { color: FAR, width: 6 });
       g.arc(O, R, m.c, m.c + m.nearArc, { color: NEAR, width: 6 });
 
-      if (f.at(4) > 0) {
-        const arc = farArc(P, O, R);
-        for (const end of [arc.from, arc.from + arc.span]) {
-          g.ray(P, polar(O, R, end), { color: C.dim, width: 1.5, dash: [4, 6], alpha: f.at(4) });
-        }
-      }
-      if (f.at(1) > 0) {
-        g.polygon([P, B, ptC], { fill: tint(AUX, 0.14), stroke: null, alpha: f.at(1) });
-        g.segment(B, ptC, { color: AUX, width: 2.5, dash: [7, 6], alpha: f.at(1) });
-      }
-      if (f.at(2) > 0) {
-        g.angle(B, ptC, m.beyondC, { color: FAR, fill: true, r: 40, label: true, alpha: f.at(2) });
-        g.angle(P, B, ptC, { color: NEAR, fill: true, r: 46, label: true, alpha: f.at(2) });
-      }
+      g.polygon([P, B, ptC], { fill: tint(AUX, 0.14), stroke: null });
+      g.segment(B, ptC, { color: AUX, width: 2.5, dash: [7, 6] });
+      g.angle(B, ptC, m.beyondC, { color: FAR, fill: true, r: 40, label: true });
+      g.angle(P, B, ptC, { color: NEAR, fill: true, r: 46, label: true });
 
       for (const end of [B, D]) {
         g.ray(P, end, { color: C.dim, width: 1.5 });
         g.segment(P, end);
       }
-      g.angle(B, P, D, { color: g.accent, fill: true, r: 46, label: true });
+      g.angle(B, P, D, { color: g.accent, fill: true, r: 46, label: true, term: "angle" });
 
       const name = (near: Vec, farEnd: Vec, nearName: string, farName: string): void => {
         if (dist(near, farEnd) < MERGED) {
@@ -147,27 +120,23 @@ export default lesson((s) => {
       name(ptC, D, "C", "D");
     },
 
-    readout(f) {
+    readout() {
       const m = measure();
-      const rows: Readout[] = [
+      return [
         { label: "Far arc", tex: `${arcTex("BD")} = ${degTex(m.farArc)}` },
         { label: "Near arc", tex: `${arcTex("AC")} = ${degTex(m.nearArc)}` },
+        { label: "Inscribed on the far arc", tex: `\\angle BCD = ${degTex(angleAt(B, m.ptC, m.beyondC))}` },
+        { label: "Inscribed on the near arc", tex: `\\angle PBC = ${degTex(angleAt(P, B, m.ptC))}` },
       ];
-      if (f.step >= 2) {
-        rows.push(
-          { label: "Inscribed on the far arc", tex: `\\angle BCD = ${degTex(angleAt(B, m.ptC, m.beyondC))}` },
-          { label: "Inscribed on the near arc", tex: `\\angle PBC = ${degTex(angleAt(P, B, m.ptC))}` },
-        );
-      }
-      rows.push(
-        { label: "Angle between the secants", tex: `\\angle P = ${degTex(angleAt(B, P, D))}` },
-        {
-          label: "Half the difference of the arcs",
-          tex: `\\tfrac12(${degTex(m.farArc)} - ${degTex(m.nearArc)}) = ${degTex((m.farArc - m.nearArc) / 2)}`,
-          tone: "good",
-        },
-      );
-      return rows;
+    },
+
+    key() {
+      const m = measure();
+      return {
+        label: "Angle between the secants",
+        tex: `\\angle P = \\tfrac12(${degTex(m.farArc)} - ${degTex(m.nearArc)}) = ${term("angle", degTex(angleAt(B, P, D)))}`,
+        tone: "good",
+      };
     },
   };
 });

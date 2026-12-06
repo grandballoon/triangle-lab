@@ -2,11 +2,13 @@
 // spaced points on it. Neighbouring outer circles overlap in a leaf running
 // from the centre to the rim. A chord splits each leaf into two circular
 // segments, and each segment is a 60° sector minus an equilateral triangle.
+// The finished figure draws every chord and, on one leaf, the sector and the
+// equilateral triangle POT that make its segment.
 
 import { C, tint } from "../draw.ts";
 import { fmt, polar, toRad, vec } from "../geo.ts";
 import { agree, outline, tracedArea, type Arc } from "../kit/areas.ts";
-import { lesson } from "../scene.ts";
+import { lesson, term } from "../scene.ts";
 import pipeWaterSegmentImage from "../../images/pipe-water-segment.svg";
 import segmentalArchWindowImage from "../../images/segmental-arch-window.svg";
 
@@ -35,28 +37,10 @@ export default lesson((s) => {
   };
 
   return {
-    steps: [
-      {
-        title: "Three leaves",
-        text: "Slide $r$. Three circles of radius $r$ are centred at equally spaced points of a fourth, so all of them pass through its centre $O$. Each leaf is where two outer circles overlap. What is their total area?",
-      },
-      {
-        title: "Halve a leaf",
-        text: "The circles alone cannot be added and subtracted into a leaf, so add a line: the chord $OT$ from the centre to the leaf's tip. It splits the leaf into two equal circular segments.",
-      },
-      {
-        title: "An equilateral triangle",
-        text: "Draw radii from $P$, the centre of one outer circle, to $O$ and $T$. Then $PO = PT = r$, and $OT = r$ too, because $T$ lies on the central circle. Triangle $POT$ is equilateral.",
-      },
-      {
-        title: "Sector minus triangle",
-        text: "So the sector $POT$ spans $60^\\circ$, a sixth of its circle: $\\tfrac16 \\pi r^2$. Removing the triangle, $\\frac{\\sqrt3}{4} r^2$, leaves the segment.",
-      },
-      {
-        title: "Six segments",
-        text: "Three leaves are six such segments: $6\\left(\\tfrac16 \\pi r^2 - \\frac{\\sqrt3}{4} r^2\\right) = \\left(\\pi - \\frac{3\\sqrt3}{2}\\right) r^2$.",
-      },
-    ],
+    idea: {
+      title: "Leaves as sectors minus triangles",
+      text: "Three circles of radius $r$ are centred on a fourth, so all of them pass through its centre $O$, and neighbouring circles overlap in a leaf. The gold chord from $O$ to a leaf's tip $T$ splits it into two equal circular segments. With $P$ the centre of one outer circle, $PO = PT = OT = r$, so triangle $POT$ is equilateral and the pink sector $POT$ spans $60^\\circ$: each segment is $\\tfrac16 \\pi r^2 - \\frac{\\sqrt3}{4} r^2$. The three leaves are six segments, $\\left(\\pi - \\frac{3\\sqrt3}{2}\\right) r^2$ in all.",
+    },
 
     likes: [
       {
@@ -91,26 +75,20 @@ export default lesson((s) => {
       },
     ],
 
-    draw(g, f) {
+    draw(g) {
       const { r, centers, tips, leaves } = figure();
       const [P] = centers;
       const [T] = tips;
       const tip = TIPS[0];
 
-      for (const leaf of leaves) g.polygon(outline(leaf), { fill: tint(g.accent, 0.45), stroke: null });
+      for (const leaf of leaves) g.polygon(outline(leaf), { fill: tint(g.accent, 0.45), stroke: null, term: "leaves" });
 
-      if (f.at(3) > 0) {
-        const a = f.at(3) - f.at(4);
-        g.sector(P, r, tip + 4 * SIXTH, tip + 5 * SIXTH, { fill: tint(SECTOR, 0.4), color: SECTOR, width: 2, alpha: a });
-      }
-      if (f.at(2) > 0) {
-        const a = f.at(2) - f.at(4);
-        g.polygon([P, O, T], { fill: tint(TRIANGLE, 0.35), color: TRIANGLE, width: 2.5, alpha: a });
-        g.ticks(P, O, 1, { color: TRIANGLE, alpha: a });
-        g.ticks(P, T, 1, { color: TRIANGLE, alpha: a });
-        g.ticks(O, T, 1, { color: TRIANGLE, alpha: a });
-        g.angle(O, P, T, { color: f.step >= 3 ? SECTOR : TRIANGLE, r: 24, label: "60°", alpha: a });
-      }
+      g.sector(P, r, tip + 4 * SIXTH, tip + 5 * SIXTH, { fill: tint(SECTOR, 0.4), color: SECTOR, width: 2 });
+      g.polygon([P, O, T], { fill: tint(TRIANGLE, 0.35), color: TRIANGLE, width: 2.5 });
+      g.ticks(P, O, 1, { color: TRIANGLE });
+      g.ticks(P, T, 1, { color: TRIANGLE });
+      g.ticks(O, T, 1, { color: TRIANGLE });
+      g.angle(O, P, T, { color: SECTOR, r: 24, label: "60°" });
 
       g.circle(O, r, { color: g.accent, width: 2.5 });
       for (const c of centers) {
@@ -120,16 +98,11 @@ export default lesson((s) => {
       g.point(O, { r: 4 });
       g.label(O, "O", { dx: -4, dy: 18, bold: true });
 
-      if (f.at(1) > 0) {
-        g.segment(O, T, { color: CHORD, alpha: f.at(1) });
-        g.along(O, T, `r = ${fmt(r)}`, { color: CHORD, offset: -18, align: "right", alpha: f.at(1) });
-        g.point(T, { color: CHORD, alpha: f.at(1) });
-        g.label(T, "T", { color: CHORD, dy: -18, bold: true, alpha: f.at(1) });
-      }
-      if (f.at(2) > 0) g.label(P, "P", { color: TRIANGLE, dx: 16, dy: -4, bold: true, alpha: f.at(2) });
-      if (f.at(4) > 0) {
-        for (const other of tips.slice(1)) g.segment(O, other, { color: CHORD, alpha: f.at(4) });
-      }
+      for (const end of tips) g.segment(O, end, { color: CHORD });
+      g.along(O, T, `r = ${fmt(r)}`, { color: CHORD, offset: -18, align: "right" });
+      g.point(T, { color: CHORD });
+      g.label(T, "T", { color: CHORD, dy: -18, bold: true });
+      g.label(P, "P", { color: TRIANGLE, dx: 16, dy: -4, bold: true });
     },
 
     readout() {
@@ -137,17 +110,26 @@ export default lesson((s) => {
       const sector = (Math.PI * r * r) / 6;
       const triangle = (Math.sqrt(3) / 4) * r * r;
       const segment = sector - triangle;
-      const formula = (Math.PI - (3 * Math.sqrt(3)) / 2) * r * r;
       const traced = leaves.reduce((sum, leaf) => sum + tracedArea(leaf), 0);
-      const tone = agree(6 * segment, traced) && agree(formula, traced) ? "good" : "warn";
+      const tone = agree(6 * segment, traced) ? "good" : "warn";
       return [
         { label: "Sector of 60°", tex: `\\tfrac16 \\pi (${fmt(r)})^2 = ${fmt(sector, 3)}` },
         { label: "Equilateral triangle", tex: `\\tfrac{\\sqrt3}{4} (${fmt(r)})^2 = ${fmt(triangle, 3)}` },
         { label: "One segment", tex: `${fmt(sector, 3)} - ${fmt(triangle, 3)} = ${fmt(segment, 3)}` },
         { label: "Six segments", tex: `6 \\cdot ${fmt(segment, 3)} = ${fmt(6 * segment, 2)}`, tone },
-        { label: "As a formula", tex: `\\left(\\pi - \\tfrac{3\\sqrt3}{2}\\right) r^2 = ${fmt(formula, 2)}`, tone },
         { label: "Leaves, measured by tracing their edges", tex: `${fmt(traced, 2)}`, tone },
       ];
+    },
+
+    key() {
+      const { r, leaves } = figure();
+      const formula = (Math.PI - (3 * Math.sqrt(3)) / 2) * r * r;
+      const traced = leaves.reduce((sum, leaf) => sum + tracedArea(leaf), 0);
+      return {
+        label: "The three leaves",
+        tex: `\\left(\\pi - \\tfrac{3\\sqrt3}{2}\\right) r^2 = ${term("leaves", fmt(formula, 2))}`,
+        tone: agree(formula, traced) ? "good" : "warn",
+      };
     },
   };
 });

@@ -1,15 +1,14 @@
 // Solving ax + b = cx + d. Each side of the equation is drawn as a line, so
-// the solution is the x where the two lines cross. Every legal move — take the
-// same amount from both sides, take the same multiple of x from both sides,
-// divide both sides by the same number — moves both lines alike, and the
-// crossing slides up and down but never sideways: the answer survives each
-// move, until it can be read off as x = something.
+// the solution is the x where the two lines cross. The finished figure also
+// draws, faintly, the equation after each legal move — take b from both
+// sides, take cx from both sides, divide both sides by a − c — and every one
+// of those pairs crosses above the same x, on one gold line: the moves slide
+// the crossing up and down but never sideways, until it reads x = something.
 
 import { C } from "../draw.ts";
-import { fmt, mix } from "../geo.ts";
+import { fmt } from "../geo.ts";
 import { axes, onStage, texLinear, type Graph } from "../kit/algebra.ts";
-import { texRatio } from "../kit/coordinates.ts";
-import { lesson, type Readout } from "../scene.ts";
+import { lesson, term, type Readout } from "../scene.ts";
 import knittingGaugeSwatchImage from "../../images/knitting-gauge-swatch.svg";
 import ovenDialTemperatureImage from "../../images/oven-dial-temperature.svg";
 import phonePlanBillsImage from "../../images/phone-plan-bills.svg";
@@ -29,8 +28,6 @@ interface Side {
 }
 type Stage = [Side, Side];
 
-const mixSide = (s: Side, t: Side, k: number): Side => ({ p: mix(s.p, t.p, k), q: mix(s.q, t.q, k) });
-
 /** `- 5`, `+ 5` or nothing: taking `v` (times `variable`) away. */
 function minus(v: number, variable = ""): string {
   if (v === 0) return "";
@@ -38,12 +35,20 @@ function minus(v: number, variable = ""): string {
   return ` ${v < 0 ? "+" : "-"} ${size}${variable}`;
 }
 
+/** A side for a canvas label: 3x + 5, −x, 7. */
+function sideText(side: Side): string {
+  const p = fmt(side.p, 2);
+  const q = fmt(Math.abs(side.q), 2);
+  const px = p === "0" ? "" : p === "1" ? "x" : p === "-1" ? "−x" : `${p.replace("-", "−")}x`;
+  if (!px) return fmt(side.q, 2).replace("-", "−");
+  return q === "0" ? px : `${px} ${side.q < 0 ? "−" : "+"} ${q}`;
+}
+
 export default lesson((s) => {
   const a = s.slider({ label: "a =", at: { x: -7.6, y: -4.3 }, width: 2.8, min: -3, max: 3, value: 3, step: 1 });
   const b = s.slider({ label: "b =", at: { x: -3.8, y: -4.3 }, width: 2.8, min: -12, max: 12, value: 5, step: 1 });
   const c = s.slider({ label: "c =", at: { x: 0, y: -4.3 }, width: 2.8, min: -3, max: 3, value: 1, step: 1 });
   const d = s.slider({ label: "d =", at: { x: 3.8, y: -4.3 }, width: 2.8, min: -12, max: 12, value: 11, step: 1 });
-  s.button("Make the slopes equal", () => (c.value = a.value));
 
   /** The equation after each move: as given, minus b, minus cx, divided by a − c. */
   const stages = (): Stage[] => {
@@ -52,122 +57,82 @@ export default lesson((s) => {
     const s0: Stage = [{ p: A, q: B }, { p: Cc, q: D }];
     const s1: Stage = [{ p: A, q: 0 }, { p: Cc, q: D - B }];
     const s2: Stage = [{ p: k, q: 0 }, { p: 0, q: D - B }];
-    const s3: Stage = k === 0 ? s2 : [{ p: 1, q: 0 }, { p: 0, q: (D - B) / k }];
-    return [s0, s1, s2, s3];
+    if (k === 0) return [s0, s1, s2];
+    return [s0, s1, s2, [{ p: 1, q: 0 }, { p: 0, q: (D - B) / k }]];
   };
+  /** The solution, or null when the slopes match. */
+  const answer = (): number | null => (a.value === c.value ? null : (d.value - b.value) / (a.value - c.value));
 
   return {
-    steps: [
-      {
-        title: "Each side is a line",
-        text: "Set the sliders to make an equation $ax + b = cx + d$. Each side gives a value for every $x$, and its graph is a line. A solution is an $x$ where the two sides are equal: where the lines cross.",
-      },
-      {
-        title: "Take the same from both sides",
-        text: "Subtract $b$ from both sides. Both lines drop by the same amount, so wherever they were equal they still are: the crossing slides down but stays above the same $x$.",
-      },
-      {
-        title: "Gather the x terms",
-        text: "Now subtract $cx$ from both sides. Both lines tilt by the same amount at every $x$, so the crossing again keeps its $x$. The right side is now a constant, a flat line.",
-      },
-      {
-        title: "Divide by the coefficient",
-        text: "Divide both sides by $a - c$. Both lines stretch toward the axis by the same factor, and the equation reads $x = \\frac{d - b}{a - c}$: the crossing's $x$ is written out for us.",
-      },
-      {
-        title: "Check by substituting",
-        text: "Put the answer back into the original equation. If both sides come out the same, the answer is right; a slip anywhere in the moves shows up here.",
-      },
-      {
-        title: "When the slopes match",
-        text: "Press “Make the slopes equal”. With $a = c$ the lines are parallel. Gathering the $x$ terms leaves $0 = d - b$: false, so no $x$ works, unless $d = b$, when the lines coincide and every $x$ works.",
-      },
-    ],
-
-    draw(g, f) {
-      const all = stages();
-      let [left, right] = all[0];
-      for (let k = 1; k < all.length; k++) {
-        const t = f.at(k);
-        if (t > 0) {
-          left = mixSide(all[k - 1][0], all[k][0], t);
-          right = mixSide(all[k - 1][1], all[k][1], t);
-        }
-      }
-      const line = (side: Side, color: string): void =>
-        g.line(onStage(GRAPH, { x: 0, y: side.q }), onStage(GRAPH, { x: 1, y: side.p + side.q }), { color });
-
-      axes(g, GRAPH, { xName: "x" });
-      line(right, RIGHT);
-      line(left, LEFT);
-
-      const k = a.value - c.value;
-      if (k !== 0) {
-        const x = (d.value - b.value) / k;
-        const meet = onStage(GRAPH, { x, y: left.p * x + left.q });
-        const foot = onStage(GRAPH, { x, y: 0 });
-        g.segment(meet, foot, { color: ANSWER, width: 2, dash: [5, 5] });
-        g.point(meet, { color: ANSWER, r: 7 });
-        g.point(foot, { color: ANSWER, r: 5 });
-        g.label(foot, `x = ${fmt(x, 2).replace("-", "−")}`, { color: ANSWER, size: 15, bold: true, dy: meet.y >= foot.y ? -22 : 22 });
-      }
-
-      const sideText = (side: Side): string => {
-        const p = fmt(side.p, 2);
-        const q = fmt(Math.abs(side.q), 2);
-        const px = p === "0" ? "" : p === "1" ? "x" : p === "-1" ? "−x" : `${p.replace("-", "−")}x`;
-        if (!px) return fmt(side.q, 2).replace("-", "−");
-        return q === "0" ? px : `${px} ${side.q < 0 ? "−" : "+"} ${q}`;
-      };
-      g.label({ x: -7.7, y: 4.5 }, `left side: ${sideText(left)}`, { color: LEFT, size: 17, bold: true, align: "left" });
-      g.label({ x: -7.7, y: 3.9 }, `right side: ${sideText(right)}`, { color: RIGHT, size: 17, bold: true, align: "left" });
+    idea: {
+      title: "Both sides as lines",
+      text: "Each side of $ax + b = cx + d$ is a line, and a solution is an $x$ where the two sides are equal: where the lines cross. Taking $b$ from both sides, then $cx$, then dividing both by $a - c$ moves both lines alike, so the crossing slides up or down but keeps its $x$. The faint pairs are the equation after each of those moves, and all their crossings stand on the one gold line above $x = \\frac{d - b}{a - c}$.",
     },
 
-    readout(f) {
+    draw(g) {
+      const all = stages();
+      const line = (side: Side, color: string, faint: boolean): void =>
+        g.line(onStage(GRAPH, { x: 0, y: side.q }), onStage(GRAPH, { x: 1, y: side.p + side.q }), {
+          color,
+          width: faint ? 2 : 3,
+          dash: faint ? [6, 6] : undefined,
+          alpha: faint ? 0.45 : 1,
+        });
+
+      axes(g, GRAPH, { xName: "x" });
+      for (const [left, right] of all.slice(1)) {
+        line(right, RIGHT, true);
+        line(left, LEFT, true);
+      }
+      line(all[0][1], RIGHT, false);
+      line(all[0][0], LEFT, false);
+
+      const x = answer();
+      if (x !== null) {
+        const meets = all.map(([left]) => onStage(GRAPH, { x, y: left.p * x + left.q }));
+        const foot = onStage(GRAPH, { x, y: 0 });
+        const ys = [...meets, foot].map((p) => p.y);
+        g.segment({ x: foot.x, y: Math.min(...ys) }, { x: foot.x, y: Math.max(...ys) }, { color: ANSWER, width: 2, dash: [5, 5] });
+        meets.forEach((p, i) => g.point(p, { color: ANSWER, r: i === 0 ? 7 : 5 }));
+        g.point(foot, { color: ANSWER, r: 5, term: "answer" });
+        g.label(foot, `x = ${fmt(x, 2).replace("-", "−")}`, { color: ANSWER, size: 15, bold: true, dy: meets[0].y >= foot.y ? -22 : 22, term: "answer" });
+      }
+
+      g.label({ x: -7.7, y: 4.5 }, `left side: ${sideText(all[0][0])}`, { color: LEFT, size: 17, bold: true, align: "left" });
+      g.label({ x: -7.7, y: 3.9 }, `right side: ${sideText(all[0][1])}`, { color: RIGHT, size: 17, bold: true, align: "left" });
+    },
+
+    readout() {
       const [A, B, Cc, D] = [a.value, b.value, c.value, d.value];
       const k = A - Cc;
-      const given: Readout = { label: "The equation", tex: `${texLinear(A, B)} = ${texLinear(Cc, D)}` };
-      const takeB: Readout = {
-        label: "Subtract b from both sides",
-        tex: `${texLinear(A, B)}${minus(B)} = ${texLinear(Cc, D)}${minus(B)} \\;\\Rightarrow\\; ${texLinear(A, 0)} = ${texLinear(Cc, D - B)}`,
-      };
-      const takeCx: Readout = {
-        label: "Subtract cx from both sides",
-        tex: `${texLinear(A, 0)}${minus(Cc, "x")} = ${texLinear(Cc, D - B)}${minus(Cc, "x")} \\;\\Rightarrow\\; ${texLinear(k, 0)} = ${fmt(D - B)}`,
-      };
-      const verdict: Readout =
-        k !== 0
-          ? {
-              label: "Divide both sides by a − c",
-              tex: `\\frac{${texLinear(k, 0)}}{${fmt(k)}} = \\frac{${fmt(D - B)}}{${fmt(k)}} \\;\\Rightarrow\\; x = ${texRatio(D - B, k)}`,
-              tone: "good",
-            }
-          : D === B
-            ? { label: "Parallel and the same line", tex: "0 = 0:\\ \\text{every } x \\text{ works}", tone: "good" }
-            : { label: "Parallel lines", tex: `0 = ${fmt(D - B)}:\\ \\text{no } x \\text{ works}`, tone: "warn" };
-
-      if (f.step === 0) return [given];
-      if (f.step === 1) return [given, takeB];
-      if (f.step === 2) return [given, takeB, takeCx];
-      if (f.step === 3 || k === 0) return [given, takeCx, verdict];
-
-      const x = (D - B) / k;
-      const show = texRatio(D - B, k);
-      const value = (p: number, q: number): string => fmt(p * x + q, 2);
-      return [
-        given,
-        verdict,
+      const rows: Readout[] = [
+        { label: "The equation", tex: `${texLinear(A, B)} = ${texLinear(Cc, D)}` },
         {
-          label: "Left side at the answer",
-          tex: `${fmt(A)}\\left(${show}\\right) ${B < 0 ? "-" : "+"} ${fmt(Math.abs(B))} = ${value(A, B)}`,
-          tone: "good",
+          label: "Subtract b from both sides",
+          tex: `${texLinear(A, B)}${minus(B)} = ${texLinear(Cc, D)}${minus(B)} \;\\Rightarrow\; ${texLinear(A, 0)} = ${texLinear(Cc, D - B)}`,
         },
         {
-          label: "Right side at the answer",
-          tex: `${fmt(Cc)}\\left(${show}\\right) ${D < 0 ? "-" : "+"} ${fmt(Math.abs(D))} = ${value(Cc, D)}`,
-          tone: "good",
+          label: "Subtract cx from both sides",
+          tex: `${texLinear(A, 0)}${minus(Cc, "x")} = ${texLinear(Cc, D - B)}${minus(Cc, "x")} \;\\Rightarrow\; ${texLinear(k, 0)} = ${fmt(D - B)}`,
         },
       ];
+      const x = answer();
+      if (x !== null) {
+        rows.push({
+          label: "Both sides at the answer",
+          tex: `${fmt(A * x + B, 2)} = ${fmt(Cc * x + D, 2)}`,
+          tone: "good",
+        });
+      }
+      return rows;
+    },
+
+    key() {
+      const x = answer();
+      if (x !== null) return { label: "Where the lines cross", tex: `x = \\frac{d - b}{a - c} = ${term("answer", fmt(x, 2))}`, tone: "good" };
+      return d.value === b.value
+        ? { label: "The same line", tex: "0 = 0:\\ \\text{every } x \\text{ works}", tone: "good" }
+        : { label: "Parallel lines", tex: `0 = ${fmt(d.value - b.value)}:\\ \\text{no } x \\text{ works}`, tone: "warn" };
     },
 
     likes: [

@@ -60,10 +60,23 @@ export const areas: Lesson[] = [
     lab: true,
   },
   {
+    slug: "diagonal-halves-area",
+    part: "Base and Altitude · Four",
+    name: "A Diagonal Through a Midpoint",
+    desc: "Bend a quadrilateral whose diagonal passes through the other's midpoint; the two halves keep equal area.",
+    accent: "#2dd4bf",
+    icon: `<polygon points="4,17 18,5 28,15 12,27" fill="none" stroke="currentColor"
+      stroke-width="2.2" stroke-linejoin="round" />
+      <line x1="4" y1="17" x2="28" y2="15" stroke="currentColor" stroke-width="2" />
+      <line x1="18" y1="5" x2="12" y2="27" stroke="currentColor" stroke-width="1.5" stroke-dasharray="3 3" />
+      <circle cx="15" cy="16" r="2" fill="currentColor" />`,
+    lab: true,
+  },
+  {
     slug: "octagon-from-square",
     part: "Cut and Paste · One",
     name: "Octagon From a Square",
-    desc: "Drag a ring's radii, then size an octagon and find it as a square with its corners cut off.",
+    desc: "Size a regular octagon and see it as a square with its four corners cut off.",
     accent: "#fb923c",
     icon: `<rect x="5" y="5" width="22" height="22" fill="none" stroke="currentColor"
       stroke-width="1.5" stroke-dasharray="3 3" />
@@ -72,8 +85,21 @@ export const areas: Lesson[] = [
     lab: true,
   },
   {
-    slug: "lune",
+    slug: "ring-area",
     part: "Cut and Paste · Two",
+    name: "The Area of a Ring",
+    desc: "Drag a ring's two radii and take the small disc away from the big one.",
+    accent: "#facc15",
+    icon: `<circle cx="16" cy="16" r="12" fill="currentColor" fill-opacity="0.3" stroke="currentColor"
+      stroke-width="2.2" />
+      <circle cx="16" cy="16" r="6" fill="none" stroke="currentColor" stroke-width="2"
+        stroke-dasharray="3 3" />
+      <path d="M 16 16 L 24.5 7.5" stroke="currentColor" stroke-width="1.8" />`,
+    lab: true,
+  },
+  {
+    slug: "lune",
+    part: "Cut and Paste · Three",
     name: "The Crescent and the Triangle",
     desc: "Resize a crescent built on a right triangle and find its area has no π in it.",
     accent: "#22d3ee",
@@ -85,7 +111,7 @@ export const areas: Lesson[] = [
   },
   {
     slug: "clover-leaves",
-    part: "Cut and Paste · Three",
+    part: "Cut and Paste · Four",
     name: "Four Leaves in a Square",
     desc: "Lay four semicircles over a square and count the layers to measure the leaves.",
     accent: "#a3e635",
@@ -96,7 +122,7 @@ export const areas: Lesson[] = [
   },
   {
     slug: "circle-leaves",
-    part: "Cut and Paste · Four",
+    part: "Cut and Paste · Five",
     name: "Leaves Between Circles",
     desc: "Grow four overlapping circles and split their leaves into sectors and equilateral triangles.",
     accent: "#ff8787",

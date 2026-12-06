@@ -1,11 +1,11 @@
-// The angles of a triangle sum to 180°. One picture holds the proof from the
-// start: the line through C parallel to AB, with the two base angles copied up
+// The angles of a triangle sum to 180°. The finished figure holds the proof:
+// the line through C parallel to AB, with the two base angles copied up
 // beside the third, where the three of them visibly fill a straight line. Two
 // hands framing a triangle squish it; without them, the corners are dragged.
 
 import { C } from "../draw.ts";
 import { add, angleAt, fmt, inBox, normalize, scale, sub, toDeg, type Constraint } from "../geo.ts";
-import { lesson } from "../scene.ts";
+import { lesson, term } from "../scene.ts";
 import { triangleOf } from "../kit/two-hands.ts";
 import fireLookoutImage from "../../images/fire-lookout.svg";
 import halfMoonRightAngleImage from "../../images/half-moon-right-angle.svg";
@@ -14,6 +14,16 @@ import roofRidgeAngleImage from "../../images/roof-ridge-angle.svg";
 const ALPHA = C.gold;
 const BETA = C.blue;
 const GAMMA = C.pink;
+
+/** A degree value in a formula, linked to the figure's mark for `id`. */
+const deg = (id: string, value: number): string => term(id, `${fmt(value)}^\\circ`);
+
+/** The angle names as formula terms, linked to their marks on the figure. */
+const T = {
+  alpha: term("alpha", "\\alpha"),
+  beta: term("beta", "\\beta"),
+  gamma: term("gamma", "\\gamma"),
+};
 
 export default lesson((s) => {
   // Dragged, A and B stay below C, so the triangle never flips or flattens.
@@ -28,25 +38,17 @@ export default lesson((s) => {
   const B = s.point(4, -2.6, { label: "B", constrain: within(inBox(-7.5, 7.5, -4.6, 0)) });
   const P = s.point(1.2, 2.4, { label: "C", constrain: within(inBox(-6.5, 6.5, 1.2, 4.2)) });
 
+  const angles = () => ({
+    alpha: toDeg(angleAt(B, A, P)),
+    beta: toDeg(angleAt(A, B, P)),
+    gamma: toDeg(angleAt(A, P, B)),
+  });
+
   return {
-    steps: [
-      {
-        title: "Three angles, one sum",
-        text: "Hold both hands up to the camera in a triangle, index fingertips touching above and thumbs below, and squish it: tall, flat, leaning. No camera? Drag the corners instead. Each angle changes, but keep an eye on $\\alpha + \\beta + \\gamma$ in the panel.",
-      },
-      {
-        title: "A parallel through the top",
-        text: "The dashed line through $C$ runs parallel to $AB$. It changes nothing about the triangle; it is only a line to compare against.",
-      },
-      {
-        title: "The base angles, copied up",
-        text: "$AC$ crosses the two parallel lines, so the alternate interior angles are equal: $\\alpha$ appears again at $C$. The same argument along $BC$ copies $\\beta$ up.",
-      },
-      {
-        title: "A straight line",
-        text: "At $C$ the three angles sit side by side along the parallel and fill it exactly, so $\\alpha + \\gamma + \\beta = 180^\\circ$, however the triangle is squished.",
-      },
-    ],
+    idea: {
+      title: "The angles of a triangle",
+      text: "The three angles of any triangle add up to a straight angle: $\\alpha + \\beta + \\gamma = 180^\\circ$. The dashed line through $C$ runs parallel to $AB$, and each side from $C$ crosses the two parallels, so its alternate interior angles are equal: $\\alpha$ and $\\beta$ appear again at $C$. There they sit side by side with $\\gamma$ and fill the straight line exactly, however the triangle is squished between two hands or by its dragged corners.",
+    },
 
     likes: [
       {
@@ -109,28 +111,21 @@ export default lesson((s) => {
       g.line(E, D, { color: g.accent, width: 2, dash: [8, 6] });
       g.chevrons(E, P, 1, { color: g.accent });
       g.chevrons(A, B, 1, { color: g.accent });
-      g.angle(A, P, E, { color: ALPHA, fill: true, label: "α", r: 34 });
-      g.angle(D, P, B, { color: BETA, fill: true, label: "β", r: 34 });
+      g.angle(A, P, E, { color: ALPHA, fill: true, label: "α", r: 34, term: "alpha" });
+      g.angle(D, P, B, { color: BETA, fill: true, label: "β", r: 34, term: "beta" });
 
-      g.angle(B, A, P, { color: ALPHA, fill: true, label: "α", r: 34 });
-      g.angle(P, B, A, { color: BETA, fill: true, label: "β", r: 34 });
-      g.angle(A, P, B, { color: GAMMA, fill: true, label: "γ", r: 34 });
+      g.angle(B, A, P, { color: ALPHA, fill: true, label: "α", r: 34, term: "alpha" });
+      g.angle(P, B, A, { color: BETA, fill: true, label: "β", r: 34, term: "beta" });
+      g.angle(A, P, B, { color: GAMMA, fill: true, label: "γ", r: 34, term: "gamma" });
     },
 
-    readout() {
-      const alpha = toDeg(angleAt(B, A, P));
-      const beta = toDeg(angleAt(A, B, P));
-      const gamma = toDeg(angleAt(A, P, B));
-      return [
-        { label: "Angle at A", tex: `\\alpha = ${fmt(alpha)}^\\circ` },
-        { label: "Angle at B", tex: `\\beta = ${fmt(beta)}^\\circ` },
-        { label: "Angle at C", tex: `\\gamma = ${fmt(gamma)}^\\circ` },
-        {
-          label: "Sum",
-          tex: `\\alpha + \\beta + \\gamma = ${fmt(alpha + beta + gamma)}^\\circ`,
-          tone: "good",
-        },
-      ];
+    key() {
+      const { alpha, beta, gamma } = angles();
+      return {
+        label: "Angle sum",
+        tex: `${T.alpha} + ${T.beta} + ${T.gamma} = ${deg("alpha", alpha)} + ${deg("beta", beta)} + ${deg("gamma", gamma)} = ${fmt(alpha + beta + gamma)}^\\circ`,
+        tone: "good",
+      };
     },
   };
 });

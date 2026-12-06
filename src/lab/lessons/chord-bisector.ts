@@ -1,7 +1,8 @@
 // A line from the centre of a circle is perpendicular to a chord exactly when
 // it bisects the chord: either fact makes the two triangles it forms with the
-// radii congruent. The same idea, with SSS, shows that equal chords cut off
-// equal arcs.
+// radii congruent. The finished figure shades those two triangles, with the
+// right angle and the equal halves marked. (Equal chords cutting off equal
+// arcs, the same idea with SSS, is the equal-chords lesson.)
 
 import { C, tint } from "../draw.ts";
 import {
@@ -12,7 +13,6 @@ import { agree, holds } from "../kit/triangles-centres.ts";
 import { lesson } from "../scene.ts";
 import discCentreImage from "../../images/disc-centre.svg";
 import doorArchImage from "../../images/door-arch.svg";
-import flangeBoltHolesImage from "../../images/flange-bolt-holes.svg";
 
 const O: Vec = { x: 0, y: 0.2 };
 const R = 3.8;
@@ -23,7 +23,6 @@ const MAX_ARC = toRad(150);
 
 const RADII = C.blue;
 const HALVES = C.gold;
-const SECOND = C.pink;
 
 /** On the circle, with the central angle to `other` kept in range. */
 const apartFrom = (other: () => Vec): Constraint => (p) => {
@@ -39,39 +38,16 @@ export default lesson((s) => {
   const B = s.point(O.x + 3.2, O.y - 2, { label: "B", constrain: onCircle(O, R) });
   A.constrain = apartFrom(() => B);
   B.constrain = apartFrom(() => A);
-  const V = s.point(O.x + 1, O.y + 3.6, { label: "C", color: SECOND, constrain: onCircle(O, R) });
-
-  /** The far end of the chord from C that spans the same central angle as AB. */
-  const secondEnd = (): Vec => polar(O, R, angleOf(sub(V, O)) + angleAt(A, O, B));
-
   return {
-    steps: [
-      {
-        title: "A chord and the centre",
-        text: "Drag $A$ and $B$ around the circle. $M$ is the midpoint of the chord, and the radius drawn through $M$ always meets the chord at a right angle.",
-      },
-      {
-        title: "Bisecting forces perpendicular",
-        text: "Suppose the radius passes through the midpoint: $AM = MB$. With radii $OA = OB$ and the shared side $OM$, triangles $OMA$ and $OMB$ are congruent by SSS. Their angles at $M$ are equal and add to $180^\\circ$, so each is $90^\\circ$.",
-      },
-      {
-        title: "Perpendicular forces bisecting",
-        text: "Suppose instead the radius meets the chord at a right angle. Right triangles $OMA$ and $OMB$ have equal hypotenuses $OA = OB$ and share the leg $OM$. By HL they are congruent, so $AM = MB$.",
-      },
-      {
-        title: "Equal chords, equal arcs",
-        text: "Drag $C$: chord $CD$ is kept as long as $AB$. Triangles $OAB$ and $OCD$ have three pairs of equal sides, so their angles at $O$ are equal, and equal central angles cut off equal arcs.",
-      },
-    ],
+    idea: {
+      title: "The radius through a chord's midpoint",
+      text: "The radius through the midpoint $M$ of a chord $AB$ meets it at a right angle, and the radius at right angles to a chord passes through its midpoint. Either way the two shaded triangles $OMA$ and $OMB$ have equal radii $OA = OB$ and share the side $OM$. If $AM = MB$ they are congruent by SSS, so their equal angles at $M$, adding to $180^\\circ$, are each $90^\\circ$; if the angles at $M$ are right, they are congruent by HL, so $AM = MB$.",
+    },
 
     likes: [
       {
         title: "Finding the middle of a pizza",
         text: "To cut a round pizza fairly you need its centre. Lay a knife across it anywhere, as a chord, and find the middle of that cut: the line through it at a right angle runs straight through the centre. Do it with a second cut, and the two lines cross at the centre.",
-      },
-      {
-        title: "Spacing chairs round a table",
-        text: "Hold a piece of string between neighbouring chairs set round a round table, and keep it the same length each time. Because equal chords cut off equal arcs, the chairs are also equally spaced around the edge. The straight-line gap and the curved gap always match.",
       },
     ],
 
@@ -96,95 +72,40 @@ export default lesson((s) => {
           alt: "A wall with an arched doorway; a peg below the arch, a dashed gold vertical from the peg through the arch's top, the halved span marked with ticks, and the right triangle of peg, half span and string outlined in dashed gold.",
         },
       },
-      {
-        title: "Bolt holes round a circle",
-        text: "Machinists marking holes evenly round a flange often set a pair of dividers to the right chord length and step it round the circle. Equal chords cut equal arcs, so the holes come out evenly spaced. For six holes the chord is exactly the radius, which is also how you draw a hexagon with a pair of compasses.",
-        tags: ["machines", "trade-tricks"],
-        image: {
-          src: flangeBoltHolesImage,
-          caption: "Bolt holes round a flange: dividers stepped round at one chord length cut equal arcs, and for six holes that chord equals the radius.",
-          alt: "A steel flange with a centre bore and six evenly spaced bolt holes joined by a dashed gold hexagon; a pair of dividers spans two neighbouring holes, and the triangle from the centre to those two holes is shaded gold.",
-        },
-      },
     ],
 
-    draw(g, f) {
+    draw(g) {
       const M = mid(A, B);
       const N = polar(O, R, angleOf(sub(M, O)));
-      const central = angleAt(A, O, B);
-      const chords = f.step >= 3;
-      V.hidden = !chords;
-      V.enabled = chords;
 
       g.circle(O, R, { color: C.dim, width: 2 });
-
-      if (f.at(1) > 0 && !chords) {
-        g.polygon([O, M, A], { fill: tint(C.blue, 0.22), stroke: null, alpha: f.at(1) });
-        g.polygon([O, M, B], { fill: tint(C.violet, 0.22), stroke: null, alpha: f.at(1) });
-      }
-      if (chords) {
-        const three = f.at(3);
-        const D = secondEnd();
-        const fromC = angleOf(sub(V, O));
-        // The minor arc AB runs counter-clockwise from whichever end comes first.
-        const fromA = angleOf(sub(A, O));
-        const start = wrapAngle(angleOf(sub(B, O)) - fromA) < Math.PI ? fromA : fromA - central;
-        g.polygon([O, A, B], { fill: tint(g.accent, 0.16), stroke: null, alpha: three });
-        g.polygon([O, V, D], { fill: tint(SECOND, 0.16), stroke: null, alpha: three });
-        g.arc(O, R, start, start + central, { color: g.accent, width: 6, alpha: three });
-        g.arc(O, R, fromC, fromC + central, { color: SECOND, width: 6, alpha: three });
-        g.segment(V, D, { color: SECOND, alpha: three });
-        g.ticks(V, D, 3, { color: SECOND, alpha: three });
-        g.ticks(A, B, 3, { color: g.accent, alpha: three });
-        for (const end of [V, D]) g.segment(O, end, { color: RADII, width: 2.5, alpha: three });
-        g.angle(A, O, B, { color: g.accent, fill: true, r: 30, alpha: three });
-        g.angle(V, O, D, { color: SECOND, fill: true, r: 30, alpha: three });
-        g.point(D, { color: SECOND, alpha: three });
-        g.label(D, "D", { color: SECOND, bold: true, dx: 16 * Math.cos(fromC + central), dy: 16 * Math.sin(fromC + central), alpha: three });
-      } else {
-        g.segment(O, N, { color: HALVES, width: 2.5 });
-        g.angle(O, M, A, { color: HALVES, r: 15, width: 2, fill: f.step === 2 });
-        g.ticks(A, M, 1, { color: HALVES });
-        g.ticks(M, B, 1, { color: HALVES });
-        g.point(M, { color: HALVES });
-        g.label(M, "M", { color: HALVES, bold: true, dx: 14, dy: -14 });
-      }
+      g.polygon([O, M, A], { fill: tint(C.blue, 0.22), stroke: null });
+      g.polygon([O, M, B], { fill: tint(C.violet, 0.22), stroke: null });
+      g.segment(O, N, { color: HALVES, width: 2.5 });
+      g.angle(O, M, A, { color: HALVES, r: 15, width: 2 });
+      g.ticks(A, M, 1, { color: HALVES });
+      g.ticks(M, B, 1, { color: HALVES });
 
       g.segment(A, B, { color: g.accent, width: 4 });
-      if (f.at(1) > 0) {
-        for (const end of [A, B]) {
-          g.segment(O, end, { color: RADII, width: 2.5, alpha: f.at(1) });
-          g.ticks(O, end, 2, { color: RADII, alpha: f.at(1) });
-        }
+      for (const end of [A, B]) {
+        g.segment(O, end, { color: RADII, width: 2.5 });
+        g.ticks(O, end, 2, { color: RADII });
       }
+      g.point(M, { color: HALVES });
+      g.label(M, "M", { color: HALVES, bold: true, dx: 14, dy: -14 });
       g.point(O);
       g.label(O, "O", { bold: true, dy: 18 });
     },
 
-    readout(f) {
+    readout() {
       const M = mid(A, B);
       const AM = dist(A, M);
       const MB = dist(M, B);
       const atM = toDeg(angleAt(O, M, A));
-      const rows = [
+      return [
         { label: "Halves of the chord", tex: `AM = ${fmt(AM, 2)},\\quad MB = ${fmt(MB, 2)}`, tone: holds(agree(AM, MB)) },
         { label: "Radius meets chord", tex: `\\angle OMA = ${fmt(atM)}^\\circ`, tone: holds(agree(atM, 90)) },
         { label: "Radii", tex: `OA = ${fmt(dist(O, A), 2)},\\quad OB = ${fmt(dist(O, B), 2)}`, tone: holds(agree(dist(O, A), dist(O, B))) },
-      ];
-      if (f.step < 3) return rows;
-      const D = secondEnd();
-      const AB = dist(A, B);
-      const CD = dist(V, D);
-      const arcAB = toDeg(angleAt(A, O, B));
-      const arcCD = toDeg(angleAt(V, O, D));
-      return [
-        rows[2],
-        { label: "Chords", tex: `AB = ${fmt(AB, 2)},\\quad CD = ${fmt(CD, 2)}`, tone: holds(agree(AB, CD)) },
-        {
-          label: "Arcs",
-          tex: `\\widehat{AB} = ${fmt(arcAB)}^\\circ,\\quad \\widehat{CD} = ${fmt(arcCD)}^\\circ`,
-          tone: holds(agree(arcAB, arcCD)),
-        },
       ];
     },
   };

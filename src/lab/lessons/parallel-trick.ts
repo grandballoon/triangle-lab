@@ -2,12 +2,13 @@
 // divides CB as 1 : n; the cevians AD and CE cross at F. Drawing DG parallel
 // to AB makes triangle CDG a small copy of CBE, and then AEF and DGF similar
 // (congruent for 1 : 3 and 1 : 2), which gives AF/FD and EF/FC whatever the
-// shape of the triangle.
+// shape of the triangle. The finished figure shows the parallel and both
+// shaded pairs at once.
 
 import { C, tint } from "../draw.ts";
 import { centroid, dist, fmt, inBox, lerp, lineLine, vec } from "../geo.ts";
 import { labelAway, ratio } from "../kit/triangles-measure.ts";
-import { lesson, type Readout } from "../scene.ts";
+import { lesson, term } from "../scene.ts";
 import boardStripsImage from "../../images/board-strips.svg";
 import monochordRatiosImage from "../../images/monochord-ratios.svg";
 import triangleSignBalanceImage from "../../images/triangle-sign-balance.svg";
@@ -40,32 +41,10 @@ export default lesson((s) => {
   };
 
   return {
-    steps: [
-      {
-        title: "Two cuts, one crossing",
-        text: "$E$ cuts $AB$ with $AE : EB = 1 : 3$, and $D$ cuts $CB$ with $CD : DB = 1 : 2$. Drag the corners: the triangle changes shape, yet $F$ keeps dividing $AD$ and $CE$ in the same ratios. Why?",
-      },
-      {
-        title: "Draw one parallel",
-        text: "Ratios want similar triangles, and none are in sight — so make some. Through $D$ draw $DG$ parallel to $AB$, stopping on $CE$ at $G$.",
-      },
-      {
-        title: "A small copy",
-        text: "Since $DG \\parallel BE$, triangle $CDG$ has the same angles as triangle $CBE$. They are similar with ratio $\\frac{CD}{CB} = \\frac13$, so $DG = \\frac13 EB$ and $CG = \\frac13 CE$.",
-      },
-      {
-        title: "A congruent pair",
-        text: "$EB = 3\\,AE$, so $DG = AE$. The parallels also make alternate angles equal: at $A$ and $D$, and at $E$ and $G$. So triangles $AEF$ and $DGF$ are congruent (ASA), giving $AF = FD$ and $EF = FG$.",
-      },
-      {
-        title: "Count along CE",
-        text: "$G$ leaves $EG = \\frac23 CE$, and $F$ cuts that in half. So $EF = FG = GC$, and the answers are $\\dfrac{EF}{FC} = \\dfrac12$ and $\\dfrac{AF}{FD} = 1$.",
-      },
-      {
-        title: "Change the givens",
-        text: "Set the sliders to $1 : m$ and $1 : n$. Now $DG = \\frac{m}{n+1}AE$, so the pair is similar rather than congruent, and the same counting gives $\\dfrac{AF}{FD} = \\dfrac{n+1}{m}$ and $\\dfrac{EF}{FC} = \\dfrac{n}{m+1}$.",
-      },
-    ],
+    idea: {
+      title: "The parallel line trick",
+      text: "$E$ cuts $AB$ with $AE : EB = 1 : m$ and $D$ cuts $CB$ with $CD : DB = 1 : n$, and the cevians $AD$ and $CE$ cross at $F$. One added line, $DG$ parallel to $AB$, makes similar triangles where none were in sight: the pink triangle $CDG$ is a copy of $CBE$ scaled by $\\frac{1}{n+1}$, so $DG = \\frac{m}{n+1}AE$, and the parallels make the shaded triangles $AEF$ and $DGF$ similar. Reading off their sides gives $\\dfrac{AF}{FD} = \\dfrac{n+1}{m}$ and $\\dfrac{EF}{FC} = \\dfrac{n}{m+1}$, whatever the shape of the triangle; for $1 : 3$ and $1 : 2$ the pair is congruent and $EF = FG = GC$.",
+    },
 
     likes: [
       {
@@ -110,19 +89,15 @@ export default lesson((s) => {
       },
     ],
 
-    draw(g, f) {
+    draw(g) {
       const { m, n, E, D, F, G } = figure();
       const centre = centroid([A, B, P]);
       const twins = Math.abs(dist(A, E) - dist(D, G)) < EQUAL;
 
-      if (f.at(2) > 0) {
-        g.polygon([P, B, E], { fill: tint(COPY, 0.07), stroke: null, alpha: f.at(2) });
-        g.polygon([P, D, G], { fill: tint(COPY, 0.3), stroke: null, alpha: f.at(2) * (1 - 0.6 * f.at(3)) });
-      }
-      if (f.at(3) > 0) {
-        g.polygon([A, E, F], { fill: tint(GIVEN, 0.28), stroke: null, alpha: f.at(3) });
-        g.polygon([D, G, F], { fill: tint(TWIN, 0.3), stroke: null, alpha: f.at(3) });
-      }
+      g.polygon([P, B, E], { fill: tint(COPY, 0.07), stroke: null });
+      g.polygon([P, D, G], { fill: tint(COPY, 0.2), stroke: null });
+      g.polygon([A, E, F], { fill: tint(GIVEN, 0.28), stroke: null });
+      g.polygon([D, G, F], { fill: tint(TWIN, 0.3), stroke: null });
 
       g.polygon([A, B, P], { color: C.ink });
       g.segment(A, D, { color: C.dim, width: 2.5 });
@@ -133,80 +108,66 @@ export default lesson((s) => {
       labelAway(g, lerp(P, D, 0.5), "1", centre, { bold: false, px: 16 });
       labelAway(g, lerp(D, B, 0.5), fmt(n), centre, { bold: false, px: 16 });
 
-      if (f.at(1) > 0) {
-        const alpha = f.at(1);
-        g.segment(D, G, { color: f.step >= 3 && twins ? GIVEN : PARALLEL, width: 4, alpha });
-        g.chevrons(D, G, 1, { color: PARALLEL, alpha });
-        g.chevrons(B, E, 1, { color: PARALLEL, alpha });
-        g.point(G, { color: PARALLEL, alpha });
-        labelAway(g, G, "G", D, { color: PARALLEL, alpha });
+      g.segment(D, G, { color: twins ? GIVEN : PARALLEL, width: 4 });
+      g.chevrons(D, G, 1, { color: PARALLEL });
+      g.chevrons(B, E, 1, { color: PARALLEL });
+      g.point(G, { color: PARALLEL });
+      labelAway(g, G, "G", D, { color: PARALLEL });
+      g.angle(E, A, F, { color: C.cyan, r: 26, width: 2 });
+      g.angle(G, D, F, { color: C.cyan, r: 26, width: 2 });
+      g.angle(A, E, F, { color: C.orange, r: 16, arcs: 2, width: 2 });
+      g.angle(D, G, F, { color: C.orange, r: 16, arcs: 2, width: 2 });
+      if (twins) {
+        g.ticks(A, E, 1);
+        g.ticks(D, G, 1);
       }
-      if (f.at(3) > 0) {
-        const alpha = f.at(3);
-        g.angle(E, A, F, { color: C.cyan, r: 26, width: 2, alpha });
-        g.angle(G, D, F, { color: C.cyan, r: 26, width: 2, alpha });
-        g.angle(A, E, F, { color: C.orange, r: 16, arcs: 2, width: 2, alpha });
-        g.angle(D, G, F, { color: C.orange, r: 16, arcs: 2, width: 2, alpha });
-        if (twins) {
-          g.ticks(A, E, 1, { alpha });
-          g.ticks(D, G, 1, { alpha });
-        }
-      }
-      if (f.at(4) > 0) {
-        const alpha = f.at(4);
-        // Equal pieces of CE share a tick count.
-        const pieces = [[E, F], [F, G], [G, P]] as const;
-        const lengths = pieces.map(([p, q]) => dist(p, q));
-        pieces.forEach(([p, q], i) => {
-          const count = lengths.findIndex((l) => Math.abs(l - lengths[i]) < EQUAL) + 2;
-          g.ticks(p, q, count, { color: C.green, alpha });
-        });
-      }
+      // Equal pieces of CE share a tick count.
+      const pieces = [[E, F], [F, G], [G, P]] as const;
+      const lengths = pieces.map(([p, q]) => dist(p, q));
+      pieces.forEach(([p, q], i) => {
+        const count = lengths.findIndex((l) => Math.abs(l - lengths[i]) < EQUAL) + 2;
+        g.ticks(p, q, count, { color: C.green });
+      });
 
       g.point(E, { color: GIVEN });
       g.point(D);
-      g.point(F, { color: g.accent, r: 5.5 });
+      g.point(F, { color: g.accent, r: 5.5, term: "f" });
       labelAway(g, E, "E", centre, { color: GIVEN });
       labelAway(g, D, "D", centre);
       labelAway(g, F, "F", lerp(E, D, 0.5), { color: g.accent, px: 20 });
     },
 
-    readout(f) {
+    readout() {
       const { m, n, E, D, F, G } = figure();
-      const af = ratio(dist(A, F), dist(F, D));
       const ef = ratio(dist(E, F), dist(F, P));
-      const general = f.step >= 5;
-      const rows: Readout[] = [
+      return [
         { label: "Given", tex: `AE : EB = 1 : ${fmt(m)},\\quad CD : DB = 1 : ${fmt(n)}` },
-      ];
-      if (f.step >= 2) {
-        rows.push({
+        {
           label: "$\\triangle CDG \\sim \\triangle CBE$",
           tex: `\\frac{DG}{EB} = ${fmt(ratio(dist(D, G), dist(E, B)), 3)},\\quad \\frac{CD}{CB} = ${fmt(ratio(dist(P, D), dist(P, B)), 3)}`,
           tone: "good",
-        });
-      }
-      if (f.step >= 3) {
-        rows.push({
+        },
+        {
           label: "$\\triangle AEF \\sim \\triangle DGF$",
           tex: `\\frac{AE}{DG} = ${fmt(ratio(dist(A, E), dist(D, G)), 3)},\\quad \\frac{EF}{FG} = ${fmt(ratio(dist(E, F), dist(F, G)), 3)}`,
-          tone: "good",
-        });
-      }
-      rows.push(
-        {
-          label: "Along $AD$",
-          tex: `\\frac{AF}{FD} = ${fmt(af, 3)}` + (general ? `,\\quad \\frac{n+1}{m} = \\frac{${fmt(n + 1)}}{${fmt(m)}} = ${fmt((n + 1) / m, 3)}` : ""),
           tone: "good",
         },
         {
           label: "Along $CE$",
-          tex: `\\frac{EF}{FC} = ${fmt(ef, 3)}` + (general ? `,\\quad \\frac{n}{m+1} = \\frac{${fmt(n)}}{${fmt(m + 1)}} = ${fmt(n / (m + 1), 3)}` : ""),
+          tex: `\\frac{EF}{FC} = \\frac{n}{m+1} = \\frac{${fmt(n)}}{${fmt(m + 1)}} = ${fmt(ef, 3)}`,
           tone: "good",
         },
-        { label: "Their sum", tex: `\\frac{EF}{FC} + \\frac{AF}{FD} = ${fmt(ef + af, 3)}` },
-      );
-      return rows;
+      ];
+    },
+
+    key() {
+      const { m, n, D, F } = figure();
+      const af = ratio(dist(A, F), dist(F, D));
+      return {
+        label: "Along $AD$",
+        tex: `\\frac{AF}{FD} = \\frac{n+1}{m} = \\frac{${fmt(n + 1)}}{${fmt(m)}} = ${term("f", fmt(af, 3))}`,
+        tone: "good",
+      };
     },
   };
 });

@@ -1,12 +1,13 @@
 // Two chords crossing inside a circle make an angle equal to half the sum of
 // the two arcs it and its vertical angle cut off. Joining one endpoint of each
 // chord makes a small triangle whose two far angles are inscribed angles on
-// those arcs, and the angle between the chords is its exterior angle.
+// those arcs, and the angle between the chords is its exterior angle; the
+// finished figure draws that triangle and both inscribed angles at once.
 
 import { C, tint } from "../draw.ts";
 import { add, angleAt, lineLine, normalize, sub, toRad, vec, wrapAngle } from "../geo.ts";
 import { arcTex, bearing, degTex, nameOutside, ring } from "../kit/circle-angles.ts";
-import { lesson, type Readout } from "../scene.ts";
+import { lesson, term } from "../scene.ts";
 import domeProjectorImage from "../../images/dome-projector.svg";
 import lobbyCameraImage from "../../images/lobby-camera.svg";
 
@@ -35,24 +36,10 @@ export default lesson((s) => {
   };
 
   return {
-    steps: [
-      {
-        title: "Two chords, two arcs",
-        text: "Drag the four points. The chords cross at $E$; the angle there and the angle opposite it cut off the two coloured arcs. Compare $\\angle AEC$ with those arcs.",
-      },
-      {
-        title: "Join A to D",
-        text: "One extra chord, $AD$, makes the small triangle $AED$. Its angles at $A$ and $D$ are both inscribed angles of the circle.",
-      },
-      {
-        title: "Two inscribed angles",
-        text: "An inscribed angle is half its arc. The angle at $D$ stands on arc $AC$, so it is half of it; the angle at $A$ stands on arc $BD$, so it is half of that.",
-      },
-      {
-        title: "An exterior angle",
-        text: "$\\angle AEC$ is an exterior angle of triangle $AED$, so it equals the two far angles together: half of arc $AC$ plus half of arc $BD$.",
-      },
-    ],
+    idea: {
+      title: "Where two chords cross",
+      text: "Two chords crossing at $E$ make an angle equal to half the sum of the two arcs it and its vertical angle cut off: $\\angle AEC = \\tfrac12(\\overset{\\frown}{AC} + \\overset{\\frown}{BD})$. The dashed chord $AD$ shows why. It makes triangle $AED$, whose angle at $D$ is inscribed on the gold arc $AC$ and whose angle at $A$ is inscribed on the blue arc $BD$, so each is half its arc; and $\\angle AEC$ is the triangle's exterior angle, the sum of those two.",
+    },
 
     likes: [
       {
@@ -88,25 +75,21 @@ export default lesson((s) => {
       },
     ],
 
-    draw(g, f) {
+    draw(g) {
       const m = measure();
 
       g.circle(O, R, { color: C.dim, width: 2 });
       g.arc(O, R, m.a, m.a + m.arcAC, { color: NEAR, width: 6 });
       g.arc(O, R, m.b, m.b + m.arcBD, { color: FAR, width: 6 });
 
-      if (f.at(1) > 0) {
-        g.polygon([A, m.E, D], { fill: tint(AUX, 0.14), stroke: null, alpha: f.at(1) });
-        g.segment(A, D, { color: AUX, width: 2.5, dash: [7, 6], alpha: f.at(1) });
-      }
-      if (f.at(2) > 0) {
-        g.angle(ptC, D, A, { color: NEAR, fill: true, r: 44, label: true, alpha: f.at(2) });
-        g.angle(B, A, D, { color: FAR, fill: true, r: 44, label: true, alpha: f.at(2) });
-      }
+      g.polygon([A, m.E, D], { fill: tint(AUX, 0.14), stroke: null });
+      g.segment(A, D, { color: AUX, width: 2.5, dash: [7, 6] });
+      g.angle(ptC, D, A, { color: NEAR, fill: true, r: 44, label: true });
+      g.angle(B, A, D, { color: FAR, fill: true, r: 44, label: true });
 
       g.segment(A, B);
       g.segment(ptC, D);
-      g.angle(A, m.E, ptC, { color: g.accent, fill: true, r: 30, label: true });
+      g.angle(A, m.E, ptC, { color: g.accent, fill: true, r: 30, label: true, term: "crossing" });
       g.angle(B, m.E, D, { color: g.accent, r: 30 });
       g.point(m.E, { color: C.ink });
       // E's name goes in the quarter between EC and EB, which stays empty.
@@ -118,27 +101,23 @@ export default lesson((s) => {
       nameOutside(g, O, D, "D");
     },
 
-    readout(f) {
+    readout() {
       const m = measure();
-      const rows: Readout[] = [
+      return [
         { label: "Arc cut off by the angle", tex: `${arcTex("AC")} = ${degTex(m.arcAC)}` },
         { label: "Arc cut off opposite it", tex: `${arcTex("BD")} = ${degTex(m.arcBD)}` },
+        { label: "Inscribed at D, half of arc AC", tex: `\\angle CDA = ${degTex(angleAt(ptC, D, A))}` },
+        { label: "Inscribed at A, half of arc BD", tex: `\\angle BAD = ${degTex(angleAt(B, A, D))}` },
       ];
-      if (f.step >= 2) {
-        rows.push(
-          { label: "Inscribed at D", tex: `\\angle CDA = ${degTex(angleAt(ptC, D, A))}` },
-          { label: "Inscribed at A", tex: `\\angle BAD = ${degTex(angleAt(B, A, D))}` },
-        );
-      }
-      rows.push(
-        { label: "Angle between the chords", tex: `\\angle AEC = ${degTex(angleAt(A, m.E, ptC))}` },
-        {
-          label: "Half the sum of the arcs",
-          tex: `\\tfrac12(${degTex(m.arcAC)} + ${degTex(m.arcBD)}) = ${degTex((m.arcAC + m.arcBD) / 2)}`,
-          tone: "good",
-        },
-      );
-      return rows;
+    },
+
+    key() {
+      const m = measure();
+      return {
+        label: "Angle between the chords",
+        tex: `\\angle AEC = \\tfrac12(${degTex(m.arcAC)} + ${degTex(m.arcBD)}) = ${term("crossing", degTex(angleAt(A, m.E, ptC)))}`,
+        tone: "good",
+      };
     },
   };
 });

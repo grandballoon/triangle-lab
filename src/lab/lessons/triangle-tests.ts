@@ -1,7 +1,7 @@
 // Every congruence and similarity test on one triangle. The learner shapes
-// triangle ABC on the left; the step column lists the tests, the working ones
-// and the ones that fail, one a step. Scrolling to a test builds, on the
-// right, every triangle that shares with ABC the parts the test names: one
+// triangle ABC on the left and picks a test, working or failing, from a row
+// of chips: each is a finished picture of that one test. The right side
+// shows every triangle that shares with ABC the parts the test names: one
 // copy when the test works, a copy and a different impostor when it fails.
 // What fits is worked out by the pure kit/triangle-tests.ts; this file draws it.
 
@@ -57,13 +57,48 @@ const TITLE: Record<TestKey, string> = {
   "SSA~": "SSA · does not prove similarity",
 };
 
-/** The line under each test's step title: what matching those parts proves. */
+/** The line under each test's idea title: what matching those parts proves. */
 const PROVES: Record<Proof, string> = {
   congruence: "Proves congruence and similarity",
   similarity: "Proves similarity only",
   nothing: "Proves nothing",
 };
 const proves = (key: TestKey): string => PROVES[testOf(key).proves];
+
+/** Each test's idea: what the right side shows for it, said as a finished fact. */
+const TEXT: Record<TestKey, string> = {
+  SSS: "The given parts are all three sides, $a$, $b$ and $c$. On the right, the base $c$ is laid down and compass arcs of radius $b$ and $a$ are swung from its ends. They cross at one point above the base, so only one triangle fits: a copy of yours. SSS proves congruence.",
+  SAS: "The given parts are the sides $b$ and $c$ and the angle $A$ between them. The angle aims a ray out of the corner, and the length $b$ marks one point on it. Nothing is left to choose, so SAS proves congruence.",
+  ASA: "The given parts are the angles $A$ and $B$ and the side $c$ between them. Each angle aims a ray out of one end of the base, and two rays cross once. ASA proves congruence.",
+  AAS: "The given parts are the angles $A$ and $B$ and the side $a$, which is not between them. The three angles add up to $180^\\circ$, so the angle $C$ is known too, faintly marked. Then $a$ lies between two known angles, and this is ASA in disguise.",
+  HL: "HL is for right triangles only: the corner $C$ snaps to $90^\\circ$ as it nears a right angle. The given parts are the hypotenuse $c$ and the leg $a$. The arc of radius $c$ about the end of $a$ meets the perpendicular once, so HL proves congruence.",
+  SSA: "The given parts are an angle, the side beside it and the side opposite it. The arc swung with the opposite side can cross the ray twice, and the red triangle has all three parts too, yet a different shape. The test is set at your smallest angle, where a second triangle appears unless the corner opposite your longest side is right: then the arc only touches the ray, and that one case is HL.",
+  AAA: "The given parts are all three angles and no side. A smaller triangle nested in the corner has the very same angles, so the angles alone cannot say how big a triangle is. AAA does not prove congruence, though it does prove similarity.",
+  "AA~": "Similar triangles may differ in size but not in shape. Given two angles, the third is forced. Every triangle with those angles is a scaled copy of yours, here by $k = 0.6$. AA proves similarity.",
+  "SSS~": "The given parts are three sides in one ratio, $\\tfrac{a'}{a} = \\tfrac{b'}{b} = \\tfrac{c'}{c} = k$. Shrunk by $\\tfrac1k$, the copy is congruent to yours by SSS, so the angles match. SSS in proportion proves similarity.",
+  "SAS~": "The given parts are two sides in one ratio, $\\tfrac{b'}{b} = \\tfrac{c'}{c} = k$, around an equal angle $A$. Shrunk by $\\tfrac1k$, the copy is congruent to yours by SAS, so the triangles are similar.",
+  "SSA~": "Two sides in one ratio and an angle not between them fail for the same reason SSA fails. The red triangle has the same angle and both ratios, but its third side is in another ratio, and its angles differ.",
+};
+
+/** Each test's idea title. */
+const TITLE_OF: Record<TestKey, string> = {
+  SSS: "SSS: three sides",
+  SAS: "SAS: two sides and the angle between",
+  ASA: "ASA: two angles and the side between",
+  AAS: "AAS: two angles and a side not between",
+  HL: "HL: the hypotenuse and a leg",
+  SSA: "SSA does not work",
+  AAA: "AAA does not work",
+  "AA~": "Similarity by AA",
+  "SSS~": "Similarity by SSS",
+  "SAS~": "Similarity by SAS",
+  "SSA~": "SSA does not prove similarity",
+};
+
+/** The chip naming each test: similarity tests carry ∼. */
+const CHIP: Record<TestKey, string> = Object.fromEntries(
+  TESTS.map((t) => [t.key, t.key.replace("~", " ∼")]),
+) as Record<TestKey, string>;
 
 /** A corner's name with primes, as TeX: A, A', A''. */
 const named = (n: Name, primes: number): string => n + "'".repeat(primes);
@@ -137,11 +172,11 @@ function drawLocus(g: Draw, locus: Locus, alpha: number): void {
 function caption(test: Test, ex: Example): { text: string; color: string } {
   switch (ex.status) {
     case "flat":
-      return { text: "Pull the corners of your triangle apart.", color: C.dim };
+      return { text: "Your triangle has flattened to a line.", color: C.dim };
     case "needs-right":
-      return { text: "HL is for right triangles. Drag C until the angle there is 90°; it snaps.", color: C.red };
+      return { text: "HL is for right triangles; the angle at C snaps to 90° near a right angle.", color: C.red };
     case "unique-here":
-      return { text: "Here the arc only touches the ray, so one triangle fits. Reshape yours and a second appears.", color: C.gold };
+      return { text: "Here the arc only touches the ray, so one triangle fits; other shapes allow a second.", color: C.gold };
     case "pinned":
       return test.family === "congruence"
         ? { text: "Only one triangle has these parts: a copy of yours. The test works.", color: C.green }
@@ -154,7 +189,7 @@ function caption(test: Test, ex: Example): { text: string; color: string } {
 }
 
 function readouts(test: Test, ex: Example, yours: Tri): Readout[] {
-  if (ex.status === "flat") return [{ tex: "\\text{Pull the corners apart}", tone: "dim" }];
+  if (ex.status === "flat") return [{ tex: "\\text{The triangle is flat}", tone: "dim" }];
   if (ex.status === "needs-right") {
     const at = measure(yours, { kind: "angle", at: "C" });
     return [{ label: "HL needs a right angle", tex: `\\angle C = ${fmt(at, 1)}^\\circ \\ne 90^\\circ`, tone: "warn" }];
@@ -204,71 +239,15 @@ export default lesson((s) => {
   const V = s.point(-5.2, 2.6, { label: "C", constrain: (p) => BOX(snapRight(A, B, BOX(p))) });
 
   const yours = (): Tri => ({ A: { x: A.x, y: A.y }, B: { x: B.x, y: B.y }, C: { x: V.x, y: V.y } });
-  /** The test on show: none on the opening step, then one a step, in TESTS order. */
-  const testAt = (step: number): Test | null => TESTS[step - 1] ?? null;
+  const chip = s.choice("Test", TESTS.map((t) => CHIP[t.key]));
+  /** The test on show. */
+  const picked = (): TestKey => TESTS.find((t) => CHIP[t.key] === chip.value)!.key;
 
   return {
-    steps: [
-      {
-        title: "One triangle, every test",
-        text: "Drag the corners of your triangle on the left. Each step below is one test for whether two triangles match, first for congruence and then for similarity. Scroll to a test and the right side builds every triangle that shares with yours the parts the test names: one, if the test works, and a second, different one in red if it fails.",
-      },
-      {
-        title: "SSS: three sides",
-        subtitle: proves("SSS"),
-        text: "Give all three sides, $a$, $b$ and $c$. On the right, the base $c$ is laid down and compass arcs of radius $b$ and $a$ are swung from its ends. They cross at one point above the base, so only one triangle fits: a copy of yours. SSS proves congruence.",
-      },
-      {
-        title: "SAS: two sides and the angle between",
-        subtitle: proves("SAS"),
-        text: "Give the sides $b$ and $c$ and the angle $A$ between them. The angle aims a ray out of the corner, and the length $b$ marks one point on it. Nothing is left to choose, so SAS proves congruence.",
-      },
-      {
-        title: "ASA: two angles and the side between",
-        subtitle: proves("ASA"),
-        text: "Give the angles $A$ and $B$ and the side $c$ between them. Each angle aims a ray out of one end of the base, and two rays cross once. ASA proves congruence.",
-      },
-      {
-        title: "AAS: two angles and a side not between",
-        subtitle: proves("AAS"),
-        text: "Give the angles $A$ and $B$ and the side $a$, which is not between them. The three angles add up to $180^\\circ$, so the angle $C$ is known too, faintly marked. Then $a$ lies between two known angles, and this is ASA in disguise.",
-      },
-      {
-        title: "HL: the hypotenuse and a leg",
-        subtitle: proves("HL"),
-        text: "For right triangles only: drag $C$ until the corner there squares off, and it snaps at $90^\\circ$. Give the hypotenuse $c$ and the leg $a$. The arc of radius $c$ about the end of $a$ meets the perpendicular once, so HL proves congruence.",
-      },
-      {
-        title: "SSA does not work",
-        subtitle: proves("SSA"),
-        text: "Give an angle, the side beside it and the side opposite it. The arc swung with the opposite side can cross the ray twice, and the red triangle has all three parts too, yet a different shape. The test is set at your smallest angle, where a second triangle appears unless the corner opposite your longest side is right: then the arc only touches the ray, and that one case is HL.",
-      },
-      {
-        title: "AAA does not work",
-        subtitle: proves("AAA"),
-        text: "Give all three angles and no side. A smaller triangle nested in the corner has the very same angles, so the angles alone cannot say how big a triangle is. AAA does not prove congruence, though it does prove similarity.",
-      },
-      {
-        title: "Similarity by AA",
-        subtitle: proves("AA~"),
-        text: "Similar triangles may differ in size but not in shape. Give two angles; the third is then forced. Every triangle with those angles is a scaled copy of yours, here by $k = 0.6$. AA proves similarity.",
-      },
-      {
-        title: "Similarity by SSS",
-        subtitle: proves("SSS~"),
-        text: "Give three sides in one ratio, $\\tfrac{a'}{a} = \\tfrac{b'}{b} = \\tfrac{c'}{c} = k$. Shrink the copy by $\\tfrac1k$ and SSS makes it congruent to yours, so the angles match. SSS in proportion proves similarity.",
-      },
-      {
-        title: "Similarity by SAS",
-        subtitle: proves("SAS~"),
-        text: "Give two sides in one ratio, $\\tfrac{b'}{b} = \\tfrac{c'}{c} = k$, around an equal angle $A$. Shrink by $\\tfrac1k$ and SAS applies, so the triangles are similar.",
-      },
-      {
-        title: "SSA does not prove similarity",
-        subtitle: proves("SSA~"),
-        text: "Two sides in one ratio and an angle not between them fail for the same reason SSA fails. The red triangle has the same angle and both ratios, but its third side is in another ratio, and its angles differ.",
-      },
-    ],
+    idea: () => {
+      const key = picked();
+      return { title: TITLE_OF[key], subtitle: proves(key), text: TEXT[key] };
+    },
 
     likes: [
       {
@@ -322,20 +301,16 @@ export default lesson((s) => {
       },
     ],
 
-    draw(g, f) {
+    draw(g) {
       const t = yours();
-      const test = testAt(f.step);
-      const ex = test ? example(t, test.key) : null;
-      const alpha = f.at(f.step);
+      const test = testOf(picked());
+      const ex = example(t, test.key);
+      const alpha = 1;
 
       g.segment({ x: 0, y: 4.2 }, { x: 0, y: -4.2 }, { color: C.faint, width: 1 });
       g.label({ x: -4.1, y: 4.55 }, "Your triangle", { color: C.dim, size: 14 });
       g.polygon([t.A, t.B, t.C], { fill: "rgba(255, 255, 255, 0.05)", color: C.ink, width: 2 });
 
-      if (!test || !ex) {
-        g.label({ x: 4.1, y: 0 }, "Scroll to a test", { color: C.dim, size: 16 });
-        return;
-      }
       g.label({ x: 4.1, y: 4.55 }, TITLE[test.key], { color: works(test) ? g.accent : C.red, size: 14, bold: true });
       marks(g, t, ex, { alpha: 1, numbers: true });
       if (ex.status === "needs-right") {
@@ -375,9 +350,8 @@ export default lesson((s) => {
       g.label({ x: 0, y: -4.6 }, line.text, { color: line.color, size: 14 });
     },
 
-    readout(f) {
-      const test = testAt(f.step);
-      if (!test) return [{ tex: "\\text{Scroll to a test}", tone: "dim" }];
+    readout() {
+      const test = testOf(picked());
       return readouts(test, example(yours(), test.key), yours());
     },
   };

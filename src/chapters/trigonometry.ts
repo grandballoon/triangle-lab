@@ -1,7 +1,8 @@
 // Trigonometry: SOH CAH TOA on a right triangle, the exact values of the
-// special angles, then the unit circle, where the ratios become coordinates
-// and unroll into the sine, cosine and tangent waves, and last the sine area
-// formula, which needs the sine of an obtuse angle. The first four are
+// special angles, the Pythagorean identities, then the unit circle, where
+// the ratios unroll into the sine, cosine and tangent waves and become signed
+// coordinates past a right angle, and last the sine area formula, which needs
+// the sine of an obtuse angle. The first four are
 // standalone pages (<slug>.html and src/<slug>.ts); the rest are lab lessons.
 
 import type { Lesson } from "./types.ts";
@@ -68,7 +69,7 @@ export const trigonometry: Lesson[] = [
     slug: "trig-waves",
     part: "Trigonometry · Six",
     name: "From Circle to Waves",
-    desc: "Turn a radius round the unit circle and watch its triangle unroll into the sine, cosine and tangent waves.",
+    desc: "A radius turns round the unit circle, and its triangle unrolls into the sine, cosine and tangent waves.",
     accent: "#818cf8",
     icon: `<circle cx="9" cy="16" r="6.5" fill="none" stroke="currentColor" stroke-width="2" />
       <line x1="9" y1="16" x2="13.6" y2="11.4" stroke="currentColor" stroke-width="2"
@@ -78,10 +79,24 @@ export const trigonometry: Lesson[] = [
     lab: true,
   },
   {
-    slug: "area-sine",
+    slug: "unit-circle",
     part: "Trigonometry · Seven",
+    name: "Past a Right Angle",
+    desc: "Turn a radius anywhere round the circle: its tip is (cos θ, sin θ), signs and all.",
+    accent: "#2dd4bf",
+    icon: `<line x1="3" y1="16" x2="29" y2="16" stroke="currentColor" stroke-width="1.5" />
+      <line x1="16" y1="3" x2="16" y2="29" stroke="currentColor" stroke-width="1.5" />
+      <circle cx="16" cy="16" r="10" fill="none" stroke="currentColor" stroke-width="2" />
+      <polyline points="16,16 8.9,8.9 8.9,16" fill="none" stroke="currentColor" stroke-width="2.5"
+        stroke-linejoin="round" />
+      <circle cx="8.9" cy="8.9" r="2" fill="currentColor" />`,
+    lab: true,
+  },
+  {
+    slug: "area-sine",
+    part: "Trigonometry · Eight",
     name: "Two Sides and an Angle",
-    desc: "Swing one side about a corner and get the area from two sides and the sine between them.",
+    desc: "Swing one side about a corner: the area is half of two sides times the sine between them.",
     accent: "#38bdf8",
     icon: `<polygon points="5,25 27,25 16,7" fill="none" stroke="currentColor"
       stroke-width="2.5" stroke-linejoin="round" />

@@ -1,10 +1,12 @@
-// The space diagonal of a box, found with the Pythagorean theorem twice: once
-// across the floor, then once more standing up on the floor's diagonal.
+// The space diagonal of a box, found with the Pythagorean theorem twice. The
+// finished figure shows both right triangles: ABC across the floor, and ACG
+// standing up on the floor's diagonal.
 
 import { C, tint } from "../draw.ts";
 import { fmt } from "../geo.ts";
-import { lesson } from "../scene.ts";
+import { lesson, term } from "../scene.ts";
 import { faces, label3, Orbit, p3, polygon3, segment3, type P3 } from "../solid.ts";
+import { rightAngle3 } from "../kit/solids.ts";
 import game3dDistanceBoxImage from "../../images/game-3d-distance-box.svg";
 import rollingPipeOffsetImage from "../../images/rolling-pipe-offset.svg";
 import suitcaseTripodDiagonalImage from "../../images/suitcase-tripod-diagonal.svg";
@@ -16,24 +18,10 @@ export default lesson((s) => {
   const height = s.slider({ label: "h =", at: { x: 1.2, y: -4.3 }, width: 3.4, min: 1, max: 6, value: 2.5, step: 0.5 });
 
   return {
-    steps: [
-      {
-        title: "A box in your hand",
-        text: "Drag empty space to turn the box, and use the sliders to change its length $l$, width $w$ and height $h$. How long is the diagonal through the inside, from one corner to the opposite one?",
-      },
-      {
-        title: "Across the floor",
-        text: "First cross the floor. The floor is an $l \\times w$ rectangle, so its diagonal $AC$ is the hypotenuse of a right triangle: $AC^2 = l^2 + w^2$.",
-      },
-      {
-        title: "Stand a triangle on it",
-        text: "The edge $CG$ rises straight up from the floor, so it is perpendicular to every line in the floor through $C$ — including $AC$. That makes $ACG$ a right triangle.",
-      },
-      {
-        title: "Pythagoras again",
-        text: "In triangle $ACG$: $AG^2 = AC^2 + h^2 = l^2 + w^2 + h^2$. The space diagonal is $\\sqrt{l^2 + w^2 + h^2}$.",
-      },
-    ],
+    idea: {
+      title: "The diagonal of a box",
+      text: "The space diagonal $AG$ of an $l \\times w \\times h$ box is found with Pythagoras twice. Across the floor, the shaded right triangle $ABC$ gives the floor diagonal $AC^2 = l^2 + w^2$. The edge $CG$ rises square to the floor, so $ACG$ is a right triangle standing on $AC$, and $AG^2 = AC^2 + h^2 = l^2 + w^2 + h^2$.",
+    },
     likes: [
       {
         title: "Hanging bunting across a room",
@@ -77,7 +65,7 @@ export default lesson((s) => {
       },
     ],
 
-    draw(g, f) {
+    draw(g) {
       const l = length.value / 2;
       const w = width.value / 2;
       const h = height.value / 2;
@@ -97,40 +85,28 @@ export default lesson((s) => {
       ];
       faces(g, cam, quads.map((pts) => ({ pts, ...glass })));
 
-      if (f.at(1) > 0) {
-        polygon3(g, cam, [A, B, Cc], { fill: tint(C.gold, 0.22), stroke: null, alpha: f.at(1) });
-        segment3(g, cam, A, Cc, { color: C.gold, alpha: f.at(1) });
-      }
-      if (f.at(2) > 0) {
-        polygon3(g, cam, [A, Cc, G], { fill: tint(C.pink, 0.22), stroke: null, alpha: f.at(2) });
-        segment3(g, cam, Cc, G, { color: C.blue, width: 4, alpha: f.at(2) });
-      }
-      segment3(g, cam, A, G, { color: C.pink, width: 4, dash: f.step < 3 ? [8, 6] : [] });
+      polygon3(g, cam, [A, B, Cc], { fill: tint(C.gold, 0.22), stroke: null });
+      rightAngle3(g, cam, B, A, Cc, { color: C.gold });
+      polygon3(g, cam, [A, Cc, G], { fill: tint(C.pink, 0.22), stroke: null });
+      segment3(g, cam, Cc, G, { color: C.blue, width: 4 });
+      rightAngle3(g, cam, Cc, A, G, { color: C.blue });
+      segment3(g, cam, A, Cc, { color: C.gold, width: 4, term: "floor" });
+      segment3(g, cam, A, G, { color: C.pink, width: 4, term: "space" });
 
       label3(g, cam, A, "A", { dx: -14, dy: -12 });
+      label3(g, cam, B, "B", { dx: 14, dy: -12 });
       label3(g, cam, Cc, "C", { dx: 14, dy: -12 });
       label3(g, cam, G, "G", { dx: 14, dy: 12 });
     },
 
-    readout(f) {
-      const l = length.value;
-      const w = width.value;
-      const h = height.value;
-      const floor = Math.hypot(l, w);
-      const rows = [
-        { label: "Volume", tex: `V = lwh = ${fmt(l * w * h)}` },
-        { label: "Surface area", tex: `S = 2(lw + lh + wh) = ${fmt(2 * (l * w + l * h + w * h))}` },
-      ];
-      if (f.step >= 1) {
-        rows.push({ label: "Floor diagonal", tex: `AC = \\sqrt{l^2 + w^2} = ${fmt(floor, 2)}` });
-      }
-      if (f.step >= 3) {
-        rows.push({
-          label: "Space diagonal",
-          tex: `AG = \\sqrt{l^2 + w^2 + h^2} = ${fmt(Math.hypot(l, w, h), 2)}`,
-        });
-      }
-      return rows;
+    readout() {
+      const floor = Math.hypot(length.value, width.value);
+      return [{ label: "Floor diagonal", tex: `AC = \\sqrt{l^2 + w^2} = ${term("floor", fmt(floor, 2))}` }];
+    },
+
+    key() {
+      const diagonal = Math.hypot(length.value, width.value, height.value);
+      return { label: "Space diagonal", tex: `AG = \\sqrt{l^2 + w^2 + h^2} = ${term("space", fmt(diagonal, 2))}` };
     },
   };
 });

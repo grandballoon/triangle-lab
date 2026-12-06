@@ -1,14 +1,13 @@
 // @vitest-environment jsdom
 //
-// The AR page's chrome against a DOM stand-in: the step card shows the stage
-// on the sheet and steps between them, the pose panel's sliders write the
+// The AR page's chrome against a DOM stand-in: the idea card shows the
+// lesson's idea, the pose panel's sliders write the
 // pose and follow it, and the lab page links to AR only for the lessons the
 // AR page takes.
 
 import { describe, expect, it } from "vitest";
-import build from "../lab/lessons/tangent-chord.ts";
-import { Scene } from "../lab/scene.ts";
-import { StepCard } from "./card.ts";
+import type { Idea } from "../lab/scene.ts";
+import { IdeaCard } from "./card.ts";
 import { dials } from "./dials.ts";
 import { arLessons, arSlugOf } from "./lessons.ts";
 import { mountArLink } from "./link.ts";
@@ -17,26 +16,21 @@ import { initialPose, type Pose } from "./pose.ts";
 
 const el = <T extends HTMLElement>(tag: string): T => document.createElement(tag) as T;
 
-describe("StepCard", () => {
-  const steps = build(new Scene("#fb923c")).steps;
+describe("IdeaCard", () => {
+  const idea: Idea = { title: "The tangent–chord angle", text: "The angle $\\theta$ is half the arc $AB$." };
 
   function mount() {
     const parts = {
       root: el("section"),
       toggle: el<HTMLButtonElement>("button"),
       body: el("div"),
-      count: el("span"),
       title: el("h2"),
       text: el("p"),
-      stages: el("div"),
       readouts: el("div"),
-      prev: el<HTMLButtonElement>("button"),
-      next: el<HTMLButtonElement>("button"),
     };
-    const asked: number[] = [];
-    const card = new StepCard(parts, (to) => asked.push(to));
-    card.show(steps);
-    return { parts, card, asked };
+    const card = new IdeaCard(parts);
+    card.show(idea);
+    return { parts, card };
   }
 
   it("starts open, and folds to its caret and back", () => {
@@ -46,33 +40,16 @@ describe("StepCard", () => {
     parts.toggle.click();
     expect(parts.body.hidden).toBe(true);
     expect(parts.root.classList.contains("folded")).toBe(true);
-    expect(parts.toggle.getAttribute("aria-label")).toBe("Show the stage's text");
+    expect(parts.toggle.getAttribute("aria-label")).toBe("Show the idea");
     parts.toggle.click();
     expect(parts.body.hidden).toBe(false);
     expect(parts.root.classList.contains("folded")).toBe(false);
   });
 
-  it("shows the stage on the sheet, with a button for each", () => {
-    const { parts, card } = mount();
-    card.mark(1);
-    expect(parts.count.textContent).toBe(`Stage 2 of ${steps.length}`);
-    expect(parts.title.textContent).toBe(steps[1].title);
-    expect(parts.text.querySelector(".katex")).not.toBeNull();
-    const pressed = [...parts.stages.children].map((b) => b.getAttribute("aria-pressed"));
-    expect(pressed.indexOf("true")).toBe(1);
-    expect(pressed.filter((p) => p === "true")).toHaveLength(1);
-  });
-
-  it("asks for the stage before, after, or pressed, and stops at the ends", () => {
-    const { parts, card, asked } = mount();
-    card.mark(0);
-    expect(parts.prev.disabled).toBe(true);
-    parts.next.click();
-    (parts.stages.children[4] as HTMLButtonElement).click();
-    card.mark(steps.length - 1);
-    expect(parts.next.disabled).toBe(true);
-    parts.prev.click();
-    expect(asked).toEqual([1, 4, steps.length - 2]);
+  it("shows the lesson's idea, typeset", () => {
+    const { parts } = mount();
+    expect(parts.title.textContent).toBe(idea.title);
+    expect(parts.text.innerHTML).not.toBe("");
   });
 
   it("typesets the formulas, and leaves them be while they hold still", () => {

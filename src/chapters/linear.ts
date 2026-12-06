@@ -5,7 +5,7 @@ export const linear: Lesson[] = [
     slug: "linear-balance",
     part: "One Unknown · One",
     name: "Keep It Balanced",
-    desc: "Draw both sides of an equation as lines and watch the crossing hold still while you solve.",
+    desc: "Draw both sides of an equation as lines and see every solving move keep the crossing above the same x.",
     accent: "#22d3ee",
     icon: `<line x1="5" y1="11" x2="27" y2="11" stroke="currentColor" stroke-width="2.5"
       stroke-linecap="round" />
@@ -15,10 +15,24 @@ export const linear: Lesson[] = [
     lab: true,
   },
   {
-    slug: "linear-solution-sets",
+    slug: "linear-none-or-all",
     part: "One Unknown · Two",
+    name: "No Answer, or Every Answer",
+    desc: "Give both sides the same slope and see the gap between their lines never close.",
+    accent: "#f87171",
+    icon: `<line x1="4" y1="24" x2="24" y2="4" stroke="currentColor" stroke-width="2.5"
+      stroke-linecap="round" />
+      <line x1="8" y1="28" x2="28" y2="8" stroke="currentColor" stroke-width="2.5"
+        stroke-linecap="round" />
+      <line x1="14" y1="14" x2="18" y2="18" stroke="currentColor" stroke-width="1.5"
+        stroke-dasharray="2 2" />`,
+    lab: true,
+  },
+  {
+    slug: "linear-solution-sets",
+    part: "One Unknown · Three",
     name: "What Makes It Linear",
-    desc: "Hunt for points that solve an equation and see which equations line their answers up.",
+    desc: "See every solution of an equation drawn at once, and which equations line them up.",
     accent: "#a3e635",
     icon: `<line x1="4" y1="26" x2="28" y2="6" stroke="currentColor" stroke-width="1.5"
       stroke-dasharray="3 3" />
@@ -31,7 +45,7 @@ export const linear: Lesson[] = [
     slug: "linear-substitution",
     part: "Two Unknowns · One",
     name: "Substitution",
-    desc: "Walk a point along one line until the other equation holds, then let the algebra do it.",
+    desc: "Read one line by its height alone and see the other equation pin down the crossing.",
     accent: "#fb923c",
     icon: `<line x1="4" y1="26" x2="28" y2="6" stroke="currentColor" stroke-width="2.5"
       stroke-linecap="round" />
@@ -45,7 +59,7 @@ export const linear: Lesson[] = [
     slug: "linear-elimination",
     part: "Two Unknowns · Two",
     name: "Elimination",
-    desc: "Add multiples of two equations and swing their sum about the crossing until a variable cancels.",
+    desc: "Add multiples of two equations and see their sum pivot about the crossing, upright when y cancels.",
     accent: "#ffd43b",
     icon: `<line x1="4" y1="22" x2="28" y2="10" stroke="currentColor" stroke-width="2.5"
       stroke-linecap="round" />
@@ -60,7 +74,7 @@ export const linear: Lesson[] = [
     slug: "catching-up",
     part: "Word Problems · One",
     name: "Rate Times Time",
-    desc: "Race a later, faster car against an earlier one and find where their distance lines cross.",
+    desc: "Race a later, faster car against an earlier one and see where their distance lines cross.",
     accent: "#60a5fa",
     icon: `<polyline points="4,28 4,4" fill="none" stroke="currentColor" stroke-width="1.5" />
       <polyline points="4,28 28,28" fill="none" stroke="currentColor" stroke-width="1.5" />
@@ -88,7 +102,7 @@ export const linear: Lesson[] = [
     slug: "work-rates",
     part: "Word Problems · Three",
     name: "Working Together",
-    desc: "Open two pipes at once and add their rates to find when the pool is full.",
+    desc: "Open two pipes at once and see their rates add up to fill the pool sooner.",
     accent: "#38d9a9",
     icon: `<line x1="4" y1="9" x2="28" y2="9" stroke="currentColor" stroke-width="1.5"
       stroke-dasharray="3 3" />

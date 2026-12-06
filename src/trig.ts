@@ -8,8 +8,8 @@
 // sec, cot — literally the same fractions upside-down. Click the other acute
 // angle and the opposite/adjacent colors trade places on the same triangle
 // while the band shows sin A = cos B with equal live numbers: the cofunction
-// identity sin A = cos(90° − A), embodied. Its last row computes
-// sin² + cos² = (a² + b²)/c² live — always 1, because that IS Pythagoras.
+// identity sin A = cos(90° − A), embodied. (sin² + cos² = 1, the same
+// Pythagoras divided through, is the trig-identities lesson's.)
 //
 // Self-contained on purpose, matching perimeter.ts / inequality.ts / etc. —
 // only the webcam device, the page's formula band, the small-screen helpers

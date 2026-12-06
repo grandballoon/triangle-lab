@@ -19,7 +19,7 @@ export const transformations: Lesson[] = [
     slug: "rotation",
     part: "Rigid Motions · Two",
     name: "Turn About a Point",
-    desc: "Swing a triangle round a centre and prove that lines stay lines.",
+    desc: "Swing a triangle round a centre and see every point sweep the same angle.",
     accent: "#a78bfa",
     icon: `<circle cx="8" cy="25" r="2.2" fill="currentColor" />
       <path d="M 26 25 A 18 18 0 0 0 16.4 9.1" fill="none" stroke="currentColor"
@@ -30,8 +30,23 @@ export const transformations: Lesson[] = [
     lab: true,
   },
   {
-    slug: "reflection",
+    slug: "rotation-lines",
     part: "Rigid Motions · Three",
+    name: "Lines Stay Lines",
+    desc: "Turn a segment about a centre and slide a point along it to see why its image stays straight.",
+    accent: "#818cf8",
+    icon: `<circle cx="6" cy="26" r="2.2" fill="currentColor" />
+      <line x1="14" y1="25" x2="28" y2="19" stroke="currentColor" stroke-width="2.5"
+        stroke-linecap="round" opacity="0.55" />
+      <line x1="10" y1="18" x2="9" y2="3" stroke="currentColor" stroke-width="2.5"
+        stroke-linecap="round" />
+      <path d="M 14 25 A 8 8 0 0 0 10 18" fill="none" stroke="currentColor" stroke-width="1.5"
+        stroke-dasharray="2.5 2.5" />`,
+    lab: true,
+  },
+  {
+    slug: "reflection",
+    part: "Rigid Motions · Four",
     name: "Flip Over a Mirror",
     desc: "Tilt the mirror line and see it bisect every jump at right angles.",
     accent: "#22d3ee",
@@ -45,7 +60,7 @@ export const transformations: Lesson[] = [
   },
   {
     slug: "point-reflection",
-    part: "Rigid Motions · Four",
+    part: "Rigid Motions · Five",
     name: "Through a Point",
     desc: "Send grid points through a centre and compute where they land.",
     accent: "#f472b6",

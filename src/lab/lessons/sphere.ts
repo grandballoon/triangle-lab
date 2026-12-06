@@ -1,10 +1,12 @@
-// A sphere and a plane that slices it. The cut is a circle; joining the
-// sphere's centre to the circle's centre gives a segment perpendicular to the
-// cut (by congruent triangles), and then Pythagoras gives the circle's radius.
+// A sphere and a plane that slices it, in a circle. The finished figure joins
+// the sphere's centre O to the cut's centre B and to both ends of a diameter
+// AC of the cut: the two triangles are congruent (ticks), so OB meets the cut
+// at right angles, and Pythagoras in the shaded triangle OBA gives the cut's
+// radius.
 
 import { C, tint } from "../draw.ts";
 import { fmt } from "../geo.ts";
-import { lesson, type Readout } from "../scene.ts";
+import { lesson, term } from "../scene.ts";
 import { label3, Orbit, p3, point3, polygon3, ringY, segment3, sphere3 } from "../solid.ts";
 import { rightAngle3 } from "../kit/solids.ts";
 import globeLatitude60Image from "../../images/globe-latitude-60.svg";
@@ -30,24 +32,10 @@ export default lesson((s) => {
   };
 
   return {
-    steps: [
-      {
-        title: "Slice a sphere",
-        text: "A plane sits at distance $d$ from the centre $O$ of a sphere of radius $r$. Slide $d$: the plane cuts the sphere in a circle that shrinks as the plane moves out. At $d = 0$ it is a great circle.",
-      },
-      {
-        title: "A diameter of the cut",
-        text: "Let $B$ be the centre of the cut circle and $AC$ one of its diameters. Join $O$ to $A$, $B$ and $C$. This makes two triangles, $OBA$ and $OBC$, sharing the side $OB$.",
-      },
-      {
-        title: "Congruent triangles",
-        text: "$AB = BC$ (radii of the cut), $OA = OC$ (radii of the sphere) and $OB$ is shared, so the triangles are congruent by SSS. Then $\\angle OBA = \\angle OBC$, and since they fill a straight line, both are $90^\\circ$.",
-      },
-      {
-        title: "Pythagoras in the slice",
-        text: "The same holds for every diameter, so $OB$ is perpendicular to the plane and $OB = d$. In right triangle $OBA$: $AB^2 = r^2 - d^2$, so the cut has radius $\\sqrt{r^2 - d^2}$.",
-      },
-    ],
+    idea: {
+      title: "Slicing a sphere",
+      text: "A plane at distance $d$ from the centre $O$ of a sphere of radius $r$ cuts it in a circle with centre $B$. The triangles $OBA$ and $OBC$ have equal sides by SSS (two radii of the cut, two radii of the sphere, and $OB$ shared), so they are congruent and $OB$ meets the cut at right angles. Pythagoras in the shaded right triangle $OBA$ then gives the radius of the cut: $AB = \\sqrt{r^2 - d^2}$. At $d = 0$ the cut is a great circle, as wide as the sphere.",
+    },
     likes: [
       {
         title: "Slicing an orange",
@@ -81,7 +69,7 @@ export default lesson((s) => {
       },
     ],
 
-    draw(g, f) {
+    draw(g) {
       const r = radius.value;
       const d = offset.value;
       const rho = cutRadius();
@@ -105,66 +93,60 @@ export default lesson((s) => {
       polygon3(g, cam, circle, { fill: tint(CUT, 0.16), stroke: CUT, width: 3 });
       if (d < GREAT) label3(g, cam, p3(0, 0, rho), "great circle", { color: CUT, dy: -16, size: 13 });
 
+      // A diameter AC of the cut, and the two triangles OBA and OBC on it.
       const A = p3(-rho, d, 0);
       const Cc = p3(rho, d, 0);
-      if (f.at(1) > 0) {
-        const alpha = f.at(1);
-        segment3(g, cam, A, Cc, { color: CUT, alpha });
-        segment3(g, cam, O, A, { color: RADIUS, alpha });
-        segment3(g, cam, O, Cc, { color: RADIUS, alpha });
-        if (d >= GREAT) segment3(g, cam, O, B, { color: DISTANCE, width: 4, alpha });
-        label3(g, cam, A, "A", { dx: -14, alpha });
-        label3(g, cam, Cc, "C", { dx: 14, alpha });
-        label3(g, cam, B, "B", { dy: 14, alpha });
+      const through = d >= GREAT;
+      if (through) polygon3(g, cam, [O, B, A], { fill: tint(RADIUS, 0.22), stroke: null });
+      segment3(g, cam, B, Cc, { color: CUT });
+      segment3(g, cam, O, A, { color: RADIUS, term: "radius" });
+      segment3(g, cam, O, Cc, { color: RADIUS });
+      g.ticks(cam.project(A), cam.project(B), 1, { color: CUT });
+      g.ticks(cam.project(B), cam.project(Cc), 1, { color: CUT });
+      g.ticks(cam.project(O), cam.project(A), 2, { color: RADIUS });
+      g.ticks(cam.project(O), cam.project(Cc), 2, { color: RADIUS });
+      g.along(cam.project(O), cam.project(A), "r", { color: RADIUS, offset: 14 });
+      if (through) {
+        segment3(g, cam, O, B, { color: DISTANCE, width: 4, term: "distance" });
+        rightAngle3(g, cam, B, O, A, { color: DISTANCE }, 0.26);
+        rightAngle3(g, cam, B, O, Cc, { color: DISTANCE }, 0.26);
+        g.along(cam.project(B), cam.project(O), "d", { color: DISTANCE, offset: 12 });
       }
-      if (f.at(2) > 0) {
-        const alpha = f.at(2);
-        g.ticks(cam.project(A), cam.project(B), 1, { color: CUT, alpha });
-        g.ticks(cam.project(B), cam.project(Cc), 1, { color: CUT, alpha });
-        g.ticks(cam.project(O), cam.project(A), 2, { color: RADIUS, alpha });
-        g.ticks(cam.project(O), cam.project(Cc), 2, { color: RADIUS, alpha });
-        if (d >= GREAT) {
-          rightAngle3(g, cam, B, O, A, { color: DISTANCE, alpha }, 0.26);
-          rightAngle3(g, cam, B, O, Cc, { color: DISTANCE, alpha }, 0.26);
-        }
-      }
-      if (f.at(3) > 0) {
-        const alpha = f.at(3);
-        polygon3(g, cam, [O, B, A], { fill: tint(RADIUS, 0.22), stroke: null, alpha });
-        g.along(cam.project(O), cam.project(A), "r", { color: RADIUS, offset: 14, alpha });
-        if (d >= GREAT) g.along(cam.project(B), cam.project(O), "d", { color: DISTANCE, offset: 12, alpha });
-        segment3(g, cam, A, B, { color: CUT, width: 5, alpha });
-      }
+      segment3(g, cam, A, B, { color: CUT, width: 5, term: "cut" });
+      label3(g, cam, A, "A", { dx: -14 });
+      label3(g, cam, Cc, "C", { dx: 14 });
+      label3(g, cam, B, "B", { dy: 14 });
     },
 
-    readout(f) {
+    readout() {
       const r = radius.value;
       const d = offset.value;
       const rho = cutRadius();
-      const rows: Readout[] = [
-        { label: "Surface area", tex: `S = 4\\pi r^2 = ${fmt(4 * Math.PI * r * r)}` },
-        { label: "Volume", tex: `V = \\tfrac43\\pi r^3 = ${fmt((4 / 3) * Math.PI * r ** 3)}` },
+      if (rho === null || d < GREAT) return [];
+      return [
+        {
+          label: "Right triangle OBA",
+          tex: `OB^2 + AB^2 = ${term("distance", fmt(d))}^2 + ${term("cut", fmt(rho, 2))}^2 = ${term("radius", fmt(r))}^2`,
+          tone: "good",
+        },
       ];
+    },
+
+    key() {
+      const r = radius.value;
+      const d = offset.value;
+      const rho = cutRadius();
       if (rho === null) {
-        rows.push({
+        return {
           label: "The cut",
           tex: d - r < 1e-9 ? "d = r:\\ \\text{the plane is tangent}" : "d > r:\\ \\text{the plane misses}",
           tone: "warn",
-        });
-        return rows;
+        };
       }
-      rows.push({
-        label: d < GREAT ? "Great circle" : "Radius of the cut",
-        tex: `\\sqrt{r^2 - d^2} = \\sqrt{${fmt(r * r, 2)} - ${fmt(d * d, 2)}} = ${fmt(rho, 2)}`,
-      });
-      if (f.step >= 3) {
-        rows.push({
-          label: "Right triangle OBA",
-          tex: `OB^2 + AB^2 = ${fmt(d * d + rho * rho, 2)} = r^2`,
-          tone: "good",
-        });
-      }
-      return rows;
+      return {
+        label: d < GREAT ? "Radius of the great circle" : "Radius of the cut",
+        tex: `AB = \\sqrt{r^2 - d^2} = \\sqrt{${fmt(r * r, 2)} - ${fmt(d * d, 2)}} = ${term("cut", fmt(rho, 2))}`,
+      };
     },
   };
 });

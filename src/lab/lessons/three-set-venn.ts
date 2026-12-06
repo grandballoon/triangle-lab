@@ -1,10 +1,10 @@
 // Three circles. Seven regions inside, one outside; pick a region and set its
 // count. Inclusion–exclusion for three sets adds the sizes, takes off the
-// pairwise overlaps and adds back the triple overlap, and each region ends up
-// counted exactly once.
+// pairwise overlaps and adds back the triple overlap. The finished figure
+// writes under each region's count how often the formula counts it: once.
 
 import { C, tint } from "../draw.ts";
-import { lesson, type Readout } from "../scene.ts";
+import { lesson, term } from "../scene.ts";
 import { region, spot, VENN3 } from "../kit/venn.ts";
 import multiplesTwoThreeFiveImage from "../../images/multiples-two-three-five.svg";
 import spotlightsOverlapImage from "../../images/rgb-spotlights-overlap.svg";
@@ -53,26 +53,12 @@ export default lesson((s) => {
   };
 
   return {
-    steps: [
-      {
-        title: "Seven regions",
-        text: "Three overlapping circles cut the universe into eight regions: seven inside, one outside all three. Each element sits in exactly one. The size of a set is the sum of its four regions: with the counts shown, $|A| = 8 + 3 + 2 + 1 = 14$. Pick a region and drag its count.",
-      },
-      {
-        title: "Add, subtract, add back",
-        text: "For three sets, $|A \\cup B \\cup C| = |A| + |B| + |C| - |A \\cap B| - |A \\cap C| - |B \\cap C| + |A \\cap B \\cap C|$. With the starting counts that is $14 + 14 + 14 - 4 - 3 - 5 + 1 = 31$, the same as the seven regions added up, $8 + 6 + 7 + 3 + 2 + 4 + 1 = 31$.",
-      },
-      {
-        title: "Why every region counts once",
-        text: "An element in exactly one set is added once. One in exactly two sets is added twice and taken off once, by its one pair: $2 - 1 = 1$. One in all three is added 3 times, taken off 3 times, once for each pair, and added back once: $3 - 3 + 1 = 1$. Without that last term the centre would not be counted at all.",
-      },
-      {
-        title: "Filling in from the middle",
-        text: "A problem usually gives the sizes and overlaps, not the regions. Fill the diagram from the centre out: the centre is $|A \\cap B \\cap C|$, each 'two only' region is its pair's overlap minus the centre, such as $|A \\cap B| - |A \\cap B \\cap C| = 4 - 1 = 3$, and each 'one only' region is what is left of its circle, $14 - 3 - 2 - 1 = 8$.",
-      },
-    ],
+    idea: {
+      title: "Inclusion–exclusion for three sets",
+      text: "Three overlapping circles cut the universe into seven regions inside and one outside, and every element sits in exactly one. For three sets, $|A \\cup B \\cup C| = |A| + |B| + |C| - |A \\cap B| - |A \\cap C| - |B \\cap C| + |A \\cap B \\cap C|$: add the sets, take off the pairs, add back the middle. The small tally under each count shows why every region is counted once: an element in two sets is added twice and taken off once, $2 - 1$, and one in all three is added 3 times, taken off 3 times and added back once, $3 - 3 + 1$.",
+    },
 
-    draw(g, f) {
+    draw(g) {
       const t = totals();
       g.polygon(
         [
@@ -85,62 +71,46 @@ export default lesson((s) => {
       );
       const chosen = REGIONS.indexOf(pick.value);
       g.polygon(region(DISCS, MARKS[chosen], BOX), { color: GOLD, fill: tint(GOLD, 0.3), stroke: null });
-      DISCS.forEach((d, j) => g.circle(d.c, d.r, { color: COLS[j], fill: tint(COLS[j], 0.06), width: 2.5 }));
+      DISCS.forEach((d, j) => g.circle(d.c, d.r, { color: COLS[j], fill: tint(COLS[j], 0.06), width: 2.5, term: `size-${j}` }));
       const tags = [{ x: -6.6, y: 3.2 }, { x: -0.4, y: 3.2 }, { x: -6.0, y: -2.3 }];
       tags.forEach((p, j) => g.label(p, `${NAMES[j]}: ${t.size[j]}`, { color: COLS[j], size: 17, bold: true }));
       g.label({ x: -0.3, y: -2.35 }, `neither: ${neither.value}`, { color: C.dim, size: 14, bold: true, align: "right" });
 
-      // Step 2 writes how often each region is counted instead of its count.
+      // Each region's count, and under it how often the formula counts it.
       const tally = (m: boolean[]): string => (["", "1", "2 − 1", "3 − 3 + 1"] as const)[m.filter(Boolean).length];
       MARKS.forEach((m, i) => {
         const p = spot(DISCS, m, BOX);
-        const text = f.step === 2 ? tally(m) : String(counts[i]);
-        g.label(p, text, { color: i === chosen ? GOLD : C.ink, size: f.step === 2 && i === 6 ? 13 : 20, bold: true });
+        const inner = m.filter(Boolean).length === 3;
+        g.label({ x: p.x, y: p.y + 0.12 }, String(counts[i]), { color: i === chosen ? GOLD : C.ink, size: inner ? 16 : 20, bold: true });
+        g.label({ x: p.x, y: p.y - (inner ? 0.25 : 0.32) }, tally(m), { color: C.dim, size: 10, bold: true });
       });
 
-      const line = (row: number, text: string, color: string, size = 17, alpha = 1): void => {
-        g.label({ x: 1.3, y: 3.4 - row * 0.85 }, text, { color, size, bold: true, align: "left", alpha });
+      const line = (row: number, text: string, color: string, size = 17, term?: string): void => {
+        g.label({ x: 1.3, y: 3.4 - row * 0.85 }, text, { color, size, bold: true, align: "left", term });
       };
       const [ab, ac, bc] = t.pair;
-      if (f.step === 0) {
-        line(0, `${pick.value}: ${counts[chosen]}`, GOLD, 20);
-        NAMES.forEach((n, j) => {
-          const parts = MARKS.map((m, i) => (m[j] ? counts[i] : null)).filter((v) => v !== null);
-          line(1.4 + j, `|${n}| = ${parts.join(" + ")} = ${t.size[j]}`, COLS[j], 16, f.at(0));
-        });
-        return;
-      }
-      if (f.step === 1) {
-        line(0, `|A| + |B| + |C| = ${t.size[0] + t.size[1] + t.size[2]}`, C.ink, 16);
-        line(1, `− pairs: ${ab} + ${ac} + ${bc} = ${ab + ac + bc}`, C.ink, 16);
-        line(2, `+ all three: ${t.triple}`, C.ink, 16);
-        line(3.4, `|A ∪ B ∪ C| = ${t.union}`, GOLD, 20, f.at(1));
-        line(4.4, `|U| = ${t.U}`, C.dim, 16, f.at(1));
-        return;
-      }
-      if (f.step === 2) {
-        line(0, "times each region is counted:", C.dim, 15);
-        line(1, "in one set: 1", C.ink, 16);
-        line(2, "in two: 2 − 1 = 1", C.ink, 16);
-        line(3, "in three: 3 − 3 + 1 = 1", GOLD, 16, f.at(2));
-        return;
-      }
-      line(0, `centre = ${t.triple}`, C.ink, 16);
-      line(1, `A and B only = ${ab} − ${t.triple} = ${ab - t.triple}`, C.ink, 16);
-      line(2, `A only = ${t.size[0]} − ${ab - t.triple} − ${ac - t.triple} − ${t.triple}`, C.ink, 16);
-      line(2.8, `= ${counts[0]}`, GOLD, 18, f.at(3));
+      line(0, `${pick.value}: ${counts[chosen]}`, GOLD, 18);
+      line(1.2, `|A| + |B| + |C| = ${t.size[0] + t.size[1] + t.size[2]}`, C.ink, 16);
+      line(2.2, `− pairs: ${ab} + ${ac} + ${bc} = ${ab + ac + bc}`, C.ink, 16);
+      line(3.2, `+ all three: ${t.triple}`, C.ink, 16);
+      line(4.5, `|A ∪ B ∪ C| = ${t.union}`, GOLD, 20, "union");
     },
 
-    readout(f) {
+    readout() {
       const t = totals();
       const [ab, ac, bc] = t.pair;
       const [a, b, c] = t.size;
-      const rows: Readout[] = [{ label: "Sizes", tex: `|A| = ${a},\\ |B| = ${b},\\ |C| = ${c}` }];
-      if (f.step >= 1) {
-        rows.push({ label: "Overlaps", tex: `|A \\cap B| = ${ab},\\ |A \\cap C| = ${ac},\\ |B \\cap C| = ${bc},\\ |A \\cap B \\cap C| = ${t.triple}` });
-        rows.push({ label: "Union", tex: `|A \\cup B \\cup C| = ${a + b + c} - ${ab + ac + bc} + ${t.triple} = ${t.union}`, tone: "good" });
-      }
-      return rows;
+      return [
+        { label: "Sizes", tex: `|A| = ${term("size-0", `${a}`)},\\ |B| = ${term("size-1", `${b}`)},\\ |C| = ${term("size-2", `${c}`)}` },
+        { label: "Overlaps", tex: `|A \\cap B| = ${ab},\\ |A \\cap C| = ${ac},\\ |B \\cap C| = ${bc},\\ |A \\cap B \\cap C| = ${t.triple}` },
+      ];
+    },
+
+    key() {
+      const t = totals();
+      const [a, b, c] = t.size;
+      const [ab, ac, bc] = t.pair;
+      return { label: "Union", tex: `${a + b + c} - ${ab + ac + bc} + ${t.triple} = ${term("union", `${t.union}`)}`, tone: "good" };
     },
 
     likes: [

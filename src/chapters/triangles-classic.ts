@@ -46,7 +46,7 @@ export const trianglesClassic: Lesson[] = [
     slug: "perimeter",
     part: "Parts · One",
     name: "Perimeter",
-    desc: "Walk a knob all the way round the edge.",
+    desc: "Drag the corners: the whole way round the edge is a + b + c.",
     accent: "#60a5fa",
     icon: `<polygon points="16,6 27,26 5,26" fill="none" stroke="currentColor"
       stroke-width="2.5" stroke-linejoin="round" />`,
@@ -56,7 +56,7 @@ export const trianglesClassic: Lesson[] = [
     slug: "semiperimeter",
     part: "Parts · Two",
     name: "Semiperimeter",
-    desc: "Walk a knob halfway round the edge.",
+    desc: "Drag the corners: halfway round the edge is the semiperimeter, s.",
     accent: "#ffd43b",
     icon: `<polyline points="27,26 5,26 16,6" fill="none" stroke="currentColor"
       stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" />
@@ -69,7 +69,7 @@ export const trianglesClassic: Lesson[] = [
     slug: "medians",
     part: "Parts · Three",
     name: "Medians",
-    desc: "Lock a knob on a side's midpoint and join it to the corner opposite.",
+    desc: "Drag the corners: the median joins a corner to the midpoint opposite.",
     accent: "#c084fc",
     icon: `<polygon points="16,6 27,26 5,26" fill="none" stroke="currentColor"
       stroke-width="2.5" stroke-linejoin="round" />
@@ -94,7 +94,7 @@ export const trianglesClassic: Lesson[] = [
     slug: "bisectors",
     part: "Parts · Five",
     name: "Angle Bisectors",
-    desc: "Slide a knob until the two halves of an angle match.",
+    desc: "Drag the corners: the bisector cuts the angle at C into two equal halves.",
     accent: "#22d3ee",
     icon: `<polygon points="16,6 27,26 5,26" fill="none" stroke="currentColor"
       stroke-width="2.5" stroke-linejoin="round" />
@@ -106,7 +106,7 @@ export const trianglesClassic: Lesson[] = [
     slug: "altitudes",
     part: "Parts · Six",
     name: "Altitudes",
-    desc: "Drop a perpendicular from each vertex and find H.",
+    desc: "Fifteen triangles, each with its three altitudes meeting at H.",
     accent: "#fb7185",
     icon: `<polygon points="16,6 27,26 5,26" fill="none" stroke="currentColor"
       stroke-width="2.5" stroke-linejoin="round" />
@@ -129,7 +129,7 @@ export const trianglesClassic: Lesson[] = [
     slug: "pythagoras",
     part: "Constraints · Two",
     name: "The Pythagorean Theorem",
-    desc: "Drag the legs, then scrub four sliding triangles to see why a² + b² = c².",
+    desc: "Drag the legs: the same four triangles, packed two ways, show why a² + b² = c².",
     accent: "#ffd43b",
     icon: `<polygon points="10,22 24,22 10,10" fill="none" stroke="currentColor"
       stroke-width="2.5" stroke-linejoin="round" />
@@ -142,7 +142,7 @@ export const trianglesClassic: Lesson[] = [
     slug: "congruence",
     part: "Matching · One",
     name: "Congruent Triangles",
-    desc: "SSS, SAS, ASA leave C one landing spot. SSA leaves two — drag and see.",
+    desc: "SSS, SAS, ASA leave C one landing spot; SSA leaves two.",
     accent: "#f97316",
     icon: `<polygon points="4,26 16,26 8,14" fill="none" stroke="currentColor"
       stroke-width="2.5" stroke-linejoin="round" />

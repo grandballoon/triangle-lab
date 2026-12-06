@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360">
+  <rect width="640" height="360" fill="#131a23"/>
+  <circle cx="320" cy="196" r="118" fill="#2a3340" stroke="#0b0f14" stroke-width="6"/>
+  <circle cx="320" cy="196" r="100" fill="#0f1620" stroke="#0b0f14" stroke-width="4"/>
+  <path d="M320 78 V96 M403.4 112.6 L390.7 125.3 M438 196 H420 M403.4 279.4 L390.7 266.7 M320 314 V296 M236.6 279.4 L249.3 266.7 M202 196 H220 M236.6 112.6 L249.3 125.3" stroke="#8fa3b8" stroke-width="4" stroke-linecap="round"/>
+  <rect x="268" y="170" width="104" height="54" rx="8" fill="#131a23" stroke="#0b0f14" stroke-width="4"/>
+  <path d="M184.6 169.1 A138 138 0 0 1 441.7 130.9" fill="none" stroke="#f2c14e" stroke-width="5" stroke-linecap="round"/>
+  <path d="M446.4 139.7 L431.9 131.6 L447.7 123.2 Z" fill="#f2c14e" stroke="#f2c14e" stroke-width="3" stroke-linejoin="round"/>
+  <g fill="#f2c14e" stroke="#0b0f14" stroke-width="3"><circle cx="204.3" cy="173" r="9"/><circle cx="424.1" cy="140.4" r="9"/></g>
+  <g font-family="system-ui, sans-serif" font-weight="700" font-size="26" text-anchor="middle" fill="#f3ead8">
+    <text x="320" y="132">0</text><text x="164" y="214" text-anchor="end">200</text><text x="474" y="124" text-anchor="start">44</text>
+    <text x="210" y="70" fill="#f2c14e">+100</text>
+    <text x="320" y="208" font-size="30" fill="#f2c14e">44</text>
+  </g>
+</svg>

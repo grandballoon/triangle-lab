@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360">
+  <rect width="640" height="360" fill="#131a23"/>
+  <path d="M80 40 H290 V300 L272 316 L254 300 L236 316 L218 300 L200 316 L182 300 L164 316 L146 300 L128 316 L110 300 L92 316 L80 304 Z" fill="#f3ead8" stroke="#0b0f14" stroke-width="6" stroke-linejoin="round"/>
+  <path d="M106 88 H264 M106 116 H230 M106 144 H250" stroke="#8fa3b8" stroke-width="8" stroke-linecap="round"/>
+  <text x="185" y="250" font-family="system-ui, sans-serif" font-weight="700" font-size="54" text-anchor="middle" fill="#0b0f14">7452</text>
+  <rect x="104" y="196" width="162" height="72" rx="8" fill="#f2c14e" fill-opacity="0.2" stroke="#f2c14e" stroke-width="4" stroke-dasharray="10 8"/>
+  <path d="M312 180 H368 M326 166 L312 180 L326 194 M354 166 L368 180 L354 194" fill="none" stroke="#f2c14e" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+  <g font-family="system-ui, sans-serif" font-weight="700" font-size="36" text-anchor="middle" fill="#f3ead8"><text x="496" y="130">7 + 4 + 5 + 2</text><text x="496" y="192">= <tspan fill="#f2c14e">18</tspan></text><text x="496" y="254" fill="#f2c14e">18 = 9 × 2</text></g>
+</svg>

@@ -7,6 +7,7 @@
 // readouts the lesson gives now, and returns what to show and the next state.
 // The marks are classes (`held`, `held-new`, `settled`) that lab.css styles.
 
+import { splitNumbers } from "./numbers.ts";
 import type { Readout } from "./scene.ts";
 
 /** Which numbers of a row are held: by position, or the whole row once its shape changed. */
@@ -91,25 +92,6 @@ function markNumbers(tex: string, classesFor: (i: number) => string | null): str
       return part + (classes ? mark(numbers[i], classes) : numbers[i]);
     })
     .join("");
-}
-
-/**
- * A formula cut at its numbers, each with its degree sign: `text` holds the
- * pieces between them, one more than there are numbers. Digits inside a
- * command's name or a `\htmlData` term id are not numbers.
- */
-export function splitNumbers(tex: string): { text: string[]; numbers: string[] } {
-  const text: string[] = [];
-  const numbers: string[] = [];
-  let last = 0;
-  for (const m of tex.matchAll(/\\htmlData\{[^}]*\}|\\[a-zA-Z]+|\d+(?:\.\d+)?(?:\^\\circ|\^\{\\circ\})?/g)) {
-    if (m[0].startsWith("\\")) continue;
-    text.push(tex.slice(last, m.index));
-    numbers.push(m[0]);
-    last = m.index + m[0].length;
-  }
-  text.push(tex.slice(last));
-  return { text, numbers };
 }
 
 function sameRows(a: readonly Readout[], b: readonly Readout[]): boolean {

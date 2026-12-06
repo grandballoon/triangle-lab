@@ -1,13 +1,14 @@
 // The medians of a triangle meet in one point, proved with coordinates. With
 // the triangle set on the axes as A(a, 0), B(b, 0), C(0, c), two medians cross
 // at ((a + b)/3, c/3) and the third passes through the same point: the
-// centroid, the average of the vertices, two thirds of the way along each
-// median. Freeing the vertices shows the average rule holding anywhere.
+// centroid, the average of the vertices. The finished figure draws all three
+// medians to their ticked midpoints and the point G where they meet; freeing
+// the vertices shows the average rule holding anywhere.
 
 import { C, tint } from "../draw.ts";
-import { centroid, cross, dist, fmt, lineLine, mid, sub, type Vec } from "../geo.ts";
-import { guard, lattice, num, pair, par, plane, texPoint, texSum } from "../kit/coordinates.ts";
-import { lesson, type Readout } from "../scene.ts";
+import { centroid, cross, fmt, lineLine, mid, sub, type Vec } from "../geo.ts";
+import { guard, lattice, pair, par, plane, texPoint, texSum } from "../kit/coordinates.ts";
+import { lesson } from "../scene.ts";
 import seeThroughTrianglesDepthImage from "../../images/see-through-triangles-depth.svg";
 import triangleSignPostImage from "../../images/triangle-sign-post.svg";
 
@@ -44,32 +45,10 @@ export default lesson((s) => {
   }
 
   return {
-    steps: [
-      {
-        title: "Set the triangle down well",
-        text: "Drag $A$ and $B$ along the $x$-axis and $C$ along the $y$-axis. Any triangle can be laid on the axes like this, so three numbers $a$, $b$, $c$ describe it. Do its three medians always pass through one point?",
-      },
-      {
-        title: "The midpoints",
-        text: "A median joins a vertex to the midpoint of the opposite side. Averaging the endpoints of each side gives $D = (\\tfrac b2, \\tfrac c2)$, $E = (\\tfrac a2, \\tfrac c2)$ and $F = (\\tfrac{a+b}{2}, 0)$.",
-      },
-      {
-        title: "Two medians cross",
-        text: "The line through $A$ and $D$ is $cx + (2a - b)y = ac$; the line through $B$ and $E$ is $cx + (2b - a)y = bc$. Subtracting gives $y = \\tfrac c3$, and then $x = \\tfrac{a+b}{3}$.",
-      },
-      {
-        title: "The third passes through it",
-        text: "Median $CF$ is $2cx + (a + b)y = c(a + b)$. Put the crossing point in: $\\tfrac23 c(a+b) + \\tfrac13 c(a+b) = c(a+b)$. It fits, so all three medians meet at one point $G$, the centroid.",
-      },
-      {
-        title: "An average, and two to one",
-        text: "$G = (\\tfrac{a+b+0}{3}, \\tfrac{0+0+c}{3})$ is the average of the three vertices. From $A$, the step to $G$ is two thirds of the step to $D$, so $AG = 2\\,GD$ — and likewise along the other medians.",
-      },
-      {
-        title: "Anywhere in the plane",
-        text: "Turn on “Free the vertices” and drag them anywhere. Sliding or turning the axes renames every point by one rule, and averages obey the same rule — so $G$ is still the average of the three vertices.",
-      },
-    ],
+    idea: {
+      title: "The centroid is an average",
+      text: "Laid on the axes as $A(a, 0)$, $B(b, 0)$ and $C(0, c)$, a triangle's medians, each from a corner to the ticked midpoint of the opposite side, can be written as equations. The gold median $AD$ and the cyan median $BE$ cross at $\\left(\\tfrac{a+b}{3}, \\tfrac c3\\right)$, and that point also satisfies the equation of the pink median $CF$, so all three meet at one point $G$, the centroid. Its coordinates are the average of the three vertices, and with the vertices freed the same average still lands on $G$.",
+    },
 
     likes: [
       {
@@ -104,7 +83,7 @@ export default lesson((s) => {
       },
     ],
 
-    draw(g, f) {
+    draw(g) {
       // Back on the axes, the triangle returns to its starting placement.
       if (wasFree && !free.on) {
         Object.assign(A, HOME.A);
@@ -112,128 +91,62 @@ export default lesson((s) => {
         Object.assign(P, HOME.C);
       }
       wasFree = free.on;
-      const { D, E, F, G, crossing } = parts();
+      const { D, E, F, G } = parts();
       const medians = [
-        { from: A, to: D, name: "D", color: FROM_A, shown: f.at(2) },
-        { from: B, to: E, name: "E", color: FROM_B, shown: f.at(2) },
-        { from: P, to: F, name: "F", color: FROM_C, shown: f.at(3) },
+        { from: A, to: D, color: FROM_A },
+        { from: B, to: E, color: FROM_B },
+        { from: P, to: F, color: FROM_C },
       ];
 
       plane(g);
       g.polygon([A, B, P], { color: g.accent, fill: tint(g.accent, 0.1) });
       for (const m of medians) {
-        g.segment(m.from, m.to, { color: C.dim, width: 2, dash: [5, 5] });
-        if (m.shown > 0) g.segment(m.from, m.to, { color: m.color, alpha: m.shown });
+        g.segment(m.from, m.to, { color: m.color });
         g.point(m.to, { color: m.color, r: 5 });
       }
       g.label(D, "D", { color: FROM_A, dx: 16, dy: 10 });
       g.label(E, "E", { color: FROM_B, dx: -16, dy: 10 });
       g.label(F, "F", { color: FROM_C, dy: -18 });
 
-      if (f.at(1) > 0) {
-        const alpha = f.at(1);
-        g.ticks(B, D, 1, { color: FROM_A, alpha });
-        g.ticks(D, P, 1, { color: FROM_A, alpha });
-        g.ticks(A, E, 2, { color: FROM_B, alpha });
-        g.ticks(E, P, 2, { color: FROM_B, alpha });
-        g.ticks(A, F, 3, { color: FROM_C, alpha });
-        g.ticks(F, B, 3, { color: FROM_C, alpha });
-      }
-      if (f.at(2) > 0) {
-        g.point(crossing, { color: CENTROID, r: 7, alpha: f.at(2) });
-        g.label(crossing, `${f.step >= 3 ? "G " : ""}${pair(crossing, 2)}`, {
-          color: CENTROID,
-          bold: true,
-          dx: 14,
-          dy: -20,
-          align: "left",
-          alpha: f.at(2),
-        });
-      }
-      if (f.at(4) > 0) {
-        g.along(A, G, num(dist(A, G), 2), { color: FROM_A, offset: 16, alpha: f.at(4) });
-        g.along(G, D, num(dist(G, D), 2), { color: FROM_A, offset: 16, alpha: f.at(4) });
-      }
+      g.ticks(B, D, 1, { color: FROM_A });
+      g.ticks(D, P, 1, { color: FROM_A });
+      g.ticks(A, E, 2, { color: FROM_B });
+      g.ticks(E, P, 2, { color: FROM_B });
+      g.ticks(A, F, 3, { color: FROM_C });
+      g.ticks(F, B, 3, { color: FROM_C });
+
+      g.point(G, { color: CENTROID, r: 7 });
+      g.label(G, `G ${pair(G, 2)}`, { color: CENTROID, bold: true, dx: 14, dy: -20, align: "left" });
 
       g.label(A, pair(A), { dx: -16, dy: -20, align: "right", size: 13 });
       g.label(B, pair(B), { dx: 16, dy: -20, align: "left", size: 13 });
       g.label(P, pair(P), { dx: -18, dy: 18, align: "right", size: 13 });
     },
 
-    readout(f) {
-      const { D, E, F, G, crossing } = parts();
-      const ratio: Readout = {
-        label: "Along the median from $A$",
-        tex: `AG = ${fmt(dist(A, G), 2)} = 2(${fmt(dist(G, D), 2)}) = 2\\,GD`,
-        tone: "good",
+    readout() {
+      const { G, crossing } = parts();
+      const average = {
+        label: "Average of the vertices",
+        tex: `\\left(\\tfrac{${fmt(A.x)} + ${par(B.x)} + ${par(P.x)}}{3},\\,\\tfrac{${fmt(A.y)} + ${par(B.y)} + ${par(P.y)}}{3}\\right) = ${texPoint(G, 2)}`,
+        tone: "good" as const,
       };
-      const meet: Readout = {
-        label: "Solving $AD$ and $BE$ together",
-        tex: `(x,\\,y) = ${texPoint(crossing, 2)}`,
-        tone: "good",
-      };
-
-      if (free.on) {
-        return [
-          {
-            label: "Average of the x's",
-            tex: `\\frac{${fmt(A.x)} + ${par(B.x)} + ${par(P.x)}}{3} = ${fmt(G.x, 2)}`,
-          },
-          {
-            label: "Average of the y's",
-            tex: `\\frac{${fmt(A.y)} + ${par(B.y)} + ${par(P.y)}}{3} = ${fmt(G.y, 2)}`,
-          },
-          meet,
-          ratio,
-        ];
-      }
+      const meet = { label: "Solving $AD$ and $BE$ together", tex: `(x,\\,y) = ${texPoint(crossing, 2)}` };
+      if (free.on) return [meet, average];
 
       const a = A.x;
       const b = B.x;
       const c = P.y;
-      const placed: Readout = {
-        label: "$A(a, 0)$, $B(b, 0)$, $C(0, c)$",
-        tex: `a = ${fmt(a)},\\quad b = ${fmt(b)},\\quad c = ${fmt(c)}`,
-      };
-      const medianAD: Readout = { label: "Median $AD$", tex: `${texSum([[c, "x"], [2 * a - b, "y"]])} = ${fmt(a * c)}` };
-      const medianBE: Readout = { label: "Median $BE$", tex: `${texSum([[c, "x"], [2 * b - a, "y"]])} = ${fmt(b * c)}` };
-      const formula: Readout = {
-        label: "The formula's point",
-        tex: `\\left(\\tfrac{a+b}{3},\\,\\tfrac{c}{3}\\right) = ${texPoint({ x: (a + b) / 3, y: c / 3 }, 2)}`,
-        tone: "good",
-      };
-
-      if (f.step === 0) return [placed];
-      if (f.step === 1) {
-        return [
-          placed,
-          { label: "Midpoint of $BC$", tex: `D = ${texPoint(D, 2)}` },
-          { label: "Midpoint of $AC$", tex: `E = ${texPoint(E, 2)}` },
-          { label: "Midpoint of $AB$", tex: `F = ${texPoint(F, 2)}` },
-        ];
-      }
-      if (f.step === 2) return [placed, medianAD, medianBE, meet, formula];
-      if (f.step === 3) {
-        const left = 2 * c * crossing.x + (a + b) * crossing.y;
-        return [
-          meet,
-          { label: "Median $CF$", tex: `${texSum([[2 * c, "x"], [a + b, "y"]])} = ${fmt(c * (a + b))}` },
-          {
-            label: "Put the crossing point in",
-            tex: `${fmt(2 * c)}(${fmt(crossing.x, 2)}) + ${par(a + b)}(${fmt(crossing.y, 2)}) = ${fmt(left, 2)}`,
-            tone: "good",
-          },
-        ];
-      }
+      const left = 2 * c * crossing.x + (a + b) * crossing.y;
       return [
-        placed,
+        { label: "Median $AD$", tex: `${texSum([[c, "x"], [2 * a - b, "y"]])} = ${fmt(a * c)}` },
+        { label: "Median $BE$", tex: `${texSum([[c, "x"], [2 * b - a, "y"]])} = ${fmt(b * c)}` },
+        meet,
         {
-          label: "Average of the vertices",
-          tex: `\\left(\\tfrac{${fmt(a)} + ${par(b)} + 0}{3},\\,\\tfrac{0 + 0 + ${par(c)}}{3}\\right) = ${texPoint(G, 2)}`,
+          label: "Median $CF$ passes through it",
+          tex: `${fmt(2 * c)}(${fmt(crossing.x, 2)}) + ${par(a + b)}(${fmt(crossing.y, 2)}) = ${fmt(left, 2)} = ${fmt(c * (a + b))}`,
           tone: "good",
         },
-        meet,
-        ratio,
+        average,
       ];
     },
   };

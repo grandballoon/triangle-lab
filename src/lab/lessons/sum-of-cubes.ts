@@ -1,11 +1,12 @@
 // Sums and differences of cubes. Take a b-cube out of the corner of an
 // a-cube and the rest splits into three slabs, each a − b thick, with faces
 // a², ab and b². So a³ − b³ = (a − b)(a² + ab + b²), and putting −b for b
-// gives a³ + b³ = (a + b)(a² − ab + b²).
+// gives a³ + b³ = (a + b)(a² − ab + b²). The finished figure shows the three
+// slabs drawn apart round the dashed corner that is gone.
 
 import { C, tint } from "../draw.ts";
 import type { Vec } from "../geo.ts";
-import { lesson, type Readout } from "../scene.ts";
+import { lesson, term } from "../scene.ts";
 import coolerWallVolumeImage from "../../images/cooler-wall-volume.svg";
 import repeatedDigits1001Image from "../../images/repeated-digits-1001.svg";
 
@@ -21,22 +22,12 @@ export default lesson((s) => {
   const b = s.slider({ label: "b =", at: { x: 1.6, y: -4.3 }, width: 3.6, min: 1, max: 5, value: 2, step: 1 });
 
   return {
-    steps: [
-      {
-        title: "A cube with a corner gone",
-        text: "Take a cube of side $a$ and cut a cube of side $b$ out of its top corner. What is left has volume $a^3 - b^3$. To find a factor, cut it into pieces that all share one measurement.",
-      },
-      {
-        title: "Three slabs",
-        text: "Slice it into three slabs, each $a - b$ thick: a bottom slab $a$ by $a$, a back slab $a$ by $b$, and a small slab $b$ by $b$. Their volumes are $(a - b)a^2$, $(a - b)ab$ and $(a - b)b^2$, so $a^3 - b^3 = (a - b)(a^2 + ab + b^2)$.",
-      },
-      {
-        title: "Sums of cubes",
-        text: "Put $-b$ for $b$: since $(-b)^3 = -b^3$, $a^3 + b^3 = (a + b)(a^2 - ab + b^2)$. A sum of cubes factors, though a sum of squares does not. For example $10^3 + 1 = 1001 = 11 \\cdot 91$, and $x^3 - 1 = (x - 1)(x^2 + x + 1)$.",
-      },
-    ],
+    idea: {
+      title: "The difference of cubes",
+      text: "A cube of side $a$ with a cube of side $b$ gone from its corner, the dashed gold one, has volume $a^3 - b^3$. It splits into three slabs, each $a - b$ thick, with faces $a^2$, $ab$ and $b^2$, so $a^3 - b^3 = (a - b)(a^2 + ab + b^2)$. Putting $-b$ for $b$ gives the sum of cubes, $a^3 + b^3 = (a + b)(a^2 - ab + b^2)$, so $10^3 + 1 = 1001 = 11 \\cdot 91$.",
+    },
 
-    draw(g, f) {
+    draw(g) {
       const x = a.value;
       const y = Math.min(b.value, x - 1);
       const h = x - y;
@@ -47,7 +38,7 @@ export default lesson((s) => {
         x: base.x + shift.x + ISO * (p - r) * u,
         y: base.y + shift.y + (q - 0.5 * (p + r)) * u,
       });
-      const cuboid = ({ lo, hi }: Box, color: string, shift: Vec, o: { alpha?: number; dash?: number[]; fill?: number } = {}): void => {
+      const cuboid = ({ lo, hi }: Box, color: string, shift: Vec, o: { dash?: number[]; term?: string } = {}): void => {
         const [x0, y0, z0] = lo;
         const [x1, y1, z1] = hi;
         if (x1 <= x0 || y1 <= y0 || z1 <= z0) return;
@@ -58,11 +49,12 @@ export default lesson((s) => {
           [[P(x0, y0, z1), P(x1, y0, z1), P(x1, y1, z1), P(x0, y1, z1)], 0.15],
         ];
         for (const [pts, shade] of faces) {
-          g.polygon(pts, { color, fill: o.dash ? undefined : tint(color, o.fill ?? shade), width: 2, alpha: o.alpha, dash: o.dash });
+          g.polygon(pts, { color, fill: o.dash ? undefined : tint(color, shade), width: 2, dash: o.dash, term: o.term, feature: o.term ? "area" : undefined });
         }
       };
 
-      const apart = f.step === 0 ? 0 : f.step === 1 ? f.at(1) : 1;
+      // The slabs drawn a little apart, round the corner that is gone.
+      const apart = 0.75;
       const slabs: Box[] = [
         { lo: [0, 0, 0], hi: [x, h, x] },
         { lo: [0, h, 0], hi: [h, x, x] },
@@ -73,42 +65,41 @@ export default lesson((s) => {
         { x: -0.9 * apart, y: 0.35 * apart },
         { x: 0.9 * apart, y: 0.35 * apart },
       ];
-      slabs.forEach((box, i) => cuboid(box, SLABS[i], shifts[i]));
-      if (f.step === 0) cuboid({ lo: [h, h, h], hi: [x, x, x] }, GONE, { x: 0, y: 0 }, { dash: [5, 4] });
+      cuboid({ lo: [h, h, h], hi: [x, x, x] }, GONE, { x: 0, y: 0 }, { dash: [5, 4] });
+      slabs.forEach((box, i) => cuboid(box, SLABS[i], shifts[i], { term: "rest" }));
 
-      // Each slab's face, labelled once the slabs part.
+      // Each slab's face.
       const names = ["a²", "ab", "b²"];
       const centres: [number, number, number][] = [
         [x / 2, h, x / 2],
         [h / 2, x, x / 2],
         [(h + x) / 2, x, h / 2],
       ];
-      if (f.step >= 1) {
-        centres.forEach(([p, q, r], i) => g.label(put(p, q, r, shifts[i]), names[i], { color: SLABS[i], size: 16, bold: true, alpha: apart }));
-      }
-      g.label(put(x, 0, x / 2, shifts[0]), "a − b", { color: C.dim, size: 13, bold: true, dx: 34, dy: 4, align: "left", alpha: f.step >= 1 ? apart : 0 });
+      centres.forEach(([p, q, r], i) => g.label(put(p, q, r, shifts[i]), names[i], { color: SLABS[i], size: 16, bold: true }));
+      g.label(put(x, 0, x / 2, shifts[0]), "a − b", { color: C.dim, size: 13, bold: true, dx: 34, dy: 4, align: "left" });
 
-      const lines: [string, string][] =
-        f.step === 0
-          ? [["a³ − b³", C.ink], [`${x}³ − ${y}³ = ${x ** 3 - y ** 3}`, C.ink]]
-          : f.step === 1
-            ? [["a³ − b³", C.ink], ["= (a − b)(a² + ab + b²)", C.ink], [`= ${h} × (${x * x} + ${x * y} + ${y * y})`, GONE]]
-            : [["a³ + b³", C.ink], ["= (a + b)(a² − ab + b²)", C.ink], [`${x ** 3 + y ** 3} = ${x + y} × ${x * x - x * y + y * y}`, GONE]];
-      lines.forEach(([text, color], i) => g.label({ x: 1.6, y: 2.4 - i * 0.9 }, text, { color, size: 18, bold: true, align: "left", alpha: i === lines.length - 1 ? f.at(f.step) : 1 }));
+      const lines: [string, string][] = [
+        ["a³ − b³", C.ink],
+        ["= (a − b)(a² + ab + b²)", C.ink],
+        [`= ${h} × (${x * x} + ${x * y} + ${y * y})`, GONE],
+      ];
+      lines.forEach(([text, color], i) => g.label({ x: 1.6, y: 2.4 - i * 0.9 }, text, { color, size: 18, bold: true, align: "left" }));
       if (b.value >= x) g.label({ x: 1.6, y: -1.6 }, `b must be less than a: using b = ${y}`, { color: C.red, size: 14, bold: true, align: "left" });
     },
 
-    readout(f) {
+    readout() {
       const x = a.value;
       const y = Math.min(b.value, x - 1);
-      const rows: Readout[] = [];
-      if (f.step <= 1) {
-        rows.push({ label: "Slab volumes", tex: `${x - y} \\cdot ${x * x} + ${x - y} \\cdot ${x * y} + ${x - y} \\cdot ${y * y} = ${x ** 3 - y ** 3}` });
-        rows.push({ label: "Difference of cubes", tex: `${x}^3 - ${y}^3 = ${x - y} \\cdot ${x * x + x * y + y * y}`, tone: "good" });
-      } else {
-        rows.push({ label: "Sum of cubes", tex: `${x}^3 + ${y}^3 = ${x ** 3 + y ** 3} = ${x + y} \\cdot ${x * x - x * y + y * y}`, tone: "good" });
-      }
-      return rows;
+      return [
+        { label: "Slab volumes", tex: `${x - y} \\cdot ${x * x} + ${x - y} \\cdot ${x * y} + ${x - y} \\cdot ${y * y}` },
+        { label: "Sum of cubes", tex: `${x}^3 + ${y}^3 = ${x ** 3 + y ** 3} = ${x + y} \\cdot ${x * x - x * y + y * y}` },
+      ];
+    },
+
+    key() {
+      const x = a.value;
+      const y = Math.min(b.value, x - 1);
+      return { label: "Difference of cubes", tex: `${x}^3 - ${y}^3 = ${x - y} \\cdot ${x * x + x * y + y * y} = ${term("rest", String(x ** 3 - y ** 3))}`, tone: "good" };
     },
 
     likes: [

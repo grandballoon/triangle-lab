@@ -1,4 +1,4 @@
-// The Explain tab of a lesson page's step column: the learner explains the
+// The Explain tab of a lesson page's idea column: the learner explains the
 // lesson's idea in their own words, and Claude checks what it shows they have
 // understood (explain.ts). Claude's remarks are highlighted on the words they
 // are about, from a layer behind the text box that lays the same text out the
@@ -33,7 +33,7 @@ import {
   type Explanation,
 } from "./explain.ts";
 import { submitsOnModEnter, touchFirst } from "./keys.ts";
-import { lessonName, questionHtml, stepLabel } from "./labels.ts";
+import { lessonName, questionHtml, ideaLabel } from "./labels.ts";
 import { placeRemarks, remarkAt, runsOf } from "./remarks.ts";
 import { openRecall, type RecallSync } from "./remote.ts";
 import { mendLink, signInLink } from "./signin.ts";
@@ -48,7 +48,7 @@ interface Recall {
   sync: Pick<RecallSync, "canCheck" | "explain" | "subscribe">;
 }
 
-/** The step column, which takes the pane under a tab of its own (lab/steps.ts). */
+/** The idea column, which takes the pane under a tab of its own (lab/idea.ts). */
 interface Column {
   addPane(label: string, pane: HTMLElement, onShow: () => void): void;
 }
@@ -58,7 +58,7 @@ export interface ExplainPane {
   refresh(): void;
 }
 
-/** Add the Explain tab to `column`. `where` says which lesson and step are current; null leaves the pane empty. */
+/** Add the Explain tab to `column`. `where` says which lesson and idea are current; null leaves the pane empty. */
 export function mountExplain(
   column: Column,
   where: () => Place | null,
@@ -197,7 +197,7 @@ export function mountExplain(
     set(lesson, asked);
     paint();
     const sent = asked.sent ?? "";
-    const review = await sync.explain({ lesson, step: stepLabel(here), text: sent });
+    const review = await sync.explain({ lesson, idea: ideaLabel(here), text: sent });
     // The lesson may have been swapped while Claude read it; the check is kept with its own.
     set(lesson, settleCheck(stateOf(lesson), sent, review));
     if (lesson === slug) paint();

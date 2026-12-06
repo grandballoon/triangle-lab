@@ -1,10 +1,11 @@
-// The volume of a regular octahedron of edge s. It splits along its middle
-// square into two square pyramids; half the square's diagonal and an edge give
-// the pyramid's height by Pythagoras, and two pyramids give the volume.
+// The volume of a regular octahedron of edge s. The finished figure splits it
+// along its middle square into two square pyramids and shows the right
+// triangle POA, where half the square's diagonal and an edge give the
+// pyramid's height by Pythagoras; two pyramids give the volume.
 
 import { C, tint } from "../draw.ts";
 import { fmt } from "../geo.ts";
-import { lesson, type Readout } from "../scene.ts";
+import { lesson, term } from "../scene.ts";
 import { dist3, faces, label3, lerp3, Orbit, p3, point3, polygon3, segment3 } from "../solid.ts";
 import { glass, pyramidSides, rightAngle3, tetraVolume } from "../kit/solids.ts";
 import octahedronD8DieImage from "../../images/octahedron-d8-die.svg";
@@ -36,28 +37,10 @@ export default lesson((s) => {
   };
 
   return {
-    steps: [
-      {
-        title: "Eight equilateral faces",
-        text: "A regular octahedron has eight equilateral triangles for faces, four meeting at each corner; every edge has length $s$. Turn it and change $s$. How much space does it enclose?",
-      },
-      {
-        title: "Two pyramids",
-        text: "The four edges round the middle form a square $ABCD$ of side $s$. It splits the solid into two congruent pyramids with this square as base, each of volume $\\tfrac13 s^2 \\cdot PO$.",
-      },
-      {
-        title: "Half a diagonal",
-        text: "The square's diagonal is $AC = s\\sqrt2$, and the centre $O$ is its midpoint, so $OA = \\tfrac{\\sqrt2}{2}s$.",
-      },
-      {
-        title: "The height",
-        text: "$PO$ is perpendicular to the square, so $POA$ is a right triangle with hypotenuse $PA = s$: $PO^2 = s^2 - \\tfrac12 s^2$, giving $PO = \\tfrac{\\sqrt2}{2}s$. It equals $OA$ — the upright slice $APCQ$ is a square too.",
-      },
-      {
-        title: "The volume",
-        text: "One pyramid: $\\tfrac13 \\cdot s^2 \\cdot \\tfrac{\\sqrt2}{2}s = \\tfrac{\\sqrt2}{6}s^3$. The octahedron is two of them: $V = \\tfrac{\\sqrt2}{3}s^3$.",
-      },
-    ],
+    idea: {
+      title: "Volume of a regular octahedron",
+      text: "A regular octahedron of edge $s$ is two square pyramids glued along the middle square $ABCD$ of side $s$. The centre $O$ is the midpoint of the diagonal $AC = s\\sqrt2$, so $OA = \\tfrac{\\sqrt2}{2}s$, and in the shaded right triangle $POA$ with hypotenuse $PA = s$ the height comes out the same: $PO = \\tfrac{\\sqrt2}{2}s$. Each pyramid is $\\tfrac13 \\cdot s^2 \\cdot \\tfrac{\\sqrt2}{2}s = \\tfrac{\\sqrt2}{6}s^3$, so the octahedron holds $V = \\tfrac{\\sqrt2}{3}s^3$.",
+    },
     likes: [
       {
         title: "Two pyramid tents, floor to floor",
@@ -91,32 +74,27 @@ export default lesson((s) => {
       },
     ],
 
-    draw(g, f) {
+    draw(g) {
       const { A, B, Cc, D, P, Q, O } = model();
       const square = [A, B, Cc, D];
       faces(
         g,
         cam,
-        [...pyramidSides(square, P), ...pyramidSides(square, Q)].map((pts) => ({ pts, ...glass(g.accent) })),
+        [...pyramidSides(square, P), ...pyramidSides(square, Q)].map((pts) => ({ pts, ...glass(g.accent), term: "solid", feature: "area" as const })),
       );
 
-      if (f.at(1) > 0) polygon3(g, cam, square, { fill: tint(SQUARE, 0.2), stroke: SQUARE, alpha: f.at(1) });
-      if (f.at(2) > 0) {
-        const alpha = f.at(2);
-        segment3(g, cam, A, Cc, { color: HALF_DIAGONAL, width: 2, dash: [6, 5], alpha });
-        segment3(g, cam, O, A, { color: HALF_DIAGONAL, width: 4, alpha });
-        point3(g, cam, O, { color: C.ink, r: 3.5, alpha });
-        label3(g, cam, O, "O", { dx: 12, dy: -12, alpha });
-      }
-      if (f.at(3) > 0) {
-        const alpha = f.at(3);
-        polygon3(g, cam, [P, O, A], { fill: tint(ALTITUDE, 0.22), stroke: null, alpha });
-        polygon3(g, cam, [A, P, Cc, Q], { stroke: tint(EDGE, 0.7), width: 2, dash: [3, 5], alpha });
-        segment3(g, cam, P, O, { color: ALTITUDE, width: 4, alpha });
-        segment3(g, cam, P, A, { color: EDGE, width: 4, alpha });
-        rightAngle3(g, cam, O, P, A, { color: ALTITUDE, alpha }, 0.24);
-        label3(g, cam, lerp3(P, A, 0.5), "s", { color: EDGE, dx: -13, dy: 8, alpha });
-      }
+      polygon3(g, cam, square, { fill: tint(SQUARE, 0.2), stroke: SQUARE, term: "square", feature: "area" });
+      segment3(g, cam, A, Cc, { color: HALF_DIAGONAL, width: 2, dash: [6, 5] });
+      polygon3(g, cam, [P, O, A], { fill: tint(ALTITUDE, 0.22), stroke: null });
+      // PO = OA, so the upright slice APCQ is a square too.
+      polygon3(g, cam, [A, P, Cc, Q], { stroke: tint(EDGE, 0.7), width: 2, dash: [3, 5] });
+      segment3(g, cam, O, A, { color: HALF_DIAGONAL, width: 4, term: "half" });
+      segment3(g, cam, P, O, { color: ALTITUDE, width: 4, term: "height" });
+      segment3(g, cam, P, A, { color: EDGE, width: 4 });
+      rightAngle3(g, cam, O, P, A, { color: ALTITUDE }, 0.24);
+      label3(g, cam, lerp3(P, A, 0.5), "s", { color: EDGE, dx: -13, dy: 8 });
+      point3(g, cam, O, { color: C.ink, r: 3.5 });
+      label3(g, cam, O, "O", { dx: 12, dy: -12 });
 
       label3(g, cam, A, "A", { dx: -14 });
       label3(g, cam, B, "B", { dx: 4, dy: -15 });
@@ -126,20 +104,20 @@ export default lesson((s) => {
       label3(g, cam, Q, "Q", { dy: -15 });
     },
 
-    readout(f) {
-      const { e, A, B, Cc, D, P, Q, O } = model();
-      const rows: Readout[] = [];
-      if (f.step === 0) rows.push({ label: "Edge", tex: `s = ${fmt(e)}` });
-      if (f.step >= 1) rows.push({ label: "Middle square", tex: `s^2 = ${fmt(dist3(A, B) * dist3(B, Cc), 2)}` });
-      if (f.step >= 2) rows.push({ label: "Half diagonal", tex: `OA = \\tfrac{\\sqrt2}{2}s = ${fmt(dist3(O, A), 2)}` });
-      if (f.step >= 3) rows.push({ label: "Height of a pyramid", tex: `PO = \\tfrac{\\sqrt2}{2}s = ${fmt(dist3(P, O), 2)}` });
-      if (f.step >= 4) {
-        // Measured as four tetrahedra round the axis PQ.
-        const measured = [A, B, Cc, D].reduce((sum, v, i, ring) => sum + tetraVolume(P, Q, v, ring[(i + 1) % 4]), 0);
-        rows.push({ label: "Volume", tex: `V = \\tfrac{\\sqrt2}{3}s^3 = ${fmt((Math.SQRT2 / 3) * e ** 3, 2)}` });
-        rows.push({ label: "Measured from the corners", tex: `${fmt(measured, 2)}`, tone: "good" });
-      }
-      return rows;
+    readout() {
+      const { A, B, P, O } = model();
+      return [
+        { label: "Middle square", tex: `s^2 = ${term("square", fmt(dist3(A, B) ** 2, 2))}` },
+        { label: "Half diagonal", tex: `OA = \\tfrac{\\sqrt2}{2}s = ${term("half", fmt(dist3(O, A), 2))}` },
+        { label: "Height of a pyramid", tex: `PO = \\tfrac{\\sqrt2}{2}s = ${term("height", fmt(dist3(P, O), 2))}` },
+      ];
+    },
+
+    key() {
+      const { A, B, Cc, D, P, Q } = model();
+      // Measured as four tetrahedra round the axis PQ.
+      const measured = [A, B, Cc, D].reduce((sum, v, i, ring) => sum + tetraVolume(P, Q, v, ring[(i + 1) % 4]), 0);
+      return { label: "Volume", tex: `V = \\tfrac{\\sqrt2}{3}s^3 = ${term("solid", fmt(measured, 2))}` };
     },
   };
 });

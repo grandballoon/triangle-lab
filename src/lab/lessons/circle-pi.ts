@@ -1,11 +1,11 @@
-// Circumference ÷ diameter is the same for every circle. A wheel rolls one
-// turn along the ground, leaving its rim behind as a straight trail; copies of
-// the diameter laid along the trail fit three times and a bit, whatever the
-// size of the wheel.
+// Circumference ÷ diameter is the same for every circle. The trail a wheel
+// leaves rolling one full turn along the ground is laid out in full, with
+// copies of the diameter beneath it: three fit, and a bit, whatever the size
+// of the wheel. The wheel can be rolled along its trail.
 
 import { C, tint } from "../draw.ts";
 import { add, clamp, fmt, polar, sub, TAU, vec } from "../geo.ts";
-import { lesson } from "../scene.ts";
+import { lesson, term } from "../scene.ts";
 import bikeWheelComputerImage from "../../images/bike-wheel-computer.svg";
 import cableDrumTurnsImage from "../../images/cable-drum-turns.svg";
 import cakeRibbonImage from "../../images/cake-ribbon.svg";
@@ -34,20 +34,10 @@ export default lesson((s) => {
   });
 
   return {
-    steps: [
-      {
-        title: "Roll the wheel",
-        text: "Drag the wheel to the right through one full turn. Its rim peels off onto the ground, so the finished trail is exactly as long as the circumference $C$.",
-      },
-      {
-        title: "Measure it in diameters",
-        text: "Lay copies of the diameter $d$ along the trail. Three fit, with a little left over: about $0.14$ of a diameter.",
-      },
-      {
-        title: "Every circle agrees",
-        text: "Change $d$ with the slider and roll again. The trail is always the same number of diameters long. That number is $\\pi \\approx 3.14$, so $C = \\pi d = 2\\pi r$.",
-      },
-    ],
+    idea: {
+      title: "Pi, the circumference over the diameter",
+      text: "A wheel rolled through one full turn lays its whole rim flat along the ground, so its trail is exactly as long as the circumference $C$. Copies of the diameter $d$ laid beneath the trail fit three times, with about $0.14$ of a diameter left over, and that is so for every size of wheel. The number of diameters is $\\pi \\approx 3.14$, so $C = \\pi d = 2\\pi r$.",
+    },
 
     likes: [
       {
@@ -113,7 +103,7 @@ export default lesson((s) => {
       },
     ],
 
-    draw(g, f) {
+    draw(g) {
       wheel.set(centreAt(turn));
       const r = d.value / 2;
       const around = Math.PI * d.value;
@@ -121,51 +111,48 @@ export default lesson((s) => {
       const end = START_X + around;
       const tick = g.px(8);
 
-      // Ground, with the whole turn marked out and the part laid so far lit.
+      // Ground, with the whole turn's trail laid out on it.
       g.segment(vec(START_X - 0.5, GROUND_Y), vec(7.7, GROUND_Y), { color: C.faint, width: 2 });
       for (const x of [START_X, end]) {
         g.segment(vec(x, GROUND_Y - tick), vec(x, GROUND_Y + tick), { color: C.dim, width: 2 });
       }
-      g.segment(vec(START_X, GROUND_Y), vec(wheel.x, GROUND_Y), { color: g.accent, width: 5 });
+      g.segment(vec(START_X, GROUND_Y), vec(end, GROUND_Y), { color: g.accent, width: 5, term: "circumference" });
 
-      // The wheel: the rim still to be laid down stays lit, and a diameter
-      // turns with it.
+      // The wheel, with a diameter that turns as it rolls.
       const mark = polar(wheel, r, -Math.PI / 2 - rolled);
-      g.circle(wheel, r, { color: C.dim, width: 2, fill: tint(g.accent, 0.08) });
-      if (turn < 1) g.arc(wheel, r, -Math.PI / 2, -Math.PI / 2 + TAU - rolled, { color: g.accent, width: 5 });
-      g.segment(mark, sub(add(wheel, wheel), mark), { color: DIAMETER, width: 3 });
+      g.circle(wheel, r, { color: g.accent, width: 4, fill: tint(g.accent, 0.08) });
+      g.segment(mark, sub(add(wheel, wheel), mark), { color: DIAMETER, width: 3, term: "diameter" });
       g.point(mark, { color: g.accent });
 
-      if (f.at(1) > 0) {
-        const alpha = f.at(1);
-        for (let i = 0; i < 3; i++) {
-          const a = vec(START_X + i * d.value, RULER_Y);
-          const b = vec(a.x + d.value, RULER_Y);
-          g.segment(a, b, { color: DIAMETER, width: 4, alpha });
-          g.segment(vec(b.x, RULER_Y - tick), vec(b.x, RULER_Y + tick), { color: DIAMETER, width: 2, alpha });
-          g.along(a, b, "d", { color: DIAMETER, offset: -18, alpha });
-        }
-        g.segment(vec(START_X, RULER_Y - tick), vec(START_X, RULER_Y + tick), { color: DIAMETER, width: 2, alpha });
-        g.segment(vec(START_X + 3 * d.value, RULER_Y), vec(end, RULER_Y), { color: LEFTOVER, width: 4, alpha });
-        g.segment(vec(end, RULER_Y), vec(end, GROUND_Y), { color: C.dim, width: 1.5, dash: [4, 4], alpha });
-        g.label(vec(end, RULER_Y), "+ 0.14 d", { color: LEFTOVER, size: 14, align: "left", dx: 10, alpha });
+      // Copies of the diameter laid along the trail.
+      for (let i = 0; i < 3; i++) {
+        const a = vec(START_X + i * d.value, RULER_Y);
+        const b = vec(a.x + d.value, RULER_Y);
+        g.segment(a, b, { color: DIAMETER, width: 4, term: "diameter" });
+        g.segment(vec(b.x, RULER_Y - tick), vec(b.x, RULER_Y + tick), { color: DIAMETER, width: 2 });
+        g.along(a, b, "d", { color: DIAMETER, offset: -18 });
       }
+      g.segment(vec(START_X, RULER_Y - tick), vec(START_X, RULER_Y + tick), { color: DIAMETER, width: 2 });
+      g.segment(vec(START_X + 3 * d.value, RULER_Y), vec(end, RULER_Y), { color: LEFTOVER, width: 4 });
+      g.segment(vec(end, RULER_Y), vec(end, GROUND_Y), { color: C.dim, width: 1.5, dash: [4, 4] });
+      g.label(vec(end, RULER_Y), "+ 0.14 d", { color: LEFTOVER, size: 14, align: "left", dx: 10 });
     },
 
     readout() {
       const r = d.value / 2;
-      const around = Math.PI * d.value;
-      const laid = turn * around;
       return [
-        { label: "Diameter", tex: `d = 2r = 2(${fmt(r, 2)}) = ${fmt(d.value, 2)}` },
-        { label: "Trail so far", tex: `${fmt(laid, 2)} = ${fmt(laid / d.value, 2)}\\,d` },
-        { label: "One full turn", tex: `C = \\pi d = 2\\pi r = ${fmt(around, 2)}` },
-        {
-          label: "The same for every circle",
-          tex: `\\frac{C}{d} = \\frac{${fmt(around, 2)}}{${fmt(d.value, 2)}} = ${fmt(around / d.value, 4)}\\ldots`,
-          tone: "good",
-        },
+        { label: "Diameter", tex: `d = 2r = 2(${fmt(r, 2)}) = ${term("diameter", fmt(d.value, 2))}` },
+        { label: "Circumference, the trail", tex: `C = \\pi d = 2\\pi r = ${term("circumference", fmt(Math.PI * d.value, 2))}` },
       ];
+    },
+
+    key() {
+      const around = Math.PI * d.value;
+      return {
+        label: "The same for every circle",
+        tex: `\\frac{C}{d} = \\frac{${term("circumference", fmt(around, 2))}}{${term("diameter", fmt(d.value, 2))}} = ${fmt(around / d.value, 4)}\\ldots`,
+        tone: "good",
+      };
     },
   };
 });

@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360">
+  <rect width="640" height="360" fill="#131a23"/>
+  <g stroke="#0b0f14" stroke-linejoin="round" stroke-linecap="round" stroke-width="6">
+    <path d="M20 150 H300 V210 H20" fill="#f3ead8"/>
+  </g>
+  <path d="M40 180 H232" fill="none" stroke="#8fa3b8" stroke-width="10" stroke-dasharray="14 10" stroke-linecap="round"/>
+  <rect x="250" y="156" width="40" height="48" rx="6" fill="#f2c14e" fill-opacity="0.3" stroke="#f2c14e" stroke-width="4"/>
+  <text x="270" y="194" font-family="system-ui, sans-serif" font-weight="700" text-anchor="middle" font-size="34" fill="#0b0f14">3</text>
+  <circle cx="470" cy="180" r="100" fill="none" stroke="#f2c14e" stroke-width="4" stroke-dasharray="10 8" stroke-linejoin="round" stroke-linecap="round"/>
+  <g fill="none" stroke="#f2c14e" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M539 92 L541 109 L523 107 M558 249 L541 251 L543 233 M401 268 L399 251 L417 253 M382 111 L399 109 L397 127"/>
+  </g>
+  <g fill="#5a6878" stroke="#0b0f14" stroke-width="6">
+    <circle cx="470" cy="80" r="32" fill="#2a3340" stroke="#f2c14e"/><circle cx="570" cy="180" r="32"/><circle cx="470" cy="280" r="32"/><circle cx="370" cy="180" r="32"/>
+  </g>
+  <g font-family="system-ui, sans-serif" font-weight="700" text-anchor="middle" font-size="34" fill="#f3ead8"><text x="470" y="92" fill="#f2c14e">3</text><text x="570" y="192">9</text><text x="470" y="292">7</text><text x="370" y="192">1</text></g>
+</svg>

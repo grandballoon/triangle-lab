@@ -2,10 +2,12 @@
 // Sliding the small radius along the tangent makes a right triangle on the
 // line of centres with hypotenuse d and leg R − r (open belt) or R + r
 // (crossed belt); it gives both the tangent length and the angles of the arcs.
+// The finished figure shows that triangle, the rectangle that slides the
+// tangent onto it, and the angle each arc spans, all at once.
 
 import { C, tint } from "../draw.ts";
 import { dist, fmt, onSegment, polar, TAU, toDeg, vec } from "../geo.ts";
-import { lesson } from "../scene.ts";
+import { lesson, term } from "../scene.ts";
 import beltCrossedPulleysImage from "../../images/belt-crossed-pulleys.svg";
 import beltOpenPulleysImage from "../../images/belt-open-pulleys.svg";
 
@@ -59,32 +61,11 @@ export default lesson((s) => {
   }
 
   return {
-    steps: [
-      {
-        title: "A belt on two wheels",
-        text: "Drag $O_2$ and the sliders to change the spacing and the two radii. The belt is two straight tangents joined by two arcs. Try the crossed belt too. How long is each straight piece?",
-      },
-      {
-        title: "Centres and radii",
-        text: "Join the centres, a distance $d$ apart, and draw the radii to the ends $T_1$, $T_2$ of one tangent. A tangent is perpendicular to the radius at its point of contact, so both radii are perpendicular to the same line and therefore parallel.",
-      },
-      {
-        title: "Slide the tangent",
-        text: "Through $O_2$ draw a parallel to the tangent, meeting line $O_1T_1$ at $H$. Then $HT_1T_2O_2$ is a rectangle, so $HO_2 = T_1T_2$ and $HT_1 = r$. That leaves $O_1H = R - r$ for the open belt, $R + r$ for the crossed one.",
-      },
-      {
-        title: "Pythagoras",
-        text: "Triangle $O_1HO_2$ has a right angle at $H$ and hypotenuse $d$. So the tangent length is $t = \\sqrt{d^2 - (R - r)^2}$ for the open belt and $t = \\sqrt{d^2 - (R + r)^2}$ for the crossed belt.",
-      },
-      {
-        title: "The arcs",
-        text: "In that triangle $\\cos\\alpha = O_1H / d$. By symmetry the belt is off the big wheel for $2\\alpha$, so it hugs $2\\pi - 2\\alpha$ of it. On the small wheel it hugs $2\\alpha$ when open and $2\\pi - 2\\alpha$ when crossed.",
-      },
-      {
-        title: "The whole belt",
-        text: "An arc of angle $\\theta$ radians on a circle of radius $\\rho$ has length $\\rho\\theta$. Add the two arcs to the two tangents and you have the belt's length, from nothing but $d$, $R$ and $r$.",
-      },
-    ],
+    idea: {
+      title: "The length of a belt",
+      text: "A belt round two wheels is two straight tangents joined by two arcs. Both radii to a tangent's ends $T_1$, $T_2$ are perpendicular to it, so they are parallel, and sliding the tangent along them to end at $O_2$ makes the rectangle $HT_1T_2O_2$. That leaves the shaded right triangle $O_1HO_2$ with hypotenuse $d$ and leg $O_1H = R - r$ for the open belt, $R + r$ for the crossed one, so the tangent is $t = \\sqrt{d^2 - (R \\mp r)^2}$ and $\\cos\\alpha = O_1H / d$. The belt hugs $2\\pi - 2\\alpha$ of the big wheel, and $2\\alpha$ of the small one when open or $2\\pi - 2\\alpha$ when crossed; an arc of angle $\\theta$ on radius $\\rho$ is $\\rho\\theta$ long, so two tangents and two arcs give the whole belt from $d$, $R$ and $r$ alone.",
+    },
+
     likes: [
       {
         title: "The chain on a bike",
@@ -118,67 +99,58 @@ export default lesson((s) => {
       },
     ],
 
-    draw(g, f) {
-      const { R, r, crossed, alpha, tangent, T1, T2, U1, U2, H, smallArc } = figure();
+    draw(g) {
+      const { R, r, crossed, alpha, tangent, T1, T2, H, smallArc } = figure();
       const legText = crossed ? "R + r" : "R − r";
 
       g.circle(O1, R, { color: C.dim, width: 2, fill: tint(BIG, 0.08) });
       g.circle(O2, r, { color: C.dim, width: 2, fill: tint(SMALL, 0.08) });
+      g.polygon([O1, H, O2], { fill: tint(LEG, 0.16), stroke: null });
 
-      if (f.at(2) > 0) {
-        g.polygon([O1, H, O2], { fill: tint(LEG, 0.16), stroke: null, alpha: f.at(2) });
-      }
-      if (f.at(1) > 0) {
-        const a = f.at(1);
-        g.segment(O1, O2, { color: C.ink, width: 2, dash: [7, 6], alpha: a });
-        g.along(O1, O2, "d", { offset: -14, alpha: a });
-        g.segment(O1, T1, { color: BIG, alpha: a });
-        g.segment(O2, T2, { color: SMALL, alpha: a });
-        g.angle(O1, T1, T2, { color: C.ink, r: 15, width: 2, alpha: a });
-        g.angle(O2, T2, T1, { color: C.ink, r: 15, width: 2, alpha: a });
-        g.label(T1, "T₁", { dx: -4, dy: 18, alpha: a });
-        g.label(T2, "T₂", { dx: crossed ? -4 : 6, dy: crossed ? -18 : 18, alpha: a });
-      }
-      if (f.at(2) > 0) {
-        const a = f.at(2);
-        g.segment(H, O2, { color: g.accent, width: 2.5, dash: [8, 6], alpha: a });
-        g.chevrons(H, O2, 1, { color: g.accent, alpha: a });
-        g.chevrons(T1, T2, 1, { color: C.ink, alpha: a });
-        g.segment(O1, H, { color: LEG, width: 4, alpha: a });
-        g.segment(H, T1, { color: SMALL, width: 4, alpha: a });
-        g.ticks(H, T1, 1, { color: SMALL, alpha: a });
-        g.ticks(O2, T2, 1, { color: SMALL, alpha: a });
-        g.angle(O1, H, O2, { color: C.ink, r: 15, width: 2, alpha: a });
-        g.along(O1, H, legText, { color: LEG, offset: 18, alpha: a });
-        g.point(H, { color: LEG, alpha: a });
-        g.label(H, "H", { color: LEG, dx: 14, dy: crossed ? 14 : -2, alpha: a });
-      }
-      if (f.at(3) > 0) {
-        g.along(H, O2, `t = ${fmt(tangent, 2)}`, { color: g.accent, offset: -16, alpha: f.at(3) });
-      }
-      if (f.at(4) > 0) {
-        const a = f.at(4);
-        g.angleMark(O1, 0, alpha, { color: LEG, fill: true, r: 30, label: "α", square: false, alpha: a });
-        g.angleMark(O1, alpha, TAU - alpha, { color: BIG, r: 14, width: 2, square: false, alpha: a });
-        g.label(vec(O1.x - R, AXIS_Y), "2π − 2α", { color: BIG, dx: 40, size: 14, alpha: a });
-        const from = crossed ? Math.PI + alpha : -alpha;
-        g.angleMark(O2, from, from + smallArc, { color: SMALL, r: 12, width: 2, square: false, alpha: a });
-        g.label(vec(O2.x + r, AXIS_Y), crossed ? "2π − 2α" : "2α", { color: SMALL, dx: 14, size: 14, align: "left", alpha: a });
-      }
+      g.segment(O1, O2, { color: C.ink, width: 2, dash: [7, 6] });
+      g.along(O1, O2, "d", { offset: -14 });
+      g.segment(O1, T1, { color: BIG });
+      g.segment(O2, T2, { color: SMALL });
+      g.angle(O1, T1, T2, { color: C.ink, r: 15, width: 2 });
+      g.angle(O2, T2, T1, { color: C.ink, r: 15, width: 2 });
+      g.label(T1, "T₁", { dx: -4, dy: 18 });
+      g.label(T2, "T₂", { dx: crossed ? -4 : 6, dy: crossed ? -18 : 18 });
 
-      // The belt itself, on top.
-      const beltStyle = { color: g.accent, width: 4 };
-      g.segment(T1, T2, beltStyle);
-      g.segment(U1, U2, beltStyle);
-      g.arc(O1, R, alpha, TAU - alpha, beltStyle);
+      g.segment(H, O2, { color: g.accent, width: 2.5, dash: [8, 6], term: "t" });
+      g.chevrons(H, O2, 1, { color: g.accent });
+      g.chevrons(T1, T2, 1, { color: C.ink });
+      g.segment(O1, H, { color: LEG, width: 4 });
+      g.segment(H, T1, { color: SMALL, width: 4 });
+      g.ticks(H, T1, 1, { color: SMALL });
+      g.ticks(O2, T2, 1, { color: SMALL });
+      g.angle(O1, H, O2, { color: C.ink, r: 15, width: 2 });
+      g.along(O1, H, legText, { color: LEG, offset: 18 });
+      g.point(H, { color: LEG });
+      g.label(H, "H", { color: LEG, dx: 14, dy: crossed ? 14 : -2 });
+      g.along(H, O2, `t = ${fmt(tangent, 2)}`, { color: g.accent, offset: -16 });
+
+      g.angleMark(O1, 0, alpha, { color: LEG, fill: true, r: 30, label: "α", square: false });
+      g.angleMark(O1, alpha, TAU - alpha, { color: BIG, r: 14, width: 2, square: false });
+      g.label(vec(O1.x - R, AXIS_Y), "2π − 2α", { color: BIG, dx: 40, size: 14 });
       const from = crossed ? Math.PI + alpha : -alpha;
-      g.arc(O2, r, from, from + smallArc, beltStyle);
+      g.angleMark(O2, from, from + smallArc, { color: SMALL, r: 12, width: 2, square: false });
+      g.label(vec(O2.x + r, AXIS_Y), crossed ? "2π − 2α" : "2α", { color: SMALL, dx: 14, size: 14, align: "left" });
+
+      // The belt itself, on top, as one loop: a tangent, round the small
+      // wheel, the other tangent, and round the big wheel back.
+      const around = (centre: typeof O1, radius: number, start: number, sweep: number) =>
+        Array.from({ length: 49 }, (_, i) => polar(centre, radius, start + (sweep * i) / 48));
+      g.path(
+        [
+          T1,
+          ...(crossed ? around(O2, r, from, smallArc) : around(O2, r, from + smallArc, -smallArc)),
+          ...around(O1, R, TAU - alpha, -(TAU - 2 * alpha)),
+        ],
+        { color: g.accent, width: 4, term: "belt" },
+      );
 
       g.point(O1, { color: C.ink });
       g.label(O1, "O₁", { dx: -4, dy: -16 });
-      if (f.step === 0) {
-        g.along(T1, T2, `t = ${fmt(tangent, 2)}`, { color: g.accent, offset: 16 });
-      }
     },
 
     readout() {
@@ -190,7 +162,7 @@ export default lesson((s) => {
         { label: "Spacing and radii", tex: `d = ${fmt(d, 2)},\\; R = ${fmt(R)},\\; r = ${fmt(r)}` },
         {
           label: "Tangent from the right triangle",
-          tex: `t = \\sqrt{d^2 - (R ${sign} r)^2} = ${fmt(tangent, 2)}`,
+          tex: `t = \\sqrt{d^2 - (R ${sign} r)^2} = ${term("t", fmt(tangent, 2))}`,
         },
         { label: "Measured on the figure", tex: `T_1T_2 = ${fmt(dist(T1, T2), 2)}`, tone: "good" },
         {
@@ -198,8 +170,12 @@ export default lesson((s) => {
           tex: `\\alpha = \\cos^{-1}\\tfrac{R ${sign} r}{d} = ${fmt(toDeg(alpha))}^\\circ = ${fmt(alpha, 2)}\\text{ rad}`,
         },
         { label: "The two arcs", tex: `R(2\\pi - 2\\alpha) + ${smallTex} = ${fmt(arcs, 2)}` },
-        { label: "Belt length", tex: `2t + \\text{arcs} = ${fmt(2 * tangent + arcs, 2)}` },
       ];
+    },
+
+    key() {
+      const { R, r, tangent, bigArc, smallArc } = figure();
+      return { label: "Belt length", tex: `2t + \\text{arcs} = ${term("belt", fmt(2 * tangent + R * bigArc + r * smallArc, 2))}` };
     },
   };
 });

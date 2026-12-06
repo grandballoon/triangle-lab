@@ -1,27 +1,23 @@
-// Parts · Four — Altitudes (first, drag-driven implementation).
+// Parts · Six — Altitudes.
 //
 // Fifteen static triangles — from the three basic classifications through the
 // classic right triangles (45-45-90, 30-60-90), a knife-edge 89°/91° pair,
 // the classic extend-BC-to-D figure and a 100°-to-140° obtuse progression
 // over one base — living in a world taller than the screen: scroll the wheel
-// (or drag empty space) to pan vertically. The webcam stays fixed behind
+// (or drag the canvas) to pan vertically. The webcam stays fixed behind
 // everything and the triangles keep the same size; only the geometry pans.
 //
-// On each triangle, every vertex sprouts a short outward stub carrying a knob.
-// Grab a knob and pull it toward the foot of the perpendicular on the line
-// containing the opposite side — the segment follows your hand in any
-// direction, capped at 130% of the finished altitude. Where a foot falls
-// outside its side (the obtuse triangles), the side shows a gold dashed
-// extension, named for the side it extends, so the perpendicular has
-// somewhere to land; it brightens while that altitude is pulled and stays lit
-// once it locks. Reach the foot and the altitude
-// pulses once, locks along the true perpendicular, gets a right-angle marker
-// at its foot, and is labelled h with its vertex subscript. Lock all three and
-// the orthocenter H lights up with three brief pulses: inside the acute,
-// equilateral, and isosceles triangles (coinciding with the centroid on the
-// equilateral, riding the symmetry axis on the isosceles), exactly on the
-// right-angle vertex of the right one, and outside the obtuse ones — the
-// flatter the triangle, the farther H flies.
+// Each triangle is drawn finished: all three altitudes, each meeting the
+// line through the opposite side at a right angle, marked at its foot and
+// labelled h with its vertex subscript. Where a foot falls outside its side
+// (the obtuse triangles), the side carries a gold dashed extension, named
+// for the side it extends, so the perpendicular has somewhere to land, and
+// dashed continuations carry the altitude lines on to where they meet. The
+// orthocenter H is lit on every triangle, and the caption says where it
+// landed: inside the acute, equilateral and isosceles triangles (coinciding
+// with the centroid on the equilateral, riding the symmetry axis on the
+// isosceles), exactly on the right-angle vertex of the right ones, and
+// outside the obtuse ones — the flatter the triangle, the farther H flies.
 //
 // The page also carries an HTML "Notes & solutions" drawer (see altitudes.html)
 // with the concept write-up and the Example 11-1 / Exercise 11-1..3 proofs.
@@ -29,7 +25,7 @@
 // Self-contained on purpose, matching inequality.ts / congruence.ts / etc. — only
 // the webcam device and this file's own little vector helpers are involved.
 
-import { fillFitted, grabRadius } from "./fit.ts";
+import { fillFitted } from "./fit.ts";
 import { capturePointer, releasePointer } from "./pointer.ts";
 import { startWebcam } from "./webcam.ts";
 
@@ -45,51 +41,23 @@ interface Band {
   h: number;
 }
 
-interface Pulse {
-  center: Vec;
-  age: number; // seconds since it fired
-  color: string;
-}
-
-interface Altitude {
-  vertex: number; // index (0,1,2) of the vertex this altitude drops from
-  locked: boolean; // true once its free end has reached the perpendicular foot
-  drag: Vec | null; // live free-end while being pulled; null when idle (parked on the stub)
-}
-
 interface Lesson {
-  name: string; // shown under the triangle until H appears
   shape: [Vec, Vec, Vec]; // normalized vertices, y down, roughly within ±1.5
-  doneCaption: string; // shown once H appears, says where it landed
+  caption: string; // shown under the triangle, says where H landed
   verts: [Vec, Vec, Vec];
   band: Band;
-  altitudes: [Altitude, Altitude, Altitude];
-  pulses: Pulse[];
-  // Orthocenter celebration: -1 = not yet triggered; otherwise seconds elapsed
-  // since all three altitudes locked, used to stagger three brief pulses.
-  celebrateAge: number;
-  celebrateFired: number; // how many of the three celebration pulses have spawned
 }
 
-const ACCENT = "#fb7185"; // an altitude currently being pulled
-const DONE = "#38d9a9"; // a locked altitude, the orthocenter, and their pulses
+const DONE = "#38d9a9"; // the altitudes and the orthocenter
 const EXTEND = "#fbbf24"; // a side extended past its end to meet an altitude's foot
-const STUB = "rgba(251,113,133,0.55)"; // the idle outward stub — visibly grabbable, still discreet
-const BASE_LINE = "rgba(233,240,247,0.28)"; // triangle sides + foot targets, kept discreet
+const BASE_LINE = "rgba(233,240,247,0.5)"; // triangle sides, quieter than the altitudes
 const H_TEXT = "rgba(233,240,247,0.85)";
-const CAPTION = "rgba(233,240,247,0.5)";
 
-const GRAB_RADIUS = 34;
 const TWO_PI = Math.PI * 2;
 const TOP_MARGIN = 64; // room for the top bar above the three bands
 
-const STUB_LEN = 26; // length of the outward starting stub, in screen px
-const LENGTH_CAP = 1.3; // free end can reach at most 130% of the finished altitude
-const SNAP_RADIUS = 22; // free end this close to the foot counts as "arrived"
-const PULSE_LIFE = 0.6;
-const CELEBRATE_GAP = 0.22; // seconds between the three orthocenter pulses
 const EXTENSION_OVERHANG = 16; // dashed side extension runs this far past the foot
-const MARKER = 11; // side length of the right-angle marker at a locked foot
+const MARKER = 11; // side length of the right-angle marker at a foot
 const SHAPE_SCALE = 0.3; // normalized units → fraction of min(band.w, band.h)
 const MIN_BAND_W = 400; // a band is never narrower than this, unless the canvas is
 
@@ -103,13 +71,11 @@ const ctx = canvas.getContext("2d")!;
 
 let W = 0;
 let H = 0;
-// Which altitude is being dragged, as [lessonIndex, altitudeIndex].
-let grabbed: [number, number] | null = null;
 // Vertical pan through the world of triangle rows; the camera (webcam,
 // top fade, hints) never moves — only this does.
 let scrollY = 0;
 let maxScroll = 0;
-// Live pan drag on empty space, as the pointer's last clientY.
+// Live pan drag, as the pointer's last clientY.
 let panFrom: number | null = null;
 
 // Each shape is centered so its whole figure — vertices, feet, and H — sits
@@ -117,32 +83,22 @@ let panFrom: number | null = null;
 // perpendicular legs meeting at C, so its orthocenter IS vertex C; the first
 // obtuse one is kept mildly obtuse (~112° at C) so H lands just outside, while
 // the very flat one (~130° at C) sends H a full triangle-height away.
-function makeLesson(name: string, shape: [Vec, Vec, Vec], doneCaption: string): Lesson {
+function makeLesson(shape: [Vec, Vec, Vec], caption: string): Lesson {
   return {
-    name,
     shape,
-    doneCaption,
+    caption,
     verts: [
       { x: 0, y: 0 },
       { x: 0, y: 0 },
       { x: 0, y: 0 },
     ],
     band: { cx: 0, cy: 0, w: 0, h: 0 },
-    altitudes: [0, 1, 2].map((vertex) => ({ vertex, locked: false, drag: null })) as [
-      Altitude,
-      Altitude,
-      Altitude,
-    ],
-    pulses: [],
-    celebrateAge: -1,
-    celebrateFired: 0,
   };
 }
 
 const lessons: Lesson[] = [
   // The three basic classifications.
   makeLesson(
-    "acute triangle",
     [
       { x: -1.05, y: 0.85 },
       { x: 1.1, y: 0.6 },
@@ -151,7 +107,6 @@ const lessons: Lesson[] = [
     "acute — H lands inside",
   ),
   makeLesson(
-    "right triangle",
     [
       { x: 1.1025, y: 0.3169 },
       { x: -1.1025, y: -0.6649 },
@@ -160,7 +115,6 @@ const lessons: Lesson[] = [
     "right — H sits on the right-angle vertex C",
   ),
   makeLesson(
-    "obtuse triangle",
     [
       { x: -1.25, y: 0.95 },
       { x: 1.25, y: 0.7 },
@@ -170,7 +124,6 @@ const lessons: Lesson[] = [
   ),
   // Symmetry, and how far H can stray.
   makeLesson(
-    "equilateral triangle",
     [
       { x: -0.87, y: 0.75 },
       { x: 0.87, y: 0.75 },
@@ -179,7 +132,6 @@ const lessons: Lesson[] = [
     "equilateral — H doubles as the centroid G",
   ),
   makeLesson(
-    "isosceles triangle",
     [
       { x: -0.8, y: 0.75 },
       { x: 0.8, y: 0.75 },
@@ -188,7 +140,6 @@ const lessons: Lesson[] = [
     "isosceles — H rides the axis of symmetry",
   ),
   makeLesson(
-    "very obtuse triangle",
     [
       { x: -1.25, y: 1.415 },
       { x: 1.3, y: 1.215 },
@@ -199,7 +150,6 @@ const lessons: Lesson[] = [
   // The classic right triangles, whose legs double as altitudes, and an
   // obtuse corner at A, where the other two sides get extended.
   makeLesson(
-    "right isosceles (45-45-90)",
     [
       { x: -1.0607, y: -0.5303 },
       { x: 1.0607, y: -0.5303 },
@@ -208,7 +158,6 @@ const lessons: Lesson[] = [
     "45-45-90 — H on C, whose altitude bisects the hypotenuse",
   ),
   makeLesson(
-    "the 30-60-90 right triangle",
     [
       { x: -0.9, y: 0.5196 },
       { x: 0.9, y: -0.5196 },
@@ -217,7 +166,6 @@ const lessons: Lesson[] = [
     "30-60-90 — the legs are altitudes, so H is at C",
   ),
   makeLesson(
-    "triangle obtuse at A",
     [
       { x: -0.4653, y: -0.334 },
       { x: 1.5347, y: 0.016 },
@@ -228,7 +176,6 @@ const lessons: Lesson[] = [
   // The knife-edge pair around 90°, where H crosses straight through the
   // vertex, and the classic extend-BC-to-D figure.
   makeLesson(
-    "almost right — 89° at C",
     [
       { x: -1.1, y: 0.5389 },
       { x: 1.1, y: 0.5389 },
@@ -237,7 +184,6 @@ const lessons: Lesson[] = [
     "89° — just acute, so H squeaks inside near C",
   ),
   makeLesson(
-    "barely obtuse — 91° at C",
     [
       { x: -1.1, y: 0.5388 },
       { x: 1.1, y: 0.5388 },
@@ -246,18 +192,16 @@ const lessons: Lesson[] = [
     "91° — just obtuse, so H slips outside past C",
   ),
   makeLesson(
-    "the classic figure",
     [
       { x: 1.125, y: -1.2922 },
       { x: -1.125, y: 0.3078 },
       { x: 0.425, y: 0.3078 },
     ],
-    "extend BC to D, and altitude AD can land",
+    "BC extended to D, where altitude AD lands",
   ),
   // An obtuse progression over one base: as C flattens from 100° to 140°,
   // the feet run up the extensions and H marches away.
   makeLesson(
-    "obtuse: 100° at C",
     [
       { x: -1, y: 0.5859 },
       { x: 1, y: 0.5859 },
@@ -266,7 +210,6 @@ const lessons: Lesson[] = [
     "100° — H steps just outside",
   ),
   makeLesson(
-    "obtuse: 120° at C",
     [
       { x: -1, y: 0.8573 },
       { x: 1, y: 0.8573 },
@@ -275,7 +218,6 @@ const lessons: Lesson[] = [
     "120° — farther still",
   ),
   makeLesson(
-    "obtuse: 140° at C",
     [
       { x: -1, y: 1.3673 },
       { x: 1, y: 1.3673 },
@@ -318,7 +260,7 @@ function perpendicularFoot(p: Vec, a: Vec, b: Vec): { point: Vec; t: number } {
   return { point: add(a, scale(ab, t)), t };
 }
 
-/** The foot of the altitude from vertex `k` — the target its knob aims for. */
+/** The foot of the altitude from vertex `k`. */
 function altitudeFoot(v: [Vec, Vec, Vec], k: number): { point: Vec; t: number } {
   const [a, b] = oppositeSide(v, k);
   return perpendicularFoot(v[k], a, b);
@@ -333,22 +275,6 @@ function orthocenter(v: [Vec, Vec, Vec]): Vec {
   const dp = sub(v[1], v[0]);
   const t = (dp.x * d1.y - dp.y * d1.x) / denom;
   return add(v[0], scale(d0, t));
-}
-
-/** Outward direction at vertex `k` — away from the altitude's foot, i.e. the
- *  reverse of the altitude. The idle stub points this way. */
-function outward(v: [Vec, Vec, Vec], k: number): Vec {
-  return unit(sub(v[k], altitudeFoot(v, k).point));
-}
-
-/** Where an altitude's free end (its knob) currently sits: parked on the
- *  outward stub when idle, on the perpendicular foot once locked, or wherever
- *  the drag has pulled it in between. */
-function knobPos(lesson: Lesson, alt: Altitude): Vec {
-  const v = lesson.verts;
-  if (alt.locked) return altitudeFoot(v, alt.vertex).point;
-  if (alt.drag) return alt.drag;
-  return add(v[alt.vertex], scale(outward(v, alt.vertex), STUB_LEN));
 }
 
 // --- layout ----------------------------------------------------------------
@@ -392,55 +318,19 @@ function layout(): void {
 
 // --- interaction -------------------------------------------------------------
 
-/** Pointer position in WORLD coordinates — screen position plus the pan. */
-function pointer(e: PointerEvent): Vec {
-  const r = canvas.getBoundingClientRect();
-  return { x: e.clientX - r.left, y: e.clientY - r.top + scrollY };
-}
-
 canvas.addEventListener("pointerdown", (e) => {
-  const p = pointer(e);
-  let best: [number, number] | null = null;
-  let bestD = grabRadius(e.pointerType, GRAB_RADIUS);
-  for (let i = 0; i < lessons.length; i++) {
-    for (let k = 0; k < 3; k++) {
-      const alt = lessons[i].altitudes[k];
-      if (alt.locked) continue;
-      const d = dist(p, knobPos(lessons[i], alt));
-      if (d <= bestD) {
-        bestD = d;
-        best = [i, k];
-      }
-    }
-  }
   canvas.classList.add("grabbing");
   capturePointer(canvas, e);
-  if (best) {
-    grabbed = best;
-    drive(best, p);
-  } else {
-    // Nothing under the hand: drag the world instead.
-    panFrom = e.clientY;
-  }
+  panFrom = e.clientY;
 });
 
 canvas.addEventListener("pointermove", (e) => {
-  if (grabbed) {
-    drive(grabbed, pointer(e));
-  } else if (panFrom !== null) {
-    scrollY = clamp(scrollY - (e.clientY - panFrom), 0, maxScroll);
-    panFrom = e.clientY;
-  }
+  if (panFrom === null) return;
+  scrollY = clamp(scrollY - (e.clientY - panFrom), 0, maxScroll);
+  panFrom = e.clientY;
 });
 
 function endDrag(e: PointerEvent): void {
-  if (grabbed) {
-    // Let go before reaching the foot and the segment springs back to its
-    // outward stub — an altitude is only ever idle, mid-pull, or locked.
-    const alt = lessons[grabbed[0]].altitudes[grabbed[1]];
-    if (!alt.locked) alt.drag = null;
-    grabbed = null;
-  }
   panFrom = null;
   canvas.classList.remove("grabbing");
   releasePointer(canvas, e);
@@ -456,40 +346,6 @@ canvas.addEventListener(
   },
   { passive: false },
 );
-
-/** Follow the pointer with the free end, capped at 130% of the finished
- *  altitude, and lock onto the perpendicular foot the instant the end
- *  reaches it. */
-function drive([i, k]: [number, number], p: Vec): void {
-  const lesson = lessons[i];
-  const alt = lesson.altitudes[k];
-  if (alt.locked) return;
-
-  const v = lesson.verts[alt.vertex];
-  const target = altitudeFoot(lesson.verts, alt.vertex).point;
-  const maxLen = dist(v, target) * LENGTH_CAP;
-
-  const reach = sub(p, v);
-  const len = Math.hypot(reach.x, reach.y);
-  const end = len > maxLen ? add(v, scale(unit(reach), maxLen)) : { x: p.x, y: p.y };
-
-  if (dist(end, target) <= SNAP_RADIUS) {
-    lockAltitude(lesson, alt);
-  } else {
-    alt.drag = end;
-  }
-}
-
-function lockAltitude(lesson: Lesson, alt: Altitude): void {
-  alt.locked = true;
-  alt.drag = null;
-  const foot = altitudeFoot(lesson.verts, alt.vertex);
-  lesson.pulses.push({ center: foot.point, age: 0, color: offSide(foot.t) ? EXTEND : DONE });
-  // The moment the third altitude locks, arm the orthocenter celebration.
-  if (lesson.celebrateAge < 0 && lesson.altitudes.every((x) => x.locked)) {
-    lesson.celebrateAge = 0;
-  }
-}
 
 // --- rendering ---------------------------------------------------------------
 
@@ -513,27 +369,20 @@ function render(): void {
 
 function renderLesson(lesson: Lesson): void {
   const v = lesson.verts;
-  const complete = lesson.altitudes.every((a) => a.locked);
 
   drawBody(v);
   for (let s = 0; s < 3; s++) {
     drawSide(v[s], v[(s + 1) % 3]);
   }
-  // Dashed side extensions wherever a foot misses its side — part of the
-  // figure from the start, exactly like the classic extension of BC to D.
-  for (const alt of lesson.altitudes) drawExtension(lesson, alt);
+  // Dashed side extensions wherever a foot misses its side, like the classic
+  // extension of BC to D.
+  for (let k = 0; k < 3; k++) drawExtension(v, k);
 
-  // Target rings first, so the altitude lines draw over them.
-  for (const alt of lesson.altitudes) {
-    const foot = altitudeFoot(v, alt.vertex);
-    if (!alt.locked) drawTarget(foot.point, offSide(foot.t) ? EXTEND : BASE_LINE);
-  }
-  if (complete) drawOrthocenterLines(lesson);
-  for (const alt of lesson.altitudes) drawAltitude(lesson, alt);
-  drawVertexLabels(lesson);
-  for (const p of lesson.pulses) drawPulse(p);
-  if (complete) drawOrthocenter(v);
-  drawCaption(lesson, complete && lesson.celebrateFired > 0);
+  drawOrthocenterLines(v);
+  for (let k = 0; k < 3; k++) drawAltitude(v, k);
+  drawVertexLabels(v);
+  drawOrthocenter(v);
+  drawCaption(lesson);
 }
 
 function drawBody(v: [Vec, Vec, Vec]): void {
@@ -565,21 +414,17 @@ function offSide(t: number): boolean {
   return t < -0.01 || t > 1.01;
 }
 
-/** Gold dashed extension of the side opposite the altitude's vertex, drawn
- *  only when its foot lands outside the segment (the obtuse triangle's case)
- *  and named for the side it extends. It brightens while that altitude is
- *  being pulled and once it has locked. */
-function drawExtension(lesson: Lesson, alt: Altitude): void {
-  const v = lesson.verts;
-  const k = alt.vertex;
+/** Gold dashed extension of the side opposite vertex `k`, drawn only when
+ *  its altitude's foot lands outside the segment (the obtuse triangle's
+ *  case) and named for the side it extends. */
+function drawExtension(v: [Vec, Vec, Vec], k: number): void {
   const [a, b] = oppositeSide(v, k);
   const { point, t } = altitudeFoot(v, k);
   if (!offSide(t)) return;
   const from = t < 0 ? a : b;
   const dir = unit(sub(point, from));
   const to = add(point, scale(dir, EXTENSION_OVERHANG));
-  const lit = alt.locked || isGrabbed(lesson, alt);
-  strokeDashed(from, to, rgba(EXTEND, lit ? 0.95 : 0.6), lit ? 3 : 2.5);
+  strokeDashed(from, to, rgba(EXTEND, 0.95), 3);
 
   // The side's name along the extension, on the side away from the triangle.
   const m = mid(from, point);
@@ -596,49 +441,25 @@ function drawExtension(lesson: Lesson, alt: Altitude): void {
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
   ctx.font = "600 12px ui-sans-serif, system-ui, sans-serif";
-  ctx.fillStyle = rgba(EXTEND, lit ? 0.95 : 0.7);
+  ctx.fillStyle = rgba(EXTEND, 0.95);
   ctx.fillText(`${name} extended`, 0, 0);
   ctx.restore();
 }
 
-/** A hollow ring marking the perpendicular foot an altitude aims for. */
-function drawTarget(m: Vec, color: string): void {
+/** The altitude from vertex `k`, with its right-angle marker, the dot at
+ *  its foot and its h-label. */
+function drawAltitude(v: [Vec, Vec, Vec], k: number): void {
+  const foot = altitudeFoot(v, k).point;
+  strokeSegment(v[k], foot, DONE, 4);
+  drawRightAngleMarker(v, k);
+  drawAltitudeLabel(v, k);
   ctx.beginPath();
-  ctx.arc(m.x, m.y, SNAP_RADIUS, 0, TWO_PI);
-  ctx.setLineDash([3, 4]);
-  ctx.lineWidth = 1.5;
-  ctx.strokeStyle = color;
-  ctx.stroke();
-  ctx.setLineDash([]);
-
-  ctx.beginPath();
-  ctx.arc(m.x, m.y, 2.5, 0, TWO_PI);
-  ctx.fillStyle = color;
+  ctx.arc(foot.x, foot.y, 4, 0, TWO_PI);
+  ctx.fillStyle = DONE;
   ctx.fill();
 }
 
-/** One altitude: a dim outward stub when idle, the accent line while pulled,
- *  the done color once locked — plus the knob at its free end, and the
- *  right-angle marker and h-label once it locks. */
-function drawAltitude(lesson: Lesson, alt: Altitude): void {
-  const start = lesson.verts[alt.vertex];
-  const end = knobPos(lesson, alt);
-  const dragging = isGrabbed(lesson, alt);
-
-  if (alt.locked) {
-    strokeSegment(start, end, DONE, 4);
-    drawRightAngleMarker(lesson.verts, alt.vertex);
-    drawAltitudeLabel(lesson, alt.vertex);
-  } else if (alt.drag) {
-    strokeSegment(start, end, ACCENT, 5);
-  } else {
-    strokeSegment(start, end, STUB, 3);
-  }
-
-  drawKnob(end, alt.locked, dragging);
-}
-
-/** The little square at a locked foot, tucked between the side and the
+/** The little square at a foot, tucked between the side and the
  *  altitude — the visual certificate that the segment really is perpendicular. */
 function drawRightAngleMarker(v: [Vec, Vec, Vec], k: number): void {
   const [a, b] = oppositeSide(v, k);
@@ -660,10 +481,9 @@ function drawRightAngleMarker(v: [Vec, Vec, Vec], k: number): void {
   ctx.stroke();
 }
 
-/** "h" with its vertex subscript, beside the midpoint of a locked altitude,
+/** "h" with its vertex subscript, beside the midpoint of an altitude,
  *  offset perpendicular to it on the side away from the triangle's middle. */
-function drawAltitudeLabel(lesson: Lesson, k: number): void {
-  const v = lesson.verts;
+function drawAltitudeLabel(v: [Vec, Vec, Vec], k: number): void {
   const foot = altitudeFoot(v, k).point;
   const m = mid(v[k], foot);
   const along = unit(sub(foot, v[k]));
@@ -680,9 +500,10 @@ function drawAltitudeLabel(lesson: Lesson, k: number): void {
   ctx.fillText(H_SUBSCRIPTS[k], at.x + 5, at.y + 4);
 }
 
-/** A, B, C beside their vertices, nudged off the stub so the two never collide. */
-function drawVertexLabels(lesson: Lesson): void {
-  const v = lesson.verts;
+/** A, B, C beside their vertices, pointing away from the middle, swung
+ *  clear of the altitude where it leaves the vertex going outward (an
+ *  obtuse triangle's altitude lines run on past its corners). */
+function drawVertexLabels(v: [Vec, Vec, Vec]): void {
   const g = centroid(v);
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
@@ -690,8 +511,8 @@ function drawVertexLabels(lesson: Lesson): void {
   ctx.fillStyle = "rgba(233,240,247,0.65)";
   for (let k = 0; k < 3; k++) {
     let d = unit(sub(v[k], g));
-    const s = outward(v, k);
-    // If the label direction hugs the stub, swing it 55° to the clearer side.
+    const s = unit(sub(v[k], altitudeFoot(v, k).point));
+    // If the label direction hugs the altitude's line, swing it 55° to the clearer side.
     if (dot(d, s) > Math.cos((45 * Math.PI) / 180)) {
       const sign = s.x * d.y - s.y * d.x >= 0 ? 1 : -1;
       const ang = (55 * Math.PI) / 180 * sign;
@@ -704,30 +525,14 @@ function drawVertexLabels(lesson: Lesson): void {
   }
 }
 
-function isGrabbed(lesson: Lesson, alt: Altitude): boolean {
-  return grabbed !== null && grabbed[0] === lessons.indexOf(lesson) && grabbed[1] === alt.vertex;
-}
-
-function drawKnob(v: Vec, locked: boolean, active: boolean): void {
-  const r = locked ? 6 : active ? 15 : 11;
-  ctx.beginPath();
-  ctx.arc(v.x, v.y, r, 0, TWO_PI);
-  ctx.fillStyle = locked ? rgba(DONE, 0.95) : "rgba(233,240,247,0.95)";
-  ctx.fill();
-  ctx.lineWidth = 3;
-  ctx.strokeStyle = locked ? rgba(DONE, 0.5) : "rgba(10,15,22,0.85)";
-  ctx.stroke();
-}
-
 /** Dashed continuations of the altitude LINES to H, for any altitude whose
  *  segment doesn't already pass through it — how the obtuse triangle shows
  *  that only the lines, not the segments, are concurrent. */
-function drawOrthocenterLines(lesson: Lesson): void {
-  const v = lesson.verts;
+function drawOrthocenterLines(v: [Vec, Vec, Vec]): void {
   const h = orthocenter(v);
-  for (const alt of lesson.altitudes) {
-    const vert = v[alt.vertex];
-    const foot = altitudeFoot(v, alt.vertex).point;
+  for (let k = 0; k < 3; k++) {
+    const vert = v[k];
+    const foot = altitudeFoot(v, k).point;
     const along = sub(foot, vert);
     const tH = dot(sub(h, vert), along) / dot(along, along);
     if (tH > 1.02) strokeDashed(foot, h, rgba(DONE, 0.55), 2);
@@ -735,8 +540,7 @@ function drawOrthocenterLines(lesson: Lesson): void {
   }
 }
 
-/** The orthocenter H, once all three altitudes meet: an enlarged done-colored
- *  dot with its label. Its three celebratory pulses ride the shared pulse list. */
+/** The orthocenter H, where the three altitudes meet: an enlarged dot with its label. */
 function drawOrthocenter(v: [Vec, Vec, Vec]): void {
   const h = orthocenter(v);
   ctx.beginPath();
@@ -754,9 +558,8 @@ function drawOrthocenter(v: [Vec, Vec, Vec]): void {
   ctx.fillText("H", h.x + 13, h.y - 12);
 }
 
-/** The triangle's name at the bottom of its band; once H has appeared it
- *  switches to the done color and says where H landed. */
-function drawCaption(lesson: Lesson, celebrated: boolean): void {
+/** Where H landed, at the bottom of the triangle's band. */
+function drawCaption(lesson: Lesson): void {
   const { band } = lesson;
   const maxY = Math.max(...lesson.shape.map((o) => o.y));
   const s = Math.min(band.w, band.h) * SHAPE_SCALE;
@@ -764,21 +567,12 @@ function drawCaption(lesson: Lesson, celebrated: boolean): void {
 
   ctx.textAlign = "center";
   ctx.textBaseline = "alphabetic";
-  ctx.fillStyle = celebrated ? rgba(DONE, 0.85) : CAPTION;
-  fillFitted(ctx, celebrated ? lesson.doneCaption : lesson.name, band.cx, y, band.w - 24, {
+  ctx.fillStyle = rgba(DONE, 0.85);
+  fillFitted(ctx, lesson.caption, band.cx, y, band.w - 24, {
     font: (px) => `500 ${px}px ui-sans-serif, system-ui, sans-serif`,
     size: 13,
     min: 11,
   });
-}
-
-function drawPulse(p: Pulse): void {
-  const t = clamp(p.age / PULSE_LIFE, 0, 1);
-  ctx.beginPath();
-  ctx.arc(p.center.x, p.center.y, 8 + t * 40, 0, TWO_PI);
-  ctx.lineWidth = 3 * (1 - t) + 1;
-  ctx.strokeStyle = rgba(p.color, 1 - t);
-  ctx.stroke();
 }
 
 function strokeSegment(p: Vec, q: Vec, color: string, width: number): void {
@@ -863,25 +657,7 @@ window.addEventListener("keydown", (e) => {
 
 // --- loop ------------------------------------------------------------------
 
-let prev = performance.now();
-
-function frame(now: number): void {
-  const dt = (now - prev) / 1000;
-  prev = now;
-  for (const lesson of lessons) {
-    // Stagger the three orthocenter pulses once the celebration is armed.
-    if (lesson.celebrateAge >= 0) {
-      lesson.celebrateAge += dt;
-      while (
-        lesson.celebrateFired < 3 &&
-        lesson.celebrateAge >= lesson.celebrateFired * CELEBRATE_GAP
-      ) {
-        lesson.pulses.push({ center: orthocenter(lesson.verts), age: 0, color: DONE });
-        lesson.celebrateFired += 1;
-      }
-    }
-    lesson.pulses = lesson.pulses.filter((p) => (p.age += dt) < PULSE_LIFE);
-  }
+function frame(): void {
   render();
   requestAnimationFrame(frame);
 }

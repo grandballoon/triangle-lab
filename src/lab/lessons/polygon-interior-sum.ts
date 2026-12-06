@@ -1,11 +1,12 @@
 // The interior angles of an n-gon sum to 180°(n − 2). The diagonals from one
 // vertex cut the polygon into n − 2 triangles, and the triangles' angles are
-// exactly the polygon's angles, cut into pieces.
+// exactly the polygon's angles, cut into pieces: the finished figure draws the
+// fan and colours each triangle's three angles alike.
 
 import { C, tint } from "../draw.ts";
 import { fmt, toDeg, vec } from "../geo.ts";
 import { convexPolygon, interiorAngles, pieceColor } from "../kit/polygons.ts";
-import { lesson, type Readout } from "../scene.ts";
+import { lesson, term } from "../scene.ts";
 import footballPanelsImage from "../../images/football-panels.svg";
 import hexagonQuiltRosetteImage from "../../images/hexagon-quilt-rosette.svg";
 import pentagonPlotSurveyImage from "../../images/pentagon-plot-survey.svg";
@@ -24,20 +25,10 @@ export default lesson((s) => {
   });
 
   return {
-    steps: [
-      {
-        title: "Many angles, one sum",
-        text: "Drag any corner and slide $n$. The polygon stays convex, its angles shift about, yet their sum in the panel depends only on the number of sides.",
-      },
-      {
-        title: "Fan out from one vertex",
-        text: "From $A$ draw a diagonal to every vertex that is not a neighbour: $n - 3$ diagonals. They slice the polygon into $n - 2$ triangles.",
-      },
-      {
-        title: "Add up the triangles",
-        text: "Each triangle's angles sum to $180^\\circ$. Every one of those angles is a piece of a polygon angle, and the pieces use each polygon angle up exactly. So the interior angles sum to $180^\\circ(n - 2)$.",
-      },
-    ],
+    idea: {
+      title: "The interior angle sum",
+      text: "The interior angles of any convex polygon with $n$ sides add up to $180^\\circ(n - 2)$. The $n - 3$ diagonals from $A$ fan the polygon into $n - 2$ triangles, each with angles summing to $180^\\circ$. Every angle of every triangle, coloured with its triangle, is a piece of one of the polygon's angles, and together the pieces use each polygon angle up exactly.",
+    },
 
     likes: [
       {
@@ -83,50 +74,38 @@ export default lesson((s) => {
       },
     ],
 
-    draw(g, f) {
+    draw(g) {
       const pts = polygon.corners();
       const n = pts.length;
       const A = pts[0];
 
       g.polygon(pts, { fill: "rgba(255, 255, 255, 0.05)" });
-
-      if (f.at(1) > 0) {
-        for (let k = 1; k < n - 1; k++) {
-          g.polygon([A, pts[k], pts[k + 1]], { fill: tint(pieceColor(k - 1), 0.2), stroke: null, alpha: f.at(1) });
-        }
-        for (let k = 2; k < n - 1; k++) g.segment(A, pts[k], { color: C.gold, width: 2.5, alpha: f.at(1) });
+      for (let k = 1; k < n - 1; k++) {
+        g.polygon([A, pts[k], pts[k + 1]], { fill: tint(pieceColor(k - 1), 0.2), stroke: null });
       }
-      if (f.at(2) > 0) {
-        for (let k = 1; k < n - 1; k++) {
-          const mark = { color: pieceColor(k - 1), r: 24, width: 2, fill: true, square: false, alpha: f.at(2) };
-          g.angle(pts[k], A, pts[k + 1], { ...mark, r: 38 });
-          g.angle(A, pts[k], pts[k + 1], mark);
-          g.angle(A, pts[k + 1], pts[k], mark);
-        }
-      }
-      if (f.step === 0) {
-        pts.forEach((p, i) => {
-          g.angle(pts[(i + n - 1) % n], p, pts[(i + 1) % n], { color: g.accent, r: 24, fill: true, label: true });
-        });
+      for (let k = 2; k < n - 1; k++) g.segment(A, pts[k], { color: C.gold, width: 2.5 });
+      for (let k = 1; k < n - 1; k++) {
+        const mark = { color: pieceColor(k - 1), r: 24, width: 2, fill: true, square: false, term: "angles" };
+        g.angle(pts[k], A, pts[k + 1], { ...mark, r: 38 });
+        g.angle(A, pts[k], pts[k + 1], mark);
+        g.angle(A, pts[k + 1], pts[k], mark);
       }
     },
 
-    readout(f) {
+    readout() {
+      const n = polygon.corners().length;
+      return [
+        { label: "Sides", tex: `n = ${n}` },
+        { label: "Diagonals from A", tex: `n - 3 = ${n - 3}` },
+        { label: "Triangles", tex: `n - 2 = ${n - 2}` },
+      ];
+    },
+
+    key() {
       const pts = polygon.corners();
       const n = pts.length;
       const sum = interiorAngles(pts).reduce((a, b) => a + toDeg(b), 0);
-      const rows: Readout[] = [{ label: "Sides", tex: `n = ${n}` }];
-      if (f.step >= 1) {
-        rows.push(
-          { label: "Diagonals from A", tex: `n - 3 = ${n - 3}` },
-          { label: "Triangles", tex: `n - 2 = ${n - 2}` },
-        );
-      }
-      rows.push(
-        { label: "Angles, measured and added", tex: `${fmt(sum)}^\\circ`, tone: "good" },
-        { label: "Formula", tex: `180^\\circ(n - 2) = 180^\\circ \\cdot ${n - 2} = ${180 * (n - 2)}^\\circ`, tone: "good" },
-      );
-      return rows;
+      return { label: "Angle sum", tex: `180^\\circ(n - 2) = 180^\\circ \\cdot ${n - 2} = ${term("angles", `${fmt(sum)}^\\circ`)}`, tone: "good" };
     },
   };
 });

@@ -1,14 +1,13 @@
-// The angle bisector: a knob D slides along the base AB, and the segment CD
-// splits the angle at C in two. Where the two parts are equal D locks, and
-// holds on firmly, and CD is the bisector of the angle at C. Then the edge
-// case: in an isosceles triangle, the bisector of the apex angle meets the
-// base square on, at its midpoint.
+// The angle bisector: the segment CD that splits the angle at C into two
+// equal angles, both marked alike. A second case holds C over the middle of
+// AB: in an isosceles triangle the bisector of the apex angle meets the base
+// square on, at its midpoint.
 
 import { C as COLOR } from "../draw.ts";
 import { angleAt, dist, fmt, lerp } from "../geo.ts";
 import { degTex } from "../kit/circle-angles.ts";
-import { baseKnob, CAPTION_AT, overMidpoint, stageTriangle } from "../kit/triangle-stage.ts";
-import { lesson, type Readout } from "../scene.ts";
+import { CAPTION_AT, overMidpoint, stageTriangle } from "../kit/triangle-stage.ts";
+import { lesson, type Idea, type Readout } from "../scene.ts";
 import goalkeeperAngleImage from "../../images/goalkeeper-angle.svg";
 import pictureFrameMitreImage from "../../images/picture-frame-mitre.svg";
 
@@ -19,30 +18,27 @@ const CAPTION: Record<(typeof TERMS)[number], string> = {
   "isosceles apex": "Isosceles: the apex angle's bisector meets the base at right angles, at its midpoint.",
 };
 
+const IDEA: Record<(typeof TERMS)[number], Idea> = {
+  "angle bisector": {
+    title: "The angle bisector",
+    text: "The angle bisector $CD$ cuts the angle at $C$ exactly in half: the two marked parts, $\\angle ACD$ and $\\angle DCB$, are equal. However the corners move, $D$ stays where the bisector from $C$ meets $AB$.",
+  },
+  "isosceles apex": {
+    title: "The bisector of an isosceles apex",
+    subtitle: "When CA = CB",
+    text: "Here $C$ is held over the middle of $AB$, so $CA = CB$ and the triangle is isosceles. The bisector of the apex angle then meets the base at a right angle, and lands on its midpoint, so $AD = DB$.",
+  },
+};
+
 export default lesson((s) => {
-  const term = s.terms("Term", TERMS);
-  const isosceles = (): boolean => term.value === "isosceles apex";
+  const pick = s.choice("Term", TERMS);
+  const isosceles = (): boolean => pick.value === "isosceles apex";
   const t = stageTriangle(s, (p, base) => (isosceles() ? overMidpoint(p, base) : p));
   // Where the bisector from C lands: it cuts AB in the ratio CA : CB.
   const foot = () => lerp(t.A, t.B, dist(t.C, t.A) / (dist(t.C, t.A) + dist(t.C, t.B)));
-  const D = baseKnob(s, t, foot, 0.3, 1.2, 0.2);
-
-  const settle = (): void => {
-    t.C.set(t.C);
-    D.follow();
-  };
 
   return {
-    steps: [
-      {
-        title: "Split the angle in half",
-        text: "Slide the knob $D$ along $AB$. The segment $CD$ splits the angle at $C$ into two parts, coloured differently while they differ. Where they are equal, $D$ locks, and $CD$ is the angle bisector: it cuts the angle at $C$ exactly in half. Drag the corners and it stays locked.",
-      },
-      {
-        title: "From the apex of an isosceles triangle",
-        text: "Now $C$ is held over the middle of $AB$, so $CA = CB$ and the triangle is isosceles. Lock $D$ on the bisector again. The bisector of the apex angle meets the base at a right angle, and lands on its midpoint, so $AD = DB$.",
-      },
-    ],
+    idea: () => IDEA[pick.value],
 
     likes: [
       {
@@ -79,37 +75,36 @@ export default lesson((s) => {
     ],
 
     draw(g) {
-      settle();
+      t.C.set(t.C);
       const { A, B, C } = t;
-      const at = D.knob;
-      const locked = D.locked();
+      const D = foot();
       const hot = g.accent;
       g.polygon([A, B, C], { color: COLOR.dim, width: 2.5, fill: "rgba(255, 255, 255, 0.04)" });
-      g.angle(A, C, at, { color: locked ? hot : COLOR.blue, r: 40, fill: true, square: false });
-      g.angle(at, C, B, { color: locked ? hot : COLOR.orange, r: locked ? 40 : 46, fill: true, square: false });
-      g.segment(C, at, locked ? { color: hot, width: 4 } : { color: COLOR.ink, width: 2.5 });
-      g.label(at, "D", { color: locked ? hot : COLOR.ink, dy: -20 });
+      g.angle(A, C, D, { color: hot, r: 40, fill: true, square: false });
+      g.angle(D, C, B, { color: hot, r: 40, fill: true, square: false });
+      g.segment(C, D, { color: hot, width: 4 });
+      g.point(D, { color: hot, r: 4 });
+      g.label(D, "D", { color: hot, dy: -20 });
       if (isosceles()) {
         g.ticks(C, A, 2, { color: COLOR.dim });
         g.ticks(C, B, 2, { color: COLOR.dim });
-        if (locked) {
-          g.ticks(A, at, 1, { color: hot });
-          g.ticks(at, B, 1, { color: hot });
-          g.angle(C, at, B, { color: hot, r: 18 });
-        }
+        g.ticks(A, D, 1, { color: hot });
+        g.ticks(D, B, 1, { color: hot });
+        g.angle(C, D, B, { color: hot, r: 18 });
       }
-      g.label(CAPTION_AT, CAPTION[term.value], { size: 16 });
+      g.label(CAPTION_AT, CAPTION[pick.value], { size: 16 });
     },
 
     readout() {
-      settle();
+      t.C.set(t.C);
       const { A, B, C } = t;
-      const at = D.knob;
-      const tone = D.locked() ? "good" : "dim";
-      const rows: Readout[] = [{ label: "The two parts of the angle at C", tex: `\\angle ACD = ${degTex(angleAt(A, C, at))},\\ \\angle DCB = ${degTex(angleAt(at, C, B))}`, tone }];
+      const D = foot();
+      const rows: Readout[] = [
+        { label: "The two parts of the angle at C", tex: `\\angle ACD = ${degTex(angleAt(A, C, D))},\\ \\angle DCB = ${degTex(angleAt(D, C, B))}`, tone: "good" },
+      ];
       if (isosceles()) {
-        rows.push({ label: "Where the bisector meets the base", tex: `\\angle CDB = ${degTex(angleAt(C, at, B))}`, tone });
-        rows.push({ label: "Halves of the base", tex: `AD = ${fmt(dist(A, at), 2)},\\ DB = ${fmt(dist(at, B), 2)}`, tone });
+        rows.push({ label: "Where the bisector meets the base", tex: `\\angle CDB = ${degTex(angleAt(C, D, B))}`, tone: "good" });
+        rows.push({ label: "Halves of the base", tex: `AD = ${fmt(dist(A, D), 2)},\\ DB = ${fmt(dist(D, B), 2)}`, tone: "good" });
       }
       return rows;
     },

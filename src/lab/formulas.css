@@ -80,3 +80,106 @@ html[data-compact] .readout { max-width: 100%; padding: 4px 0 4px 10px; scroll-s
 @media (prefers-reduced-motion: reduce) {
   .held-new, .settled { animation: none; }
 }
+
+/* --- The key number (scene.ts `key`) ------------------------------------------
+
+   The one number or ratio a lesson hinges on, large beside the figure: in a
+   strip down its left in a wide window, over it on a phone (layout.ts). */
+
+#key {
+  position: fixed;
+  z-index: 10;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  pointer-events: none;
+}
+
+#key[hidden] { display: none; }
+
+#key .readout {
+  pointer-events: auto;
+  max-width: none;
+  padding: 14px 16px 16px 18px;
+  border-left: 4px solid var(--accent);
+  border-radius: 0 16px 16px 0;
+  background: rgba(10, 15, 22, 0.72);
+  backdrop-filter: blur(8px);
+  font-size: 30px;
+}
+
+#key .readout-label {
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  white-space: normal;
+  color: var(--accent);
+  margin-bottom: 8px;
+}
+
+html[data-layout="stacked"] #key .readout {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  padding: 8px 12px;
+  font-size: 24px;
+}
+
+html[data-layout="stacked"] #key .readout-label { margin: 0; }
+
+/* --- Typing into a number (number-edit.ts) -----------------------------------
+
+   A number whose feature the figure shows can be typed into: it reads as
+   such under the pointer, and a press opens a box over it. */
+
+.term-linked [data-slot] { cursor: text; border-radius: 3px; }
+
+.term-linked [data-slot]:hover {
+  outline: 1px dashed rgba(238, 244, 251, 0.5);
+  outline-offset: 2px;
+}
+
+.number-input {
+  position: fixed;
+  z-index: 40;
+  box-sizing: border-box;
+  padding: 2px 6px;
+  border: 1.5px solid var(--accent);
+  border-radius: 6px;
+  background: #0a0f16;
+  color: #f5f8fc;
+  font-family: KaTeX_Main, "Times New Roman", serif;
+  font-variant-numeric: tabular-nums;
+  outline: none;
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 25%, transparent);
+}
+
+.number-input.number-refused {
+  border-color: #f87171;
+  box-shadow: 0 0 0 4px rgba(248, 113, 113, 0.25);
+  animation: number-shake 0.3s ease;
+}
+
+@keyframes number-shake {
+  0%, 100% { translate: 0; }
+  25% { translate: -4px; }
+  75% { translate: 4px; }
+}
+
+.number-note {
+  position: fixed;
+  z-index: 41;
+  transform: translateY(-100%);
+  padding: 6px 10px;
+  border-radius: 8px;
+  background: rgba(10, 15, 22, 0.92);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  color: #e9f0f7;
+  font: 13px/1.3 ui-sans-serif, system-ui, -apple-system, sans-serif;
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .number-input.number-refused { animation: none; }
+}

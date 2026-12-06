@@ -5,7 +5,7 @@ export const coordinates: Lesson[] = [
     slug: "coordinate-plane",
     part: "The Plane · One",
     name: "Two Addresses for a Point",
-    desc: "Drag a point and read it as (x, y) or as (r, θ); freeze a coordinate to trace a line or a circle.",
+    desc: "Drag a point and read it as (x, y) and as (r, θ), with the lines and circle that hold each coordinate fixed.",
     accent: "#38d9a9",
     icon: `<line x1="4" y1="20" x2="28" y2="20" stroke="currentColor" stroke-width="2" />
       <line x1="12" y1="4" x2="12" y2="28" stroke="currentColor" stroke-width="2" />
@@ -84,7 +84,7 @@ export const coordinates: Lesson[] = [
     slug: "circle-equation",
     part: "Circles · One",
     name: "The Equation of a Circle",
-    desc: "Move a circle's centre and rim, then test whether a point falls inside, on or outside it.",
+    desc: "Move a circle's centre and rim, and a test point that falls inside, on or outside it.",
     accent: "#22d3ee",
     icon: `<circle cx="16" cy="16" r="10" fill="none" stroke="currentColor" stroke-width="2.5" />
       <line x1="16" y1="16" x2="23" y2="9" stroke="currentColor" stroke-width="2" />
@@ -92,8 +92,20 @@ export const coordinates: Lesson[] = [
     lab: true,
   },
   {
-    slug: "line-circle-intersection",
+    slug: "circle-general-form",
     part: "Circles · Two",
+    name: "A Circle's General Form",
+    desc: "Move a circle and read its centre and radius back out of x² + y² + Ax + By + C = 0.",
+    accent: "#38bdf8",
+    icon: `<circle cx="13" cy="19" r="9" fill="none" stroke="currentColor" stroke-width="2.5" />
+      <circle cx="13" cy="19" r="2.2" fill="currentColor" />
+      <rect x="21" y="3" width="8" height="8" fill="none" stroke="currentColor" stroke-width="2"
+        stroke-dasharray="3 2" />`,
+    lab: true,
+  },
+  {
+    slug: "line-circle-intersection",
+    part: "Circles · Three",
     name: "Where a Line Meets a Circle",
     desc: "Swing a line across a circle and let a quadratic's discriminant count the crossings.",
     accent: "#a3e635",

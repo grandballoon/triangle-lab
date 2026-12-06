@@ -5,14 +5,14 @@ import { changesOf, historyFile, readHistory, recordSave } from "./history.ts";
 import type { EntryEdit } from "./wire.ts";
 
 const edits: EntryEdit[] = [
-  { section: "steps", index: 1, was: { title: "Watch", text: "See it." }, to: { title: "Look", text: "See it." } },
+  { section: "likes", index: 1, was: { title: "Watch", text: "See it." }, to: { title: "Look", text: "See it." } },
   { section: "likes", index: 0, was: { title: "A ramp", text: "It rises." }, to: { text: "It climbs." } },
 ];
 
 describe("changesOf", () => {
   it("lists each field a save changes, from what it read to what it reads now", () => {
     expect(changesOf(edits)).toEqual([
-      { field: "steps.1.title", entry: "step 2", was: "Watch", now: "Look" },
+      { field: "likes.1.title", entry: "likeness 2", was: "Watch", now: "Look" },
       { field: "likes.0.text", entry: "likeness 1", was: "It rises.", now: "It climbs." },
     ]);
   });
@@ -26,7 +26,7 @@ describe("recordSave", () => {
     expect(first.ok && readHistory(first.text!)).toEqual({ lesson: "slope", saves: [{ saved: AT, changes: changesOf(edits) }] });
     expect(first.ok && first.text!.endsWith("}\n")).toBe(true);
 
-    const again: EntryEdit[] = [{ section: "steps", index: 1, was: { title: "Look", text: "See it." }, to: { title: "Watch closely" } }];
+    const again: EntryEdit[] = [{ section: "likes", index: 1, was: { title: "Look", text: "See it." }, to: { title: "Watch closely" } }];
     const second = recordSave(first.ok ? first.text : null, "slope", again, "2026-11-14T09:00:00.000Z");
     const saves = second.ok ? readHistory(second.text!)!.saves : [];
     expect(saves.map((s) => s.changes.map((c) => [c.was, c.now]))).toEqual([
@@ -39,7 +39,7 @@ describe("recordSave", () => {
   });
 
   it("writes nothing for a save that changes nothing", () => {
-    const same: EntryEdit[] = [{ section: "steps", index: 0, was: { title: "A", text: "B" }, to: { title: "A" } }];
+    const same: EntryEdit[] = [{ section: "likes", index: 0, was: { title: "A", text: "B" }, to: { title: "A" } }];
     expect(recordSave(null, "slope", same, AT)).toEqual({ ok: true, text: null });
   });
 

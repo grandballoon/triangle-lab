@@ -215,14 +215,6 @@ html[data-layout="stacked"] .nav-recall-count { display: none; }
 
 .recall-asked li + li { border-top: 1px solid rgba(255, 255, 255, 0.05); }
 
-.recall-q-step {
-  flex: none;
-  width: 4.2em;
-  font-size: 12px;
-  font-variant-numeric: tabular-nums;
-  color: rgba(233, 240, 247, 0.45);
-}
-
 .recall-q {
   flex: 1;
   min-width: 0;

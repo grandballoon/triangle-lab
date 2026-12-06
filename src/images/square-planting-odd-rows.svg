@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360">
+  <rect width="640" height="360" fill="#131a23"/>
+  <rect x="160" y="40" width="280" height="280" rx="12" fill="#5a4030" stroke="#0b0f14" stroke-width="6"/>
+  <g stroke="#0b0f14" stroke-width="4"><circle cx="210" cy="90" r="20" fill="#2f7a4a"/><circle cx="270" cy="90" r="20" fill="#4f9e62"/><circle cx="330" cy="90" r="20" fill="#74bd78"/><circle cx="390" cy="90" r="20" fill="#9fd88a"/><circle cx="210" cy="150" r="20" fill="#4f9e62"/><circle cx="270" cy="150" r="20" fill="#4f9e62"/><circle cx="330" cy="150" r="20" fill="#74bd78"/><circle cx="390" cy="150" r="20" fill="#9fd88a"/><circle cx="210" cy="210" r="20" fill="#74bd78"/><circle cx="270" cy="210" r="20" fill="#74bd78"/><circle cx="330" cy="210" r="20" fill="#74bd78"/><circle cx="390" cy="210" r="20" fill="#9fd88a"/><circle cx="210" cy="270" r="20" fill="#9fd88a"/><circle cx="270" cy="270" r="20" fill="#9fd88a"/><circle cx="330" cy="270" r="20" fill="#9fd88a"/><circle cx="390" cy="270" r="20" fill="#9fd88a"/></g>
+  <path d="M360 60 H420 V300 H180 V240 H360 Z" fill="#f2c14e" fill-opacity="0.2" stroke="#f2c14e" stroke-width="4" stroke-dasharray="10 8" stroke-linejoin="round"/>
+  <g font-family="system-ui, sans-serif" font-weight="700" font-size="34" text-anchor="middle"><text x="540" y="160" fill="#f3ead8">9 + <tspan fill="#f2c14e">7</tspan></text><text x="540" y="214" fill="#f3ead8">= 16</text></g>
+</svg>

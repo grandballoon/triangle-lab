@@ -30,7 +30,7 @@ export const quadratic: Lesson[] = [
     slug: "completing-the-square",
     part: "Quadratics · Three",
     name: "Completing the Square",
-    desc: "Cut a strip in half, fold it round a square, and fill in the corner that is missing.",
+    desc: "Halve a strip, lay it round a square, and fill in the one corner it is missing.",
     accent: "#22d3ee",
     icon: `<rect x="5" y="11" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" />
       <rect x="21" y="11" width="6" height="16" fill="none" stroke="currentColor" stroke-width="2" />
@@ -83,11 +83,22 @@ export const quadratic: Lesson[] = [
     slug: "polynomial-roots",
     part: "Variations · Three",
     name: "Beyond Quadratics",
-    desc: "Give a polynomial three or four roots, then lift it off the axis and lose some of them.",
+    desc: "Place a polynomial's roots on the axis: one factor for each, and the curve crosses only there.",
     accent: "#60a5fa",
     icon: `<line x1="3" y1="18" x2="29" y2="18" stroke="currentColor" stroke-width="1.5" />
       <path d="M4 30 C8 0 13 4 16 18 C19 32 24 34 28 3" fill="none" stroke="currentColor"
         stroke-width="2.5" stroke-linecap="round" />`,
+    lab: true,
+  },
+  {
+    slug: "complex-root-pairs",
+    part: "Variations · Four",
+    name: "Fewer Crossings Than the Degree",
+    desc: "Lift a polynomial off the axis and its crossings vanish in pairs, leaving complex roots.",
+    accent: "#a78bfa",
+    icon: `<line x1="3" y1="20" x2="29" y2="20" stroke="currentColor" stroke-width="1.5" />
+      <path d="M4 28 C8 4 12 4 16 14 C20 24 24 4 28 4" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" />
+      <path d="M4 30 C8 12 12 12 16 22 C20 30 24 12 28 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-dasharray="3 3" />`,
     lab: true,
   },
 ];

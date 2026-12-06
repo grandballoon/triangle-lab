@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360">
+  <rect width="640" height="360" fill="#131a23"/>
+  <g stroke="#0b0f14" stroke-width="6" stroke-linejoin="round" stroke-linecap="round">
+    <rect x="144" y="44" width="32" height="34" rx="6" fill="#8fa3b8"/>
+    <rect x="232" y="70" width="28" height="22" rx="6" fill="#8fa3b8" transform="rotate(40 246 81)"/>
+    <circle cx="160" cy="195" r="118" fill="#8fa3b8"/>
+    <circle cx="160" cy="195" r="96" fill="#f3ead8"/>
+    <path d="M160 104 v16 M160 270 v16 M69 195 h16 M235 195 h16" fill="none" stroke-width="5"/>
+    <rect x="88" y="168" width="144" height="54" rx="10" fill="#0b0f14"/>
+  </g>
+  <text x="160" y="207" font-family="system-ui, sans-serif" font-weight="700" font-size="34" text-anchor="middle" fill="#f2c14e">1:02:05</text>
+  <g font-family="system-ui, sans-serif" font-weight="700" font-size="26" text-anchor="end" fill="#f3ead8">
+    <text x="580" y="110">3725 ÷ 60 = 62 r <tspan fill="#f2c14e">5</tspan></text>
+    <text x="580" y="170">62 ÷ 60 = 1 r <tspan fill="#f2c14e">2</tspan></text>
+    <text x="580" y="230">1 ÷ 60 = 0 r <tspan fill="#f2c14e">1</tspan></text>
+  </g>
+  <path d="M606 226 V96 M594 110 L606 94 L618 110" fill="none" stroke="#f2c14e" stroke-width="4" stroke-dasharray="10 8" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="450" y="300" font-family="system-ui, sans-serif" font-weight="700" font-size="24" text-anchor="middle" fill="#8fa3b8">remainders upward: 1 : 02 : 05</text>
+</svg>

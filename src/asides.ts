@@ -1,7 +1,7 @@
-// What the standalone lesson pages say around their steps, keyed by slug:
+// What the standalone lesson pages say around their idea, keyed by slug:
 // what each idea is like, and what it is used for. A lab lesson gives its own
-// (LessonView in lab/scene.ts); a standalone page's steps live apart from its
-// module (directions.ts), and so do these. page.ts shows them after the steps.
+// (LessonView in lab/scene.ts); a standalone page's idea lives apart from its
+// module (directions.ts), and so do these. page.ts shows them after the idea.
 // Text may hold `$…$` LaTeX.
 
 import type { Asides } from "./lab/scene.ts";
@@ -28,6 +28,7 @@ import mapTriangleImage from "./images/map-triangle.svg";
 import pipeOffset45Image from "./images/pipe-offset-45.svg";
 import poolRackImage from "./images/pool-rack.svg";
 import rafterPitchRunImage from "./images/rafter-pitch-run.svg";
+import solarPanelSunImage from "./images/solar-panel-sun.svg";
 import riverWidthImage from "./images/river-width.svg";
 import satnavStraightLineImage from "./images/satnav-straight-line.svg";
 import sixtyDegreeRulerStripImage from "./images/sixty-degree-ruler-strip.svg";
@@ -409,6 +410,16 @@ export const asides: Record<string, Asides> = {
           src: gameCharacterWalkImage,
           caption: "A game character walking 5 units in the direction it faces: the game splits the walk into 5 cos θ across and 5 sin θ up, the legs of a right triangle.",
           alt: "A screen showing a game character at the end of a teal arrow labelled 5. Dashed gold lines complete a right triangle under the arrow, one leg across and one up.",
+        },
+      },
+      {
+        title: "Sunlight on a flat solar panel",
+        text: "A flat panel catches the most light with the sun straight overhead. When the sun is $A$ above the horizon, it is $90^\\circ - A$ from overhead, and the panel catches the fraction $\\cos(90^\\circ - A) = \\sin A$ of the full amount. With the sun $30^\\circ$ up, that is half, which is why installers tilt panels toward the sun.",
+        tags: ["electrical", "building"],
+        image: {
+          src: solarPanelSunImage,
+          caption: "A flat solar panel with the sun 30° up: it catches sin 30°, half the light it would get with the sun straight overhead, which is why installers tilt panels toward the sun.",
+          alt: "A flat blue solar panel on short legs, with the sun low to the right. A dashed gold right triangle runs from the panel's surface up to the sun, with 30° marked at the panel.",
         },
       },
       {
