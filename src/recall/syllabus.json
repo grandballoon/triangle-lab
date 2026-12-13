@@ -334,9 +334,9 @@
       ]
     },
     "incircle": {
-      "source": "1bcab67fcefb",
+      "source": "9517f11ba098",
       "teaches": [
-        "A point on the bisector of an angle is equally far from the angle's two sides, since the two right triangles it makes with them are congruent.",
+        "A point on the bisector of an angle is equally far from the angle's two sides: the right triangles $\\triangle AID$ and $\\triangle AIE$ share hypotenuse $AI$ and have equal angles at $A$, so they are congruent and $ID = IE$.",
         "The three angle bisectors of a triangle meet at a single point $I$, the incenter, which is the same distance $r$ from all three sides.",
         "The circle with centre $I$ and radius $r$ touches every side: the incircle, of inradius $r$."
       ],
