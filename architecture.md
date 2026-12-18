@@ -329,6 +329,7 @@ Whether the tab is on the free association is kept for it, so a reload comes bac
 ### Explaining on the lesson page
 
 Beside the idea, the idea column has a second tab, Explain (`explain-panel.ts`), where the learner explains the lesson's idea in their own words and has Claude check what it shows they understand.
+It is mounted only while the `explain` feature flag is on (`src/flags.ts`), which by default it is not, and while it is off the Worker's `/explain` answers only the owner (`decide` in `worker/rules.ts`), who can still try the tab with the `?flags=explain` override.
 The column takes it as a pane (`IdeaColumn.addPane`): a row of tabs heads the column, and the pane, when chosen, takes the place of the idea, which stays as it was behind it; stacked on a phone, the column then takes as much height as the layout gives it.
 Both kinds of page mount it as they mount the recall pill, saying where the learner is.
 While the learner is signed in, the page sends the lesson, the title of the idea on show and the explanation to the Worker's `/explain`, and what comes back is a check's `Verdict`, shown as understood, partly there or not yet.

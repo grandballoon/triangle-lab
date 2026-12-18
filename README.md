@@ -53,11 +53,22 @@ Changed copy makes that lesson's syllabus entry stale, so run `/syllabus` before
 ### Drafting a lesson's new text
 
 Under `npm run dev` and on staging, every lesson page's idea column also has a Draft tab, for writing the lesson's text anew by hand.
-What you have written in the lesson's Explain tab shows above the draft, to write from.
+What you have written in the lesson's Explain tab shows above the draft, to write from (the Explain tab itself shows only while its feature flag is on; see "Feature flags").
 Write in Markdown, with `$…$` LaTeX: a line starting with `#` is a heading, a blank line starts a new paragraph, and the draft is typeset below as you type.
 The draft is kept in the browser until saved, so a reload loses none.
 Once the draft has changed, Save (or Command-S) writes it to `lesson-drafts/<slug>.md`, and also keeps everything you have written in the Explain tab of every lesson, in `lesson-drafts/<slug>.explanation.md`: one file per lesson, rewritten only when its Explain text has changed.
 The tab exists only on the dev server and on staging, never in a production build.
+
+### Feature flags
+
+Parts of the site that are built but not yet shown sit behind a feature flag, in `src/flags.ts`.
+Each flag's default there decides whether everyone sees that part; changing it is a one-line change and a deploy.
+For now there is one, `explain`, off: it hides each lesson's Explain tab, and the Worker refuses `/explain` to every learner but the owner.
+
+To try a hidden part in your own browser, on the dev server, staging or the real site, open any page with `?flags=explain`.
+`?flags=-explain` turns a flag off, and several are separated by commas.
+The browser keeps the override across pages and visits until `?flags=` with nothing after it clears it.
+An override changes only what the pages show: the Worker goes by the defaults, so behind a flag that is off, only the owner's calls to Claude are answered.
 
 ## Using your hands
 
