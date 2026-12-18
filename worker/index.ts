@@ -23,6 +23,7 @@
 
 import Anthropic from "@anthropic-ai/sdk";
 import { DurableObject } from "cloudflare:workers";
+import { DEFAULT_FLAGS } from "../src/flags.ts";
 import { MAX_ASSOCIATE_BODY, readAssociateRequest } from "../src/recall/associate.ts";
 import { MAX_CHECK_BODY, readCheckRequest } from "../src/recall/check.ts";
 import { MAX_EXPLAIN_BODY, readExplainRequest } from "../src/recall/explain.ts";
@@ -150,7 +151,7 @@ export default {
         length: length === null ? null : Number(length),
         withinLimit: withinLimit && withinCheckLimit,
       },
-      { claude: !!env.ANTHROPIC_API_KEY, owner: settings.owner },
+      { claude: !!env.ANTHROPIC_API_KEY, owner: settings.owner, flags: DEFAULT_FLAGS },
     );
     switch (decision.kind) {
       case "refuse":

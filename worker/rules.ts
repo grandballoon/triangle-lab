@@ -25,12 +25,17 @@
 // with (`deckFor`), so a demo account starts with an empty deck and the
 // owner's is never touched. The owner's deck keeps the name it had while the
 // site had one learner (LEGACY_DECK), so nothing held there moved.
+//
+// A call to Claude behind a feature flag (src/flags.ts) that is off, such as
+// /explain while `explain` is, is refused to everyone but the owner, who can
+// still try the hidden part with the page's `?flags=` override.
 
 import { ACCOUNT_PATH } from "../src/auth/account.ts";
 import { MAX_ASSOCIATE_BODY } from "../src/recall/associate.ts";
 import { MAX_CHECK_BODY } from "../src/recall/check.ts";
 import { MAX_EXPLAIN_BODY } from "../src/recall/explain.ts";
 import type { Deck } from "../src/recall/deck.ts";
+import type { Flag, Flags } from "../src/flags.ts";
 
 /** Largest deck accepted, in characters of JSON: far above any real deck. */
 export const MAX_BODY = 5_000_000;
@@ -63,6 +68,8 @@ export interface Settings {
   claude: boolean;
   /** The email the site's owner signs in with; empty when the secret was never set. */
   owner: string;
+  /** The feature flags (src/flags.ts `DEFAULT_FLAGS`): a path behind one that is off is the owner's alone. */
+  flags: Flags;
 }
 
 export type Decision =
@@ -99,6 +106,7 @@ export function decide(asked: Asked, settings: Settings): Decision {
   if (!asked.email) return refuse(401, "Sign in first.");
   const email = asked.email;
   if (claude) {
+    if (claude.flag && !settings.flags[claude.flag] && !isOwner(email, settings.owner)) return refuse(404, `${claude.what} is not open yet.`);
     return settings.claude ? { kind: claude.kind, email } : refuse(503, `${claude.what} is off: the Worker has no ANTHROPIC_API_KEY.`);
   }
   if (account) return { kind: asked.method === "GET" ? "account" : asked.method === "PUT" ? "save-key" : "remove-key", email };
@@ -117,8 +125,12 @@ export const LEGACY_DECK = "deck";
  */
 export function deckFor(email: string, owner: string): string | Refusal {
   if (!owner.trim()) return refuse(503, "The Worker's OWNER_EMAIL is not set, so it cannot tell whose deck is whose.");
-  const wanted = email.trim().toLowerCase();
-  return wanted === owner.trim().toLowerCase() ? LEGACY_DECK : `learner:${wanted}`;
+  return isOwner(email, owner) ? LEGACY_DECK : `learner:${email.trim().toLowerCase()}`;
+}
+
+/** Whether `email` is the owner's, compared without case; never with no owner set. */
+function isOwner(email: string, owner: string): boolean {
+  return owner.trim() !== "" && email.trim().toLowerCase() === owner.trim().toLowerCase();
 }
 
 /** Where answers are sent to be checked by Claude. */
@@ -145,12 +157,24 @@ export const EXPLAIN_PATH = "/explain";
 /** The same for an explanation over MAX_EXPLAIN_BODY. */
 export const explainTooLarge: Refusal = { kind: "refuse", status: 413, error: "That explanation is too long to check." };
 
+/** A path that calls Claude. */
+interface ClaudePath {
+  path: string;
+  kind: "check" | "associate" | "explain";
+  max: number;
+  tooLarge: Refusal;
+  /** What the call does, to name it in a refusal. */
+  what: string;
+  /** The feature flag it is behind, if any. */
+  flag?: Flag;
+}
+
 /** The paths that call Claude, each paid for, so counted against a tighter rate limit too. */
-export const CLAUDE_PATHS = [
+export const CLAUDE_PATHS: readonly ClaudePath[] = [
   { path: CHECK_PATH, kind: "check", max: MAX_CHECK_BODY, tooLarge: checkTooLarge, what: "Answer checking" },
   { path: ASSOCIATE_PATH, kind: "associate", max: MAX_ASSOCIATE_BODY, tooLarge: associateTooLarge, what: "Reading free associations" },
-  { path: EXPLAIN_PATH, kind: "explain", max: MAX_EXPLAIN_BODY, tooLarge: explainTooLarge, what: "Checking explanations" },
-] as const;
+  { path: EXPLAIN_PATH, kind: "explain", max: MAX_EXPLAIN_BODY, tooLarge: explainTooLarge, what: "Checking explanations", flag: "explain" },
+];
 
 /**
  * Whether any change in `deck` is dated further ahead of `now` than a
