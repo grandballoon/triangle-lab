@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { DEFAULT_FLAGS, formatOverrides, parseOverrides, resolveFlags, type Flags } from "./flags.ts";
 
-const OFF: Flags = { ...DEFAULT_FLAGS, explain: false };
+const OFF: Flags = { explain: false, likes: false, uses: false };
 
 describe("parseOverrides", () => {
   it("turns a named flag on and a minus-named one off", () => {
@@ -45,7 +45,7 @@ describe("resolveFlags", () => {
 });
 
 describe("the defaults", () => {
-  it("hide the Explain tab", () => {
-    expect(DEFAULT_FLAGS.explain).toBe(false);
+  it("hide the Explain tab, what a lesson is like, and its uses", () => {
+    expect(DEFAULT_FLAGS).toEqual({ explain: false, likes: false, uses: false });
   });
 });

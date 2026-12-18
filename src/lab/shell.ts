@@ -16,7 +16,7 @@ import { distinctShapes, leaderEnds } from "./highlight.ts";
 import { drawGrips, pickRadius } from "./grip.ts";
 import { liveHold, present, type Hold } from "./hold.ts";
 import { layoutChrome, stageView } from "./layout.ts";
-import { IdeaColumn } from "./idea.ts";
+import { ALL_ASIDES, IdeaColumn, type AsidesShown } from "./idea.ts";
 import { linkTex, sameFeatureAs, termAliases } from "./link.ts";
 import { numberMovable, solveNumber } from "./figure-numbers.ts";
 import { NumberEditor, type NumberPlace } from "./number-edit.ts";
@@ -119,14 +119,16 @@ export class Shell {
    *   measure the learner's own hand.
    * @param leftInset Width taken from the left of the window by chrome the
    *   figure must stay clear of (the docked curriculum rail), read each frame.
+   * @param asides Which of a lesson's asides the idea column shows (idea.ts).
    */
   constructor(
     private readonly el: ShellElements,
     private readonly hands: () => readonly { side: "left" | "right"; screen: readonly Vec[] }[],
     private readonly leftInset: () => number = () => 0,
+    asides: AsidesShown = ALL_ASIDES,
   ) {
     this.ctx = el.canvas.getContext("2d")!;
-    this.column = new IdeaColumn(el.body);
+    this.column = new IdeaColumn(el.body, asides);
     this.band = new FormulaBand(el.readouts, prepare);
     this.keyPanel = new FormulaBand(el.key, prepare);
     this.editor = new NumberEditor(document, { band: el.readouts, key: el.key }, {

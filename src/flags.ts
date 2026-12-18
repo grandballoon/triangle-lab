@@ -21,6 +21,10 @@
 export const DEFAULT_FLAGS = {
   /** The Explain tab of a lesson's idea column (recall/explain-panel.ts). Hidden for now, and the Worker's /explain closed. */
   explain: false,
+  /** "What is this like?", folded under a lesson's idea (lab/idea.ts). Hidden for now. */
+  likes: false,
+  /** A lesson's Uses tab (lab/idea.ts), and the home page's link to every lesson's uses (uses.html). Hidden for now. */
+  uses: false,
 } as const satisfies Record<string, boolean>;
 
 export type Flag = keyof typeof DEFAULT_FLAGS;

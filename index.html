@@ -90,6 +90,8 @@
         transition: border-color 0.15s ease, background 0.15s ease;
       }
       #recall-link:hover, #uses-link:hover { border-color: #38d9a9; background: rgba(255, 255, 255, 0.07); }
+      /* Hidden until index.ts shows it, while the `uses` flag is on (flags.ts). */
+      #uses-link[hidden] { display: none; }
       #recall-link .due {
         padding: 1px 8px; border-radius: 999px; font-size: 12.5px; font-variant-numeric: tabular-nums;
         color: #06110d; background: #38d9a9;
@@ -140,7 +142,7 @@
         <p class="sub">Pinch a point in front of your camera and feel the geometry change under your hand.</p>
         <div class="links">
           <a id="recall-link" href="recall.html">Recall</a>
-          <a id="uses-link" href="uses.html">What will we use this for?</a>
+          <a id="uses-link" href="uses.html" hidden>What will we use this for?</a>
         </div>
 
         <div id="menu"></div>
