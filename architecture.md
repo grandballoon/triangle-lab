@@ -86,6 +86,7 @@ Its `idea` states that idea whole, as a fact about the figure, never as a proble
 Where the idea hinges on a single number or ratio (π as circumference over diameter, a slope, an exterior angle as the sum of two others), `key` gives it as one readout, which the page shows large beside the figure.
 
 A lesson opens on its idea; what it is for sits under the Uses tab, right after the idea's (`idea.ts`).
+The page tells the idea column which asides to show (`AsidesShown`), from the `likes` and `uses` feature flags (`src/flags.ts`); one not shown is left out as if the lesson had none, so with neither and no Explain tab the column has no row of tabs.
 Each use names its topics in `tags`, ids from `TOPICS` in `src/uses/topics.ts`, written beside the use in its lesson so the copy editor still finds it there and a lesson's uses never drift from a separate list.
 The tab shows them as links to the gallery (see "The gallery of uses" below).
 

@@ -30,6 +30,17 @@ export const USES_HEADING = "What will we use this for?";
 /** The tab the uses are under. */
 export const USES_TAB = "Uses";
 
+/** Which of a lesson's asides the column shows; a page sets these from its feature flags (flags.ts). */
+export interface AsidesShown {
+  /** "What is this like?", under the idea. */
+  likes: boolean;
+  /** The Uses tab. */
+  uses: boolean;
+}
+
+/** Every aside shown. */
+export const ALL_ASIDES: AsidesShown = { likes: true, uses: true };
+
 /** Who has asked for the page's idea column before it was built. */
 const waiting = new Set<(column: IdeaColumn) => void>();
 let built: IdeaColumn | null = null;
@@ -60,8 +71,15 @@ export class IdeaColumn {
   /** Who hears each time the column is built for a lesson. */
   private readonly shownListeners: (() => void)[] = [];
 
-  /** @param host The scrolling element the idea and its asides are built in. */
-  constructor(private readonly host: HTMLElement) {
+  /**
+   * @param host The scrolling element the idea and its asides are built in.
+   * @param asidesShown Which asides to show; one not shown is left out as if
+   *   the lesson had none, so nothing of it is seen.
+   */
+  constructor(
+    private readonly host: HTMLElement,
+    private readonly asidesShown: AsidesShown = ALL_ASIDES,
+  ) {
     const doc = host.ownerDocument;
     this.section = doc.createElement("article");
     this.uses = doc.createElement("section");
@@ -90,9 +108,9 @@ export class IdeaColumn {
     this.section.className = "idea";
     this.update(idea);
     const nodes: HTMLElement[] = [this.section];
-    if (asides.likes.length > 0) nodes.push(likesSection(doc, asides.likes));
+    if (this.asidesShown.likes && asides.likes.length > 0) nodes.push(likesSection(doc, asides.likes));
     this.host.replaceChildren(...nodes);
-    this.showUses(asides.uses);
+    this.showUses(this.asidesShown.uses ? asides.uses : []);
     this.host.scrollTop = 0;
     for (const listener of this.shownListeners) listener();
   }

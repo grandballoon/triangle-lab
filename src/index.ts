@@ -1,6 +1,7 @@
 // Builds the lesson menu from the shared reading order, so the order the cards
 // appear in and the order the pager walks are the same list (lessons.ts).
 
+import { flag } from "./flags-browser.ts";
 import { anchorOf, chapters, hrefOf, type Chapter, type Lesson } from "./lessons.ts";
 import { dueCards } from "./recall/deck.ts";
 import { openRecall } from "./recall/remote.ts";
@@ -18,6 +19,9 @@ const margin = document.getElementById("axioms") as HTMLElement;
 margin.append(
   disclosure("Axioms", shown.map(axiomGroup), !matchMedia("(max-width: 960px)").matches),
 );
+
+// The link to every lesson's uses, while the `uses` flag is on (flags.ts).
+(document.getElementById("uses-link") as HTMLAnchorElement).hidden = !flag("uses");
 
 // The link to the recall page says how many noted questions are due, and
 // keeps saying so as questions are noted or answered in other tabs.
