@@ -8,7 +8,8 @@
 //     background photo (backdrop/), then the chapter and the lesson's name;
 //   - the idea column on the right, holding the lesson's idea, stated whole
 //     (directions.ts), with a tab beside it where Claude checks the learner's
-//     explanation of the lesson (recall/explain-panel.ts);
+//     explanation of the lesson (recall/explain-panel.ts), while the
+//     `explain` flag is on (flags.ts);
 //   - the formula band along the bottom, for a lesson with live formulas;
 //   - the key number beside the figure, for a lesson that hinges on one
 //     number (lab/formulas.css, "The key number");
@@ -32,6 +33,7 @@ import { formulaRows, hasKey, keyRow } from "./chrome.ts";
 import { railInset } from "./curriculum.ts";
 import { asides } from "./asides.ts";
 import { directions } from "./directions.ts";
+import { flag } from "./flags-browser.ts";
 import { startHands } from "./hands/index.ts";
 import { Arranger } from "./lab/arrange.ts";
 import { FormulaBand } from "./lab/formulas.ts";
@@ -80,7 +82,7 @@ function mount(): void {
   // (`#step-3`); every lesson now shows all of itself, so the hash is dropped.
   if (location.hash.startsWith("#step-")) history.replaceState(history.state, "", location.pathname + location.search);
 
-  mountExplain(list, here);
+  if (flag("explain")) mountExplain(list, here);
 
   const go = (delta: -1 | 1): void => {
     const to = delta === 1 ? neighbours.next : neighbours.prev;

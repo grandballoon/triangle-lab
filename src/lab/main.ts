@@ -7,6 +7,7 @@ import "katex/dist/katex.min.css";
 import "./lab.css";
 import { mountArLink } from "../ar/link.ts";
 import { mountBackdrop } from "../backdrop/index.ts";
+import { flag } from "../flags-browser.ts";
 import { mountCameraSwitch } from "../cameraSwitch.ts";
 import { startHands } from "../hands/index.ts";
 import { railInset } from "../curriculum.ts";
@@ -66,7 +67,8 @@ const here = () => {
   return at && lessons.some((l) => l.slug === slug) ? { lesson: slug, step: 0, stepTitle: at.title } : null;
 };
 const recall = mountRecall(topbar, here);
-const explain = mountExplain(shell, here);
+// The Explain tab, while its flag is on (flags.ts).
+const explain = flag("explain") ? mountExplain(shell, here) : null;
 // A review sitting taken to the lesson, to check an answer here, beside it.
 mountBeside();
 
@@ -88,7 +90,7 @@ async function show(slug: string): Promise<void> {
   neighbours = mountPager(slug, topbar);
   showArLink(slug);
   recall.refresh();
-  explain.refresh();
+  explain?.refresh();
   document.title = `${lesson.name} · Triangle Lab`;
 }
 

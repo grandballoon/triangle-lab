@@ -16,6 +16,7 @@ import ts from "typescript";
 import { createTestHarness, type TestHarness } from "wrangler";
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { holdRuntime, RUNTIME_WAIT } from "../tools/runtime-lock.ts";
+import { DEFAULT_FLAGS } from "../src/flags.ts";
 import { addCard, editCard, EMPTY_DECK, newCard, removeCard, saveDeck, setExplanation, setResponse, setWriting, type Deck } from "../src/recall/deck.ts";
 import { RecallSync } from "../src/recall/remote.ts";
 import { RecallStore } from "../src/recall/store.ts";
@@ -427,6 +428,14 @@ describe("checking an explanation", () => {
     expect((await explain(request, { Cookie: "" })).status).toBe(401);
     expect((await explain({ ...request, text: " " })).status).toBe(400);
     expect((await explain({ ...request, lesson: "nowhere" })).status).toBe(400);
+    expect(claude.asked).toEqual([]);
+  });
+
+  it("refuses anyone but the owner while the explain flag is off, without asking Claude", async () => {
+    expect(DEFAULT_FLAGS.explain).toBe(false);
+    const refused = await explain(request, { Cookie: await signIn(DEMO) });
+    expect(refused.status).toBe(404);
+    expect((await refused.json()).error).toBe("Checking explanations is not open yet.");
     expect(claude.asked).toEqual([]);
   });
 

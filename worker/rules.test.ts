@@ -6,10 +6,11 @@ import { newCard, removeCard, type Deck } from "../src/recall/deck.ts";
 import { MAX_ASSOCIATE_BODY } from "../src/recall/associate.ts";
 import { MAX_CHECK_BODY } from "../src/recall/check.ts";
 import { MAX_EXPLAIN_BODY } from "../src/recall/explain.ts";
+import { DEFAULT_FLAGS } from "../src/flags.ts";
 import { accountTooLarge, CLOCK_SLACK_MS, datedAhead, decide, deckFor, LEGACY_DECK, MAX_ACCOUNT_BODY, MAX_BODY, type Asked, type Settings } from "./rules.ts";
 
 const OWNER = "owner@example.com";
-const settings: Settings = { claude: true, owner: OWNER };
+const settings: Settings = { claude: true, owner: OWNER, flags: { ...DEFAULT_FLAGS, explain: true } };
 const asked = (patch: Partial<Asked>): Asked => ({
   method: "GET",
   path: "/deck",
@@ -148,6 +149,22 @@ describe("decide, for an explanation to check", () => {
     expect(decide(explain({ method: "GET" }), settings)).toMatchObject({ status: 405 });
     expect(decide(explain({ email: null }), settings)).toMatchObject({ status: 401 });
     expect(decide(explain({ length: MAX_EXPLAIN_BODY + 1 }), settings)).toMatchObject({ status: 413 });
+  });
+
+  it("checks only the owner's while the explain flag is off, and refuses the rest without saying why it is there", () => {
+    const off = { ...settings, flags: { ...DEFAULT_FLAGS, explain: false } };
+    expect(decide(explain({}), off)).toEqual({ kind: "explain", email: OWNER });
+    expect(decide(explain({ email: " Owner@Example.com " }), off)).toEqual({ kind: "explain", email: " Owner@Example.com " });
+    expect(decide(explain({ email: "demo@example.com" }), off)).toEqual({ kind: "refuse", status: 404, error: "Checking explanations is not open yet." });
+    expect(decide(explain({ email: "demo@example.com" }), { ...off, owner: "" })).toMatchObject({ status: 404 });
+    expect(decide(explain({ email: "demo@example.com" }), settings)).toEqual({ kind: "explain", email: "demo@example.com" });
+  });
+
+  it("leaves the other calls to Claude open while the explain flag is off", () => {
+    const off = { ...settings, flags: { ...DEFAULT_FLAGS, explain: false } };
+    for (const path of ["/check", "/associate"]) {
+      expect(decide(asked({ path, method: "POST", email: "demo@example.com" }), off)).toMatchObject({ email: "demo@example.com" });
+    }
   });
 
   it("says checking explanations is off while the Worker has no Claude API key", () => {
