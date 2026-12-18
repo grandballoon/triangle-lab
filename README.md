@@ -63,7 +63,12 @@ The tab exists only on the dev server and on staging, never in a production buil
 
 Parts of the site that are built but not yet shown sit behind a feature flag, in `src/flags.ts`.
 Each flag's default there decides whether everyone sees that part; changing it is a one-line change and a deploy.
-For now there is one, `explain`, off: it hides each lesson's Explain tab, and the Worker refuses `/explain` to every learner but the owner.
+There are three, all off for now:
+
+- `explain` hides each lesson's Explain tab, and the Worker refuses `/explain` to every learner but the owner.
+- `likes` hides "What is this like?" under each lesson's idea.
+- `uses` hides each lesson's Uses tab and the home page's link to every lesson's uses (`uses.html` is still served, to anyone with its address).
+
 
 To try a hidden part in your own browser, on the dev server, staging or the real site, open any page with `?flags=explain`.
 `?flags=-explain` turns a flag off, and several are separated by commas.
@@ -393,6 +398,7 @@ A lesson illustrates one idea with a finished figure: `draw` draws everything th
 A second idea is a second lesson.
 
 Every lesson says what it is for (`uses`: concrete real-world applications, with small worked numbers where they help), under the idea column's Uses tab, right after the Idea tab a lesson opens on; and, after its idea, what it is like (`likes`: an everyday activity whose structure matches it, saying which part is which).
+Both are hidden while their feature flags are off (see "Feature flags").
 Names, angles, variables and numbers in the idea and formulas lead to the figure on their own: pointing at `AB` draws a line to segment AB, as long as the figure labels its points A and B.
 Pointing at a term also lights the feature it names on the figure, each kind its own way: a point, a segment, a midpoint and its equal halves, an angle's wedge, a polygon, or an area written `[ABC]`.
 Where that is not enough, a lesson can mark a symbol in its formulas with `term(id, tex)` and pass the same `term: id` to the figure marks it stands for, so pointing at it also highlights those marks.

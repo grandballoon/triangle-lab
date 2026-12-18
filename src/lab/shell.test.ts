@@ -197,6 +197,30 @@ describe("Shell", () => {
     expect(el.body.querySelector(".uses-pane, .aside-figure")).toBeNull();
   });
 
+  it("shows neither what a lesson is like nor its uses, and no tabs, when the page has them hidden", () => {
+    const el = page();
+    const shell = new Shell(el, () => [], () => 0, { likes: false, uses: false });
+    const asides = {
+      likes: [{ title: "A walk round the block", text: "You turn." }],
+      uses: [{ title: "Surveying", text: "Turns add up.", tags: [] }],
+    };
+    shell.load({ eyebrow: "Angles", title: "Angles of a Triangle", accent: "#f472b6" }, withTriangle(asides));
+    tick();
+    expect(el.body.querySelector(".aside")).toBeNull();
+    expect(el.column.querySelector(".column-tabs, .uses-pane")).toBeNull();
+    expect(el.body.querySelector(".idea")).not.toBeNull();
+  });
+
+  it("shows the uses but not what a lesson is like, when only that is hidden", () => {
+    const column = document.createElement("aside");
+    const host = document.createElement("div");
+    column.append(host);
+    const ideas = new IdeaColumn(host, { likes: false, uses: true });
+    ideas.show({ title: "Idea", text: "Look." }, { likes: [{ title: "Like", text: "This." }], uses: [{ title: "Use", text: "That.", tags: [] }] });
+    expect(host.querySelector(".aside")).toBeNull();
+    expect([...column.querySelectorAll(".column-tab")].map((t) => t.textContent)).toEqual([IDEA_TAB, USES_TAB]);
+  });
+
   it("opens each lesson on its idea, even after its uses were read, and has no Uses tab for a lesson without any", () => {
     const el = page();
     const shell = new Shell(el, () => []);

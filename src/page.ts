@@ -7,7 +7,8 @@
 //   - the top bar: the pager, the camera switch (cameraSwitch.ts), the
 //     background photo (backdrop/), then the chapter and the lesson's name;
 //   - the idea column on the right, holding the lesson's idea, stated whole
-//     (directions.ts), with a tab beside it where Claude checks the learner's
+//     (directions.ts), with what it is like and its uses while the `likes` and
+//     `uses` flags are on (flags.ts), and a tab beside it where Claude checks the learner's
 //     explanation of the lesson (recall/explain-panel.ts), while the
 //     `explain` flag is on (flags.ts);
 //   - the formula band along the bottom, for a lesson with live formulas;
@@ -76,7 +77,7 @@ function mount(): void {
   mountRecall(topbar, here);
   // A review sitting taken to the lesson, to check an answer here, beside it.
   mountBeside();
-  const list = new IdeaColumn(host);
+  const list = new IdeaColumn(host, { likes: flag("likes"), uses: flag("uses") });
   list.show(idea, asides[slug] ?? { likes: [], uses: [] });
   // Links from before lessons were a single idea may still ask for a step
   // (`#step-3`); every lesson now shows all of itself, so the hash is dropped.

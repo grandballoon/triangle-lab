@@ -57,6 +57,8 @@ const shell = new Shell(
   },
   () => hands.frames(),
   railInset,
+  // "What is this like?" and the Uses tab, while their flags are on (flags.ts).
+  { likes: flag("likes"), uses: flag("uses") },
 );
 
 // Questions noted here are asked from the lesson on show now, and
